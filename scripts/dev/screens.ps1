@@ -11,13 +11,17 @@ New-Item -ItemType Directory -Force .cache\tmp, .cache\chrome-shot, docs\screens
 $env:TEMP = (Resolve-Path .cache\tmp).Path
 $env:TMP = $env:TEMP
 $chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+# A fresh profile every run: the app's service worker would otherwise serve the previous build.
+Remove-Item -Recurse -Force .cache\chrome-shot -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force .cache\chrome-shot | Out-Null
 $profileDir = (Resolve-Path .cache\chrome-shot).Path
 
 # Never reuse a server left behind by an interrupted run: it would serve an old build.
 Get-CimInstance Win32_Process -Filter "Name='node.exe'" |
   Where-Object { $_.CommandLine -match 'vite\.js.*preview --port 4173' } |
   ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-$server = Start-Process -FilePath node -ArgumentList 'node_modules/vite/bin/vite.js', 'preview', '--port', '4173', '--strictPort' -PassThru -WindowStyle Hidden
+# --bypass-lock: Vite refuses a second preview server per project, and you may be running one yourself.
+$server = Start-Process -FilePath node -ArgumentList 'node_modules/vite/bin/vite.js', 'preview', '--port', '4173', '--strictPort', '--bypass-lock' -PassThru -WindowStyle Hidden
 try {
   Start-Sleep -Seconds 3
   foreach ($spec in $Specs) {

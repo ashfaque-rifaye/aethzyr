@@ -2,7 +2,9 @@
 // Desktop: the VCR boot, then tape A (GhostOS 98) or tape B (Phantom System 8), with a rewind
 // between them. Phones get GhostPilot.
 import { useCallback, useState } from 'react';
-import { SoundApp } from './apps/sound/App.tsx';
+import { appForScreen, registryApp } from './apps/registry.tsx';
+import { DemoLabel, SoundApp } from './apps/sound/App.tsx';
+import { useEdition, useTapeNow } from './data/useEdition.ts';
 import { tabForScreen } from './apps/sound/model.ts';
 import type { Tab } from './apps/sound/model.ts';
 import { HauntedDesktop } from './HauntedDesktop.tsx';
@@ -32,6 +34,7 @@ export function PilotSound({ screen, loopback }: { screen: string | null; loopba
   const [viewer, setViewer] = useState<number | null>(null);
   const [listening, setListening] = useState(false);
   const [home, setHome] = useState(screen === 'PDAHome' || screen === 'PDAOperator' || !screen);
+  const [app, setApp] = useState<string | null>(appForScreen(screen)?.id ?? null);
   const clear = useClearChannel();
   // Emergency pages (P300–P399) open in Clear Channel; the viewer keeps the page underneath.
   const openViewer = (page: number | null) => {
@@ -40,7 +43,10 @@ export function PilotSound({ screen, loopback }: { screen: string | null; loopba
   };
 
   function onButton(button: PilotButton) {
-    if (button === 'listen') {
+    setApp(button === 'mailbag' ? 'mailbag' : null);
+    if (button === 'mailbag') {
+      setHome(false);
+    } else if (button === 'listen') {
       setHome(false);
       setViewer(null);
       setTab('listen');
@@ -63,7 +69,7 @@ export function PilotSound({ screen, loopback }: { screen: string | null; loopba
       statusOn={listening}
       active={home ? 'operator' : viewer !== null ? 'receiver' : tab === 'listen' ? 'listen' : undefined}
       onButton={onButton}
-      disabled={['mailbag']}
+      disabled={registryApp('mailbag') ? [] : ['mailbag']}
     >
       {home ? (
         <PilotHome
@@ -73,8 +79,31 @@ export function PilotSound({ screen, loopback }: { screen: string | null; loopba
             if (target === 'send' || target === 'listen') {
               setViewer(null);
               setTab(target);
+            } else if (typeof target === 'string') {
+              setApp(target.slice(4));
             } else {
               openViewer(target);
+            }
+          }}
+        />
+      ) : app ? (
+        <PilotRegistry
+          id={app}
+          onBack={() => {
+            setApp(null);
+            setHome(true);
+          }}
+          onPage={(page) => {
+            setApp(null);
+            openViewer(page);
+          }}
+          onApp={(target) => {
+            if (target === 'telegram' || target === 'listen') {
+              setApp(null);
+              setViewer(null);
+              setTab(target === 'listen' ? 'listen' : 'send');
+            } else if (registryApp(target)) {
+              setApp(target);
             }
           }}
         />
@@ -90,14 +119,34 @@ type View = { kind: 'boot' } | { kind: 'desk'; tape: TapeId } | { kind: 'rewind'
 function initialView(screen: string | null): View {
   if (screen === 'OSBoot') return { kind: 'boot' };
   if (screen === 'OSRewind') return { kind: 'rewind', from: 'A', to: 'B', frozen: 0.68 };
-  if (screen === 'OSPhantom' || screen === 'OSPhantomMore') return { kind: 'desk', tape: 'B' };
+  if (screen === 'OSPhantom' || screen === 'OSPhantomMore' || screen?.startsWith('P8')) return { kind: 'desk', tape: 'B' };
   if (screen?.startsWith('OS98') || screen === 'OSAlert') return { kind: 'desk', tape: 'A' };
   return { kind: 'boot' };
 }
 
 function desktopScreen(screen: string | null): DesktopScreen {
   if (screen === 'OSAlert') return 'OS98';
-  return screen === 'OS98' || screen === 'OS98Start' || screen === 'OS98Challenge' ? screen : 'desktop';
+  return screen ?? 'desktop';
+}
+
+/** A registry app on the GhostPilot LCD, with a way back to the launcher. */
+function PilotRegistry({ id, onBack, onPage, onApp }: { id: string; onBack: () => void; onPage: (page: number) => void; onApp: (id: string) => void }) {
+  const edition = useEdition();
+  const now = useTapeNow(edition);
+  const app = registryApp(id);
+  if (!app) return null;
+  return (
+    <div className="pilot-app-host">
+      <div className="lcd-head">
+        <span>{app.label}</span>
+        <button type="button" className="lcd-link" onClick={onBack}>
+          ◀ Apps
+        </button>
+      </div>
+      {app.render({ edition, now, variant: 'pilot', openPage: onPage, openApp: onApp })}
+      <DemoLabel />
+    </div>
+  );
 }
 
 export function App() {

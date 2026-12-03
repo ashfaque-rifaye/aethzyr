@@ -5,7 +5,7 @@ import { assertSafeTones, SIGN_ON_CHIME } from '../../core/carriers/sound/tones.
 
 type AudioContextCtor = typeof AudioContext;
 
-function audioContext(): AudioContext {
+export function audioContext(): AudioContext {
   const Ctor: AudioContextCtor | undefined =
     globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: AudioContextCtor }).webkitAudioContext;
   if (!Ctor) throw new Error('This browser has no Web Audio support.');
@@ -29,6 +29,40 @@ function scheduleChime(ctx: AudioContext, start: number): number {
     osc.stop(end);
     t = end + 0.04;
   }
+  return t;
+}
+
+/** Play Ghost Signal's original sign-on chime (setup test, never an alert tone). */
+export async function playChime(): Promise<void> {
+  const ctx = audioContext();
+  await ctx.resume();
+  const end = scheduleChime(ctx, ctx.currentTime + 0.05);
+  await new Promise((done) => window.setTimeout(done, Math.max(0, (end - ctx.currentTime) * 1000) + 150));
+  await ctx.close();
+}
+
+/** Schedule on/off tone segments (Morse) at `hz`, after the alert-tone guard. Returns the end time. */
+export function scheduleTone(ctx: AudioContext, segments: readonly { on: boolean; ms: number }[], start: number, hz: number): number {
+  assertSafeTones([{ hz, ms: 1 }]);
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = hz;
+  gain.gain.setValueAtTime(0, start);
+  let t = start;
+  for (const segment of segments) {
+    const end = t + segment.ms / 1000;
+    if (segment.on) {
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.2, t + 0.006);
+      gain.gain.setValueAtTime(0.2, Math.max(t + 0.006, end - 0.006));
+      gain.gain.linearRampToValueAtTime(0, end);
+    }
+    t = end;
+  }
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(start);
+  osc.stop(t + 0.05);
   return t;
 }
 

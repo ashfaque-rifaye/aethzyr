@@ -350,3 +350,25 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
 - Tests: `npx vitest run` → 14 files, 68 tests passed. `tsc` is clean.
   - New property runs: 06 P1 1000, 06 P2 1000, 05 P3 500, 05 P4 500, 05 P5 500, 05 P7 (added: sealed pages never cited) 300.
   - New example test: the Operator app never quotes a page after it has expired.
+
+## 2026-12-04 · specs · Ticked the tasks that are built and tested
+- Wrote `scripts/dev/tick-tasks.mjs` and ticked 34 of 62 tasks: 01 8/10, 02 7/11, 03 4/8, 04 7/11, 05 2/10, 06 6/12.
+- A task stays unticked when part of it is missing, for example a unit test, double-height text, a Nixie counter, or a property test that hasn't been written yet.
+
+## 2026-12-04 · 06-retro-os-shell · App registry, and screens batch 1 (I'm Safe, Pass It On, Morse Beacon, Numbers Station)
+- Built:
+  - `src/ui/apps/registry.tsx`: one list of apps, each with an id, title, label, window placement and the designs whose deep link opens it. The GhostOS 98 Haunt menu (Programs, now 2 columns), the Phantom System 8 ghost menu, the GhostPilot launcher and the `?screen=` router all read it, and `AppCtx` carries the edition, tape time and skin to each app.
+  - `src/ui/apps/common.css` styles each app's building blocks per skin (GhostOS 98, Phantom System 8, GhostPilot LCD).
+- Apps, each built on existing core code:
+  - **I'm Safe** (`?screen=OS98Safe`, `PDASafe`): radiograms (`check`, `formatRadiogram`, `fitsOneFrame`) and family sealing (`sealRows`, `numberGroups`). A rule-based, offline shortener only uses phrases the person said or tapped. The shelter name comes from the signed P310.
+  - **Pass It On** (`OS98Relay`): `envelope` and `forward` for the relay chain (CIVPROT → ECHO-7-4 → LANTERN-3, hop 2 of 6), `remainingSeconds` for the candle, and a Haunted City `posterAdvice` tip labelled SIMULATION · FICTION. No streaks or leaderboards.
+  - **Morse Beacon** (`OS98Morse`): `toMorseString`, `flashSchedule`, `maxFlashesPerSecond` and a 600 Hz beep through the tone guard. Torch is behind feature detection, with the screen flash as fallback.
+  - **Numbers Station** (`P8Sealed`): sealed P712 as number groups, `unsealRows` with the family key, number groups read aloud, and the key card labelled DEMO KEY · NOT A SECRET.
+- Caught:
+  - Hook 3 (Morse): if a message ran longer than 30 s, the next loop started on top of the current one, which would double the flash rate. `loopDelayMs()` now waits for the message to end. Test added.
+  - My Safe test expected CHECK 18 for a radiogram with 20 words, an arithmetic slip in the test. The code was right.
+  - Vitest ran 15 workers and crashed with "heap out of memory" and ggwave "Aborted()". The machine had 1.3 GB of its 74 GB commit limit free. Capped Vitest at 4 workers; two full runs then passed, 18 files and 75 tests.
+  - The screenshot script produced 3 identical images. A stale `vite preview` (Vite 8 allows one per project) refused to start, and the reused Chrome profile served the old build from its service-worker cache. `screens.ps1` now uses a fresh profile and `--bypass-lock`, and so does the offline check.
+- Screens (`docs/screenshots/built/` vs `design/`):
+  - OS98Safe: voice recording replaced by a text box.
+  - P8Sealed: no band dial or repeat counter, and the unseal result appears inline.

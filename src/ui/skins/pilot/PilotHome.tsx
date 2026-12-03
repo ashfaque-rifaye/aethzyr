@@ -4,12 +4,27 @@ import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { answer } from '../../../core/operator/operator.ts';
 import type { OperatorAnswer } from '../../../core/operator/operator.ts';
+import { REGISTRY } from '../../apps/registry.tsx';
 import { DemoLabel } from '../../apps/sound/App.tsx';
 import { hhmm } from '../../clock.ts';
 import { genuinePages, useEdition, useTapeNow } from '../../data/useEdition.ts';
 import './pilot-home.css';
 
-export type PilotTarget = 'send' | 'listen' | number;
+export type PilotTarget = 'send' | 'listen' | number | `app:${string}`;
+
+/** Launcher icons for registry apps, reusing the design's pixel icons. */
+const APP_ICONS: Readonly<Record<string, string>> = {
+  safe: "I'm Safe",
+  mailbag: 'Mailbag',
+  morse: 'Morse',
+  sealed: 'Sealed',
+  setup: 'Settings',
+  relay: 'Listen',
+  onair: 'Operator',
+  shelters: 'Receiver',
+  newsflash: 'Telegram',
+  signallost: 'Receiver',
+};
 
 const ICONS: Record<string, string> = {
   Receiver: 'M2 4h13v10h-13z M3 5v8h11v-8z M5 7h7v4h-7z M5 1h1v3h-1z M11 1h1v3h-1z',
@@ -43,16 +58,12 @@ export function PilotHome({ askFirst = false, onOpen }: { askFirst?: boolean; on
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pages]);
 
-  const apps: { name: string; target?: PilotTarget | 'operator' }[] = [
-    { name: 'Receiver', target: 100 },
-    { name: 'Listen', target: 'listen' },
-    { name: 'Operator', target: 'operator' },
-    { name: 'Telegram', target: 'send' },
-    { name: "I'm Safe" },
-    { name: 'Mailbag' },
-    { name: 'Morse' },
-    { name: 'Sealed', target: 712 },
-    { name: 'Settings' },
+  const apps: { name: string; icon: string; target?: PilotTarget | 'operator' }[] = [
+    { name: 'Receiver', icon: 'Receiver', target: 100 },
+    { name: 'Listen', icon: 'Listen', target: 'listen' },
+    { name: 'Operator', icon: 'Operator', target: 'operator' },
+    { name: 'Telegram', icon: 'Telegram', target: 'send' },
+    ...REGISTRY.map((app) => ({ name: app.label, icon: APP_ICONS[app.id] ?? 'Settings', target: `app:${app.id}` as const })),
   ];
 
   return (
@@ -125,7 +136,7 @@ export function PilotHome({ askFirst = false, onOpen }: { askFirst?: boolean; on
                 }}
               >
                 <svg width="34" height="34" viewBox="0 0 17 17" style={{ shapeRendering: 'crispEdges' }} aria-hidden="true">
-                  <path fill="#1c2414" d={ICONS[app.name]} />
+                  <path fill="#1c2414" d={ICONS[app.icon]} />
                 </svg>
                 <span>{app.name}</span>
                 {!app.target ? <span className="pilot-soon">soon</span> : null}

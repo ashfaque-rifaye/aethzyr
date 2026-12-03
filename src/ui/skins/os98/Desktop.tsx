@@ -9,6 +9,8 @@ import { SoundApp } from '../../apps/sound/App.tsx';
 import type { Tab } from '../../apps/sound/model.ts';
 import { genuinePages, useEdition, useTapeNow } from '../../data/useEdition.ts';
 import { hhmm } from '../../clock.ts';
+import { appForScreen, REGISTRY, registryApp } from '../../apps/registry.tsx';
+import type { AppCtx } from '../../apps/types.ts';
 import { useClearChannel } from '../../shell/ClearChannel.tsx';
 import { VhsFrame } from '../../shell/VhsFrame.tsx';
 import type { Mood } from '../../shell/VhsFrame.tsx';
@@ -53,13 +55,24 @@ const META: Record<AppId, AppMeta> = {
   challenge: { title: 'Haunted City · 90-Second Blackout Challenge', width: 1080, x: 150, y: 56 },
 };
 
-export type DesktopScreen = 'OS98' | 'OS98Start' | 'OS98Challenge' | 'desktop';
+/** 'OS98', 'OS98Start', 'OS98Challenge', a registry app's design name, or 'desktop'. */
+export type DesktopScreen = string;
+
+function metaOf(id: AppId): AppMeta {
+  const builtIn = META[id];
+  if (builtIn) return builtIn;
+  const app = registryApp(id);
+  return app ? { title: app.title, width: app.width, x: app.x, y: app.y } : { title: id, width: 480, x: 200, y: 60 };
+}
 
 function initialDesk(screen: DesktopScreen, hasCity: boolean): Desk {
   const open = (desk: Desk, id: AppId, at?: { x: number; y: number }) =>
-    deskReducer(desk, { type: 'open', id, x: at?.x ?? META[id].x, y: at?.y ?? META[id].y });
+    deskReducer(desk, { type: 'open', id, x: at?.x ?? metaOf(id).x, y: at?.y ?? metaOf(id).y });
   let desk = EMPTY_DESK;
-  if (screen === 'OS98') {
+  const linked = appForScreen(screen);
+  if (linked) {
+    desk = open(desk, linked.id);
+  } else if (screen === 'OS98') {
     desk = open(desk, hasCity ? 'city' : 'receiver');
     desk = open(desk, 'operator');
     desk = open(desk, 'dialup');
@@ -110,7 +123,7 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
   }, []);
 
   const open = (id: AppId) => {
-    dispatch({ type: 'open', id, x: META[id].x, y: META[id].y });
+    dispatch({ type: 'open', id, x: metaOf(id).x, y: metaOf(id).y });
     setMenu('closed');
   };
   const close = (id: AppId) => dispatch({ type: 'close', id });
@@ -131,6 +144,21 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
   const openPage = (page: number) => {
     goToPage(page);
     open('receiver');
+  };
+
+  const appCtx: AppCtx = {
+    edition,
+    now,
+    variant: 'os98',
+    openPage,
+    openApp: (target) => {
+      if (target === 'listen') {
+        setSoundTab('listen');
+        open('telegram');
+      } else if (META[target] || registryApp(target)) {
+        open(target);
+      }
+    },
   };
 
   function content(id: AppId): ReactNode {
@@ -208,13 +236,15 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
             ))}
           </fieldset>
         );
-      default:
-        return null;
+      default: {
+        const app = registryApp(id);
+        return app ? app.render(appCtx) : null;
+      }
     }
   }
 
   const visible = desk.wins.filter((w) => !w.minimized);
-  const title = (id: AppId) => extraApps.find((a) => a.id === id)?.title ?? META[id].title;
+  const title = (id: AppId) => extraApps.find((a) => a.id === id)?.title ?? metaOf(id).title;
 
   return (
     <VhsFrame tape="GHOST OS 98" mood={mood} osdLeft={screen === 'OS98Start' || screen === 'OS98Challenge' ? 60 : 170}>
@@ -257,7 +287,7 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
         ) : null}
 
         {visible.map((w) => {
-          const meta = META[w.id];
+          const meta = metaOf(w.id);
           const extra = extraApps.find((a) => a.id === w.id);
           return (
             <Window
@@ -357,6 +387,11 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
             >
               ▣ Listen
             </button>
+            {REGISTRY.map((app) => (
+              <button key={app.id} type="button" className="os98-mi" onClick={() => open(app.id)}>
+                ▣ {app.label}
+              </button>
+            ))}
           </nav>
         ) : null}
 

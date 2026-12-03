@@ -10,6 +10,8 @@ import { SoundApp } from '../../apps/sound/App.tsx';
 import type { Tab } from '../../apps/sound/model.ts';
 import { hhmm } from '../../clock.ts';
 import { genuinePages, useEdition, useTapeNow } from '../../data/useEdition.ts';
+import { appForScreen, REGISTRY, registryApp } from '../../apps/registry.tsx';
+import type { AppCtx } from '../../apps/types.ts';
 import { useClearChannel } from '../../shell/ClearChannel.tsx';
 import { VhsFrame } from '../../shell/VhsFrame.tsx';
 import type { Mood } from '../../shell/VhsFrame.tsx';
@@ -20,7 +22,8 @@ import type { AppId, Desk } from '../../shell/windows.ts';
 import { GhostIcon, GraveyardIcon, TapeIcon } from '../os98/icons.tsx';
 import './phantom8.css';
 
-type P8App = Extract<AppId, 'receiver' | 'telegram' | 'operator' | 'dialup'>;
+/** 'receiver', 'telegram', 'operator', 'dialup' (the Mailbag table), or a registry app id. */
+type P8App = AppId;
 
 const META: Record<P8App, { title: string; width: number; x: number; y: number }> = {
   receiver: { title: 'Receiver', width: 560, x: 80, y: 72 },
@@ -28,6 +31,13 @@ const META: Record<P8App, { title: string; width: number; x: number; y: number }
   dialup: { title: 'Mailbag', width: 640, x: 420, y: 520 },
   operator: { title: 'Operator Stack', width: 420, x: 700, y: 120 },
 };
+
+function metaOf(id: P8App): { title: string; width: number; x: number; y: number } {
+  const builtIn = META[id];
+  if (builtIn) return builtIn;
+  const app = registryApp(id);
+  return app ? { title: app.title, width: app.width, x: app.x, y: app.y + 16 } : { title: id, width: 480, x: 200, y: 72 };
+}
 
 function P8Window(props: WindowProps) {
   const bar = useTitleBar(props);
@@ -54,8 +64,9 @@ function P8Window(props: WindowProps) {
 
 function initial(screen: string | null): Desk {
   let desk = EMPTY_DESK;
-  const ids: P8App[] = screen === 'OSPhantomMore' ? ['operator', 'telegram'] : ['receiver', 'telegram', 'dialup'];
-  for (const id of ids) desk = deskReducer(desk, { type: 'open', id, x: META[id].x, y: META[id].y });
+  const linked = appForScreen(screen);
+  const ids: P8App[] = linked ? [linked.id] : screen === 'OSPhantomMore' ? ['operator', 'telegram'] : ['receiver', 'telegram', 'dialup'];
+  for (const id of ids) desk = deskReducer(desk, { type: 'open', id, x: metaOf(id).x, y: metaOf(id).y });
   return desk;
 }
 
@@ -89,7 +100,7 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDe
     return () => observer.disconnect();
   }, []);
 
-  const open = (id: P8App) => dispatch({ type: 'open', id, x: META[id].x, y: META[id].y });
+  const open = (id: P8App) => dispatch({ type: 'open', id, x: metaOf(id).x, y: metaOf(id).y });
   const clear = useClearChannel();
   const goToPage = (n: number) => {
     setPage(n);
@@ -142,6 +153,23 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDe
     );
   }
 
+  const appCtx: AppCtx = {
+    edition,
+    now,
+    variant: 'p8',
+    openPage,
+    openApp: (target) => {
+      if (target === 'listen') {
+        setTab('listen');
+        open('telegram');
+      } else if (target === 'mailbag') {
+        open(registryApp('mailbag') ? 'mailbag' : 'dialup');
+      } else if (META[target] || registryApp(target)) {
+        open(target);
+      }
+    },
+  };
+
   function content(id: P8App): ReactNode {
     switch (id) {
       case 'receiver':
@@ -152,10 +180,14 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDe
         return <OperatorApp pages={pages} now={now} onCite={openPage} opening={screen === 'OSPhantomMore' ? ['where is clean water?'] : []} />;
       case 'dialup':
         return mailbag();
+      default: {
+        const app = registryApp(id);
+        return app ? app.render(appCtx) : null;
+      }
     }
   }
 
-  const focusedTitle = desk.focus ? META[desk.focus as P8App]?.title ?? 'Ghost HD' : 'Ghost HD';
+  const focusedTitle = desk.focus ? metaOf(desk.focus).title.split(' · ')[0]! : 'Ghost HD';
   return (
     <VhsFrame
       tape="PHANTOM SYSTEM 8"
@@ -187,6 +219,11 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDe
           <nav className="p8-menu" aria-label="Ghost menu">
             <button type="button" onClick={() => { setMenuOpen(false); open('operator'); }}>Operator Stack</button>
             <button type="button" onClick={() => { setMenuOpen(false); setTab('listen'); open('telegram'); }}>Listen</button>
+            {REGISTRY.map((app) => (
+              <button key={app.id} type="button" onClick={() => { setMenuOpen(false); open(app.id); }}>
+                {app.label}
+              </button>
+            ))}
             <button type="button" onClick={() => { setMenuOpen(false); onMood(mood === 'haunted' ? 'plain' : 'haunted'); }}>
               Mood: {mood === 'haunted' ? 'Haunted → Plain' : 'Plain → Haunted'}
             </button>
@@ -229,11 +266,11 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDe
               <P8Window
                 key={id}
                 id={id}
-                title={id === 'receiver' ? `Receiver · P${page}` : META[id].title}
+                title={id === 'receiver' ? `Receiver · P${page}` : metaOf(id).title}
                 x={w.x}
                 y={w.y}
                 z={w.z}
-                width={META[id].width}
+                width={metaOf(id).width}
                 focused={desk.focus === id}
                 bounds={bounds}
                 onFocus={() => dispatch({ type: 'focus', id })}

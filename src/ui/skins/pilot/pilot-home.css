@@ -66,6 +66,15 @@
   justify-content: space-between;
 }
 
+.pilot-app-host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  font-family: var(--font-mono);
+  color: #1c2414;
+}
+
 .pilot-operator {
   display: flex;
   flex-direction: column;

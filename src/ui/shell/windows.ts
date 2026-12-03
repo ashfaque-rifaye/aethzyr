@@ -1,5 +1,6 @@
 // Window manager state for the desktop skins: open windows, positions, stacking and focus.
-export type AppId = 'city' | 'receiver' | 'telegram' | 'operator' | 'dialup' | 'integrity' | 'control' | 'challenge';
+/** Built-in ids are 'city', 'receiver', 'telegram', 'operator', 'dialup', 'integrity', 'control' and 'challenge'; registry apps add their own. */
+export type AppId = string;
 
 export interface WinState {
   readonly id: AppId;

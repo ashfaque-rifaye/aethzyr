@@ -11,6 +11,9 @@ export default defineConfig({
     sourcemap: false,
   },
   test: {
+    // The build machine runs close to its memory commit limit; 15 parallel workers (one per core)
+    // crashed with "heap out of memory" and ggwave "Aborted()". Four workers keep runs stable.
+    maxWorkers: 4,
     projects: [
       {
         test: {
