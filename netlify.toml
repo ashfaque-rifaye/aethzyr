@@ -1,0 +1,13 @@
+# Ghost Signal: a static site, no server. https is required for the microphone (Netlify provides it).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Browsers always re-check the service worker script; no-cache keeps that check cheap.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

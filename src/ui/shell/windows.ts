@@ -32,6 +32,8 @@ function top(wins: readonly WinState[]): AppId | null {
 }
 
 function raise(desk: Desk, id: AppId, patch: Partial<WinState> = {}): Desk {
+  // Only an open window can be raised or focused; anything else would leave a dangling focus.
+  if (!desk.wins.some((w) => w.id === id)) return desk;
   return {
     wins: desk.wins.map((w) => (w.id === id ? { ...w, ...patch, z: desk.nextZ, minimized: false } : w)),
     focus: id,

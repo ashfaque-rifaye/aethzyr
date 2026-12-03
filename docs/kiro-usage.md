@@ -1,0 +1,125 @@
+# How Kiro was used to build Ghost Signal
+
+Everything here was built in Kiro between 3 and 4 December 2026. The full, dated build log is `docs/kiro-log.md`, and every command-hook firing is in `docs/hook-log.md` (times in UTC; the build machine was on UTC+5:30).
+
+## At a glance
+| Measure | Value |
+|---|---|
+| Steering files | 5 in `.kiro/steering/` (4 permanent, 1 temporary) |
+| Specs | 6 in `.kiro/specs/` |
+| Agent hooks | 7 in `.kiro/hooks/` |
+| Tests | 68 in 14 files, all passing |
+| Property-based tests (fast-check) | 45, generating 20,290 cases per full run |
+| Bugs caught by property tests | 5 (below), each logged with its counterexample before the fix |
+| Reference screens with a built match | 12 of 23 |
+
+## Steering
+| File | Role | What changed from the draft |
+|---|---|---|
+| `product.md` | What we build and why | Outage figures corrected against FCC reports (over 95% for Maria; 74% for the affected North Carolina counties after Helene). Added the build priority order, a glossary (seal check vs sealed page), human approval before signing, and "safety.md wins". |
+| `tech.md` | Stack, budgets, rules | ECDSA P-256 only (Ed25519 removed so every receiver can check every page). Approved dev dependencies listed. The 150 KB first-load budget is compressed. Core code never reads the clock. The Operator's optional LLM call never sends location or keys. The build-process rules: log counterexamples before fixing. |
+| `structure.md` | Folders and conventions | Added `/scripts/` (hook scripts) and `/docs/`. Property tests are named `<spec>, Property N`. `/?screen=<design>` deep links. |
+| `safety.md` | Rules that are never broken | Copied byte for byte (same SHA-256 as the draft). |
+| `local-environment.md` | Temporary | Drive C: was full, so npm caches and temp files go to `.cache/` on D:. Delete it when C: has space. |
+
+## Specs, and what changed while building
+The plan was to refine each draft with Kiro's spec workflow (EARS requirements, a reviewed design, tasks). That workflow lost its work when drive C: filled up and Kiro restarted, and the build then moved into the chat at your request. So the six drafts were copied into `.kiro/specs/` with light fixes, and every later decision was logged in `docs/kiro-log.md`. **The spec documents themselves have not yet been updated with these decisions.** That pass, plus EARS wording, is the main follow-up.
+
+| Spec | Built | Changes made during the build | Draft properties tested |
+|---|---|---|---|
+| 01-page-format | Page model, 40×24 renderer, codec, P-256 seal, freshness, Clear Channel | New requirement 4.5 (P-256 only). The codec is canonical JSON instead of a binary header: readable files, the same 2 KB budget, and only one accepted encoding per page. Clear Channel (requirement 5.3) built with its own property. | 7 of 7, plus 3 added |
+| 02-carriers | Telegram, QR codec, carousel frames, ggwave modem, Morse timing, on-air script, tone guard | A telegram is one frame of ≤140 B *including* its 64-byte signature (16-byte header, 60 B for area and text). Frames are at least 16 B, with silence before and after (both found by property tests). Flash opt-in is capped at 7 wpm. The tone guard also blocks 1050 Hz. | 7 of 7, plus 4 added |
+| 03-relay-protocol | Mailbag rules, merge, eviction, family sealing, radiograms | Merge keeps the maximum under a total order, so it is idempotent, commutative and associative. Sealing binds the page number. Rows are compressed before encryption. | 8 of 8, plus 2 added |
+| 04-haunted-city | Seeded 2,000-agent simulator, canvas, challenge, debrief | A synthetic fictional town instead of an OpenStreetMap extract. Constants calibrated so phones alone reach 83–84% and posters decide the game. The sim uses the app's relay rule and the real seal-check results. Posters obey the seal check. | 7 of 7, plus 1 added |
+| 05-editor-and-operator | The Operator (offline, extractive, cited). The Ghost Editor is **not** built. | Answers copy sentences from signed pages rather than generating them, and skip expired pages (found by a property test). | 3 of 6 (P3–P5; P1, P2 and P6 need the unbuilt editor and radiogram writer), plus 1 added |
+| 06-retro-os-shell | Window manager, VHS frame, VCR boot, rewind, GhostOS 98, Phantom System 8, GhostPilot, Clear Channel takeover | Each app gets its chrome from one `Window` component. Deep links for 12 designs. Only pages signed by a non-demo key count as real alerts. | 2 of 5 (P1, P2). P3 (state survives a tape switch), P4 (alert priority) and P5 (reduced motion) are not property tests yet; P4 and P5 are partly covered by example tests and CSS |
+
+## Every property test
+Names match `<spec>, Property N` so each result traces back to its spec. "Runs" is fast-check's `numRuns`: the number of generated cases each time the suite runs.
+
+| Spec | Property | Runs | Caught |
+|---|---|---|---|
+| 01 | P1 grid is exactly 24×40 for any page | 500 | – |
+| 01 | P2 wrap is lossless and fits 40 columns | 1,000 | – |
+| 01 | P3 decode(encode(p)) = p | 500 | – |
+| 01 | P4 published pages are ≤2,048 B; bigger ones are refused | 200 | – |
+| 01 | P5 any changed byte is never accepted as genuine | 300 | – |
+| 01 | P6 decode never throws | 1,000 | – |
+| 01 | P7 freshness is monotonic | 1,000 | – |
+| 01 | P8 (added) every visible character has contrast ≥4.5:1 | 500 | – |
+| 01 | P9 (added) demo pages show the DEMO label; pages without it are refused | 300 | – |
+| 01 | P10 (added) Clear Channel shows only what the signed page says | 500 + 300 | – |
+| 02 | P1 QR round trip, and the payload fits one QR code | 300 | – |
+| 02 | P2 telegrams are ≤140 B including the signature | 500 | – |
+| 02 | P3 carousel frames reassemble in any order, with duplicates | 500 | – |
+| 02 | P4 repeat-fill completes | 300 | – |
+| 02 | P5 Morse round trip | 1,000 | – |
+| 02 | P6 never more than 3 flashes in any second, even with opt-in | 1,000 | – |
+| 02 | P7 every code is spelled in the on-air script | 500 | – |
+| 02 | P8 (added) telegram seal check and tamper detection | 300 | – |
+| 02 | P9 (added) no playable tone within 40 Hz of 853, 960 or 1050 Hz | 2,000 | – |
+| 02 | P10 (added) any 16–140-byte frame is heard exactly once and unchanged through real ggwave | 25 | **2 bugs** |
+| 02 | P11 (added) measured audio has no energy at 853, 960 or 1050 Hz (worst case 0.0008%) | 15 | – |
+| 03 | P1 a forged page is never relayed or stored | 100 | – |
+| 03 | P2 hops never exceed maxHops (6) | 100 | – |
+| 03 | P3 merge is idempotent | 500 | – |
+| 03 | P4 merge is commutative | 500 | – |
+| 03 | P5 the newest edition wins | 500 | – |
+| 03 | P6 family seal round trip; any other key fails | 60 | – |
+| 03 | P7 CHECK equals the word count | 500 | **1 bug** |
+| 03 | P8 no fresh emergency page is evicted while a stale one remains | 500 | – |
+| 03 | P9 (added) merge is associative | 300 | – |
+| 03 | P10 (added) the pure-TS inflater matches the platform's deflate | 300 | – |
+| 04 | P1 the same seed gives identical state hashes every tick | 40 | – |
+| 04 | P2 reach never decreases | 60 | – |
+| 04 | P3 with seal checks on, no forged page is accepted | 60 | – |
+| 04 | P4 reached + waiting = population | 80 | – |
+| 04 | P5 cell-only reach stops once the towers are down | 30 | – |
+| 04 | P6 no copy exceeds maxHops | 60 | – |
+| 04 | P7 stars 0–3, reach 0–100% | 200 | – |
+| 04 | P8 (added) a bulletin that fails its own seal check never spreads | 60 | – |
+| 05 | P3 every answer cites the page its sentences came from | 500 | – |
+| 05 | P4 every number in an answer is in the cited page | 500 | – |
+| 05 | P5 stale and forged pages are never cited | 500 | **1 bug** |
+| 05 | P7 (added) sealed family pages are never cited | 300 | – |
+| 06 | P1 exactly one open window is focused | 1,000 | **1 bug** |
+| 06 | P2 z values are unique and the focused window is on top | 1,000 | (same bug) |
+
+### Bugs the property tests caught
+1. **Radiogram text lost a real word** (03 P7). Counterexample `[["X"], " "]`, seed `1425545486`. `radiogramText()` removed every trailing "X" token, not just the one made from a final full stop.
+2. **The sound modem returned the previous message** (02 P10). Seed `574499055`. ggwave reports a message only after hearing audio past its end marker. Frames now carry 0.25 s of silence before and 1.5 s after, and decoding runs in microphone-sized chunks.
+3. **ggwave mis-corrects very short frames** (02 P10 again). Counterexample `[52, 114]` heard as `[60, 106]`, seed `-607172530`. Measured 16 of 300 wrong for frames under 16 B, and 0 of 500 from 16 B up. Frames under 16 B are now refused, and the carousel never makes one.
+4. **The window manager accepted focus for a closed window** (06 P1, P2). Counterexample `[{ type: "focus", id: "city" }]` on an empty desktop. Focus now ignores windows that aren't open.
+5. **The Operator cited expired pages** (05 P5). The question `"s"` against a P100 that had expired. `answer()` now takes `now` and skips stale pages.
+
+### Other checks that caught problems
+- The **offline check** (`scripts/dev/offline-check.mjs`, real headless Chrome with the server stopped) found the service worker missing every cached file because of `Vary: Origin`. Fixed with `ignoreVary`.
+- **`tsc`** caught a fastext tuple type and a widened deep-link type. **jsdom** caught `Element.scrollTo`, which older browsers also lack.
+- **`publish()`** refused a P310 edit whose row reached 42 characters, so the page budget works.
+- **A test run before the Step G commit** failed once and never reproduced (three clean runs after). Since then test output is saved and commits check the exit code first.
+
+## Hooks, and when they fired
+| # | Trigger | Action | Fired | What happened |
+|---|---|---|---|---|
+| 1 | File saved in `src/core/**` | `vitest related --run <file>` | 54 times, 7 FAIL | The first FAIL exposed a bug in the hook itself: Kiro starts hooks from `d:\`, Vite records paths as `D:\`, and `vitest related` matches paths case-sensitively. Fixed in `scripts/hooks/hook.mjs`. Five FAILs came while fixing the ggwave modem (17:43–17:47 UTC), each within seconds of a save. One came at 18:53:14 on `operator.ts` mid-fix, with a pass 4 s later. |
+| 2 | File saved in `public/pages/**` or `src/core/page/**` | `scripts/check-pages.ts` | 6 times | 5 skipped before the script existed, then 1 pass (all 6 pages within budget). |
+| 3 | File saved in `src/ui/**` | Agent prompt: check the file against `safety.md` | On every UI save (prompt hooks aren't written to the hook log) | Caught: the vendor names "Finder", "Control strip" and "platinum"; the vendor font "Courier New" and `system-ui` stacks; `role="alert"` on error messages; too-fast live-region updates; contrast failures (dimmed Teletext, the status pill, disabled icons, Phantom stripes, the speed menu, the rewind OSD); 22 px rocker targets; a non-inert background behind Clear Channel; missing DEMO labels on the forged-page dialog and on Operator answers. All fixed. |
+| 4 | Prompt submitted | Adds the core-constraints reminder | 15 times | Once per message. |
+| 5 | Spec task completed | Agent prompt: update the README | 0 | Tasks weren't moved through Kiro's task status during the direct build. The README was updated by hand. |
+| 6 | Before a Chrome DevTools MCP call | Names the matching design | 0 | The MCP server isn't configured (below). |
+| 7 | Prompt starting "sign edition" | Ghost Editor, then signer, then verifier | 0 | Nobody typed it; `npm run sign:pages` was run directly. Without `scripts/ghost-editor.ts`, the hook would run only the signer and verifier. |
+
+## MCP
+The Chrome DevTools MCP server was **not** configured: writes to `.kiro/settings/` were blocked by the permission rules, and the config was handed over for you to add. Instead:
+- `scripts/dev/screens.ps1` takes headless Chrome screenshots of each built screen and its reference design at the design's own size. 13 built and 11 design screenshots are in `docs/screenshots/`, and every comparison and list of differences is in `docs/kiro-log.md`.
+- `scripts/dev/offline-check.mjs` drives Chrome over the DevTools protocol directly, to prove the airplane-mode demo works with no network.
+
+Once the MCP server is added to `.kiro/settings/mcp.json`, hook 6 will start supplying the matching design before each screenshot.
+
+## Workflows
+Two Kiro workflows ran first: spec refinement with toolchain setup in parallel, then the core build gated on each refined spec. Both lost their progress when drive C: filled up and Kiro restarted. After a resume, you asked for a direct build, so both were aborted (recorded at the top of `docs/kiro-log.md`).
+
+## Still to do
+- Fold the build decisions back into `.kiro/specs/*` and rewrite the criteria in EARS form.
+- Property tests for 06 P3–P5, and the Ghost Editor (05 P1, P2, P6).
+- The 11 unbuilt screens, QR screens, IndexedDB storage, device-to-device Mailbag swaps, and an OpenStreetMap town.

@@ -153,6 +153,7 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
         return (
           <OperatorApp
             pages={pages}
+            now={now}
             onCite={openPage}
             opening={screen === 'OS98' ? ['where can I sleep tonight? I have a dog'] : []}
             draft="where is clean water?"

@@ -34,12 +34,12 @@ export function PilotHome({ askFirst = false, onOpen }: { askFirst?: boolean; on
   function ask(event?: FormEvent) {
     event?.preventDefault();
     const q = question.trim();
-    if (q && pages.length > 0) setReply({ q, a: answer(q, pages) });
+    if (q && pages.length > 0) setReply({ q, a: answer(q, pages, now) });
   }
 
   // The deep link opens with the drafted question answered, once the signed pages have loaded.
   useEffect(() => {
-    if (asking && !reply && pages.length > 0) setReply({ q: question.trim(), a: answer(question.trim(), pages) });
+    if (asking && !reply && pages.length > 0) setReply({ q: question.trim(), a: answer(question.trim(), pages, now) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pages]);
 

@@ -1,6 +1,7 @@
 // The Operator: answers questions offline, ONLY from signed pages stored on the device, and
 // always cites them. Answers are extractive (every sentence is copied from a cited page), so
 // it cannot invent facts. Spec: .kiro/specs/05-editor-and-operator
+import { freshness } from '../page/freshness.ts';
 import { visibleText } from '../page/model.ts';
 import type { SignedPage } from '../page/model.ts';
 
@@ -98,11 +99,15 @@ function score(item: string, query: readonly string[]): number {
   return query.reduce((sum, term) => sum + (have.has(term) ? 1 : 0), 0);
 }
 
-/** Answer from genuine, readable pages only. The caller must pass only pages that passed the seal check. */
-export function answer(question: string, genuinePages: readonly SignedPage[]): OperatorAnswer {
+/**
+ * Answer from genuine, fresh, readable pages only. The caller must pass only pages that passed the
+ * seal check; pages that have expired at `now` (unix seconds) are never quoted or cited.
+ */
+export function answer(question: string, genuinePages: readonly SignedPage[], now: number): OperatorAnswer {
   const query = terms(question);
   let best: { signed: SignedPage; scored: { item: string; score: number }[]; top: number } | null = null;
   for (const signed of genuinePages) {
+    if (freshness(signed.page.header, now) === 'stale') continue;
     const scored = items(signed).map((item) => ({ item, score: score(item, query) }));
     const titleBonus = score(signed.page.header.title, query) > 0 ? 0.5 : 0;
     const top = Math.max(0, ...scored.map((s) => s.score)) + (scored.some((s) => s.score > 0) ? titleBonus : 0);

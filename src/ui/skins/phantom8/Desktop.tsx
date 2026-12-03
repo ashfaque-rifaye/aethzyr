@@ -149,7 +149,7 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDe
       case 'telegram':
         return <SoundApp tab={tab} onTab={setTab} viewer={null} onViewer={(n) => n !== null && openPage(n)} />;
       case 'operator':
-        return <OperatorApp pages={pages} onCite={openPage} opening={screen === 'OSPhantomMore' ? ['where is clean water?'] : []} />;
+        return <OperatorApp pages={pages} now={now} onCite={openPage} opening={screen === 'OSPhantomMore' ? ['where is clean water?'] : []} />;
       case 'dialup':
         return mailbag();
     }

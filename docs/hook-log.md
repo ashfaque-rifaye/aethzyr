@@ -77,3 +77,5 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-03T18:21:14.094Z | 2 page-budget | src/core/page/clearchannel.ts | pass · Page budget: all 6 pages pass. |
 | 2026-12-03T18:46:03.237Z | 1 related-tests | src/core/operator/operator.ts | pass · Tests 4 passed (4) |
 | 2026-12-03T18:46:04.690Z | 1 related-tests | src/core/operator/operator.ts | pass · Tests 4 passed (4) |
+| 2026-12-03T18:53:14.715Z | 1 related-tests | src/core/operator/operator.ts | FAIL · Tests 1 failed \| 6 passed (7) |
+| 2026-12-03T18:53:18.599Z | 1 related-tests | src/core/operator/operator.ts | pass · Tests 7 passed (7) |

@@ -15,13 +15,15 @@ interface Turn {
 
 export interface OperatorProps {
   readonly pages: readonly SignedPage[];
+  /** Tape time (unix seconds): expired pages are never quoted. */
+  readonly now: number;
   readonly onCite: (page: number) => void;
   /** Questions asked on open (deep links and the demo tape). */
   readonly opening?: readonly string[];
   readonly draft?: string;
 }
 
-export function OperatorApp({ pages, onCite, opening = [], draft = '' }: OperatorProps) {
+export function OperatorApp({ pages, now, onCite, opening = [], draft = '' }: OperatorProps) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [question, setQuestion] = useState(draft);
   const asked = useRef(false);
@@ -30,8 +32,8 @@ export function OperatorApp({ pages, onCite, opening = [], draft = '' }: Operato
   useEffect(() => {
     if (asked.current || pages.length === 0) return;
     asked.current = true;
-    setTurns(opening.map((q) => ({ question: q, reply: answer(q, pages) })));
-  }, [pages, opening]);
+    setTurns(opening.map((q) => ({ question: q, reply: answer(q, pages, now) })));
+  }, [pages, opening, now]);
 
   useEffect(() => {
     // scrollTop works everywhere; Element.scrollTo is missing in older engines (and jsdom).
@@ -42,7 +44,7 @@ export function OperatorApp({ pages, onCite, opening = [], draft = '' }: Operato
     event.preventDefault();
     const q = question.trim();
     if (!q) return;
-    setTurns((old) => [...old, { question: q, reply: answer(q, pages) }]);
+    setTurns((old) => [...old, { question: q, reply: answer(q, pages, now) }]);
     setQuestion('');
   }
 

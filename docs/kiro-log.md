@@ -332,3 +332,21 @@ A running log of the Ghost Signal build: the date, spec, task, what the tests ca
   - Callsigns are anonymous, location is never read, and the family key stays in component state.
   - The demo private key is not in `dist/`.
 - Tests: `npx vitest run` → 13 files, 63 tests passed.
+
+## 2026-12-04 · 06-retro-os-shell and 05-editor-and-operator · New property tests caught two bugs
+I mapped the draft properties of specs 05 and 06 to tests for the first time: the window manager (06 P1, P2) and the Operator (05 P3, P4, P5; P1, P2 and P6 belong to the unbuilt Ghost Editor and radiogram writer). The first run: 3/6 passed, 3 failed.
+
+- **Caught (06):** `06-retro-os-shell, Property 1: exactly one open window is focused whenever one is open` and `Property 2: the focused window is the top visible window`.
+  - Counterexample for both: `[{ type: "focus", id: "city" }]` on an empty desktop. Seeds `123665110` (path `3:1:0:1`) and `1703277744` (path `1:1:1:1:1`).
+  - **Bug:** `deskReducer` accepted `focus` for a window that isn't open. It set `focus: "city"` and used up a z value, leaving a dangling focus.
+  - Effect in the app: anything that focuses a window just as it closes would leave the Phantom System 8 menu-bar title and the taskbar's pressed button pointing at a window that no longer exists.
+  - **Fix:** `focus` (and the shared raise step) ignores ids that aren't open.
+- **Caught (05):** `05-editor-and-operator, Property 5: stale pages and pages that failed the seal check are never cited`.
+  - Counterexample: the question `"s"` against P100, issued 1,600,000,000 and expiring one second later, with rows `["", "S"]`. The Operator quoted "S" and cited P100 after it had expired. Seed `1781274309`.
+  - **Bug:** `answer()` never checked freshness, so it would cite expired pages, for example last night's shelter list.
+  - Forged pages were already safe, because callers pass only pages that passed the seal check; the test checks that path too.
+  - **Fix:** `answer(question, genuinePages, now)` drops stale pages, and every caller passes the tape-time `now`.
+- After the fixes, replaying the counterexamples gives focus on an empty desk = `null` with 0 windows, and the stale P100 gets 0 citations.
+- Tests: `npx vitest run` → 14 files, 68 tests passed. `tsc` is clean.
+  - New property runs: 06 P1 1000, 06 P2 1000, 05 P3 500, 05 P4 500, 05 P5 500, 05 P7 (added: sealed pages never cited) 300.
+  - New example test: the Operator app never quotes a page after it has expired.
