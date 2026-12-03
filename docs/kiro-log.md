@@ -313,3 +313,22 @@ A running log of the Ghost Signal build: the date, spec, task, what the tests ca
   - a forged telegram is rejected
   - `?screen=OSAlert` opens Clear Channel
 - Tests: `npx vitest run` → 13 files, 62 tests passed. `tsc` is clean for both configs.
+
+## 2026-12-04 · review · Safety review of the whole repo against safety.md
+- Sweep over `src/`, `public/`, `scripts/`, `index.html` and `README.md`:
+  - Trademark and vendor names: none in shipped text. Hits were the word "windows" for app windows and my own comments; I reworded the comments that named vendor features.
+  - Film and recording names: none.
+  - `role="alert"` / assertive: only on Clear Channel's real-alert path.
+  - Animations: only the rewind (sideways slide and a rolling noise band, each pixel changing at most about once a second; removed by Plain and reduced motion) and the 90 ms level-meter bars.
+  - Timers: clocks and the level meter only. Nothing blinks.
+- Fixed:
+  - The Signal Integrity dialog (forged P300) had no DEMO label. Added "DEMO / FICTION · NOT A REAL ALERT", black on #ffd84a (15:1).
+  - Operator answers that quote a demo page (for example P300's flood text) had no label. `Citation` now carries `demo`, and every such answer shows the label. Test added.
+  - Rewind on-screen text sat on bands as bright as #c3c3c3: white was 1.9:1 and the teal "CH 03 · TRACKING" was 1.2–2.6:1. Added a dark backing: about 14:1 and 6.9:1.
+- Checked, no change needed:
+  - Teletext is real text in a 40-column grid with aria-hidden mosaics.
+  - The EAS/WEA tone guard plus the measured spectrum property.
+  - Touch targets are at least 44 px on coarse pointers: Clear Channel 58 px, GhostPilot 44–76 px.
+  - Callsigns are anonymous, location is never read, and the family key stays in component state.
+  - The demo private key is not in `dist/`.
+- Tests: `npx vitest run` → 13 files, 63 tests passed.

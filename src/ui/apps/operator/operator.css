@@ -40,6 +40,16 @@
   color: #404040;
 }
 
+/* Black on #ffd84a: 15:1. */
+.operator-log .operator-demo {
+  display: inline-block;
+  margin: 0 0 4px;
+  padding: 0 4px;
+  background: #ffd84a;
+  color: #000000;
+  font-size: 12px;
+}
+
 .operator .operator-cite {
   background: none;
   border: 0;

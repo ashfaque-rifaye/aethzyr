@@ -12,6 +12,8 @@ export interface Citation {
   readonly title: string;
   readonly issuer: string;
   readonly issued: number;
+  /** The cited page is fiction: the answer must carry the DEMO label too. */
+  readonly demo: boolean;
 }
 
 export interface OperatorAnswer {
@@ -113,5 +115,5 @@ export function answer(question: string, genuinePages: readonly SignedPage[]): O
     .slice(0, MAX_SENTENCES)
     .map((s) => s.item);
   const h = best.signed.page.header;
-  return { sentences, citations: [{ page: h.page, title: h.title, issuer: h.issuer, issued: h.issued }] };
+  return { sentences, citations: [{ page: h.page, title: h.title, issuer: h.issuer, issued: h.issued, demo: h.demo }] };
 }

@@ -63,6 +63,7 @@ export function OperatorApp({ pages, onCite, opening = [], draft = '' }: Operato
                 ))}
               </ul>
             </div>
+            {turn.reply.citations.some((c) => c.demo) ? <p className="operator-demo">DEMO / FICTION · NOT A REAL ALERT</p> : null}
             <p className="operator-source">
               {turn.reply.citations.length > 0 ? (
                 <>

@@ -176,6 +176,7 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
                 A forged P300 arrived from {forgedFrom}. Its seal does not match CIVPROT, so it was rejected and will not be relayed.
               </span>
             </div>
+            <p className="os98-demo-note">DEMO / FICTION · NOT A REAL ALERT</p>
             <div style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: '0 0 10px' }}>
               <button type="button" className="raised os98-default" style={{ width: 90 }} onClick={() => close('integrity')}>
                 OK

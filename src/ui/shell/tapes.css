@@ -325,10 +325,14 @@
   }
 }
 
+/* The bands behind are as bright as #c3c3c3 (white text on it is 1.9:1), so the on-screen text gets
+   a dark backing: white on it is about 14:1 and #49c5b6 about 6.9:1. */
 .rewind-osd {
   position: absolute;
   font-size: 54px;
   text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+  background: rgba(0, 0, 0, 0.78);
+  padding: 0 12px;
 }
 
 .rewind-osd--left {

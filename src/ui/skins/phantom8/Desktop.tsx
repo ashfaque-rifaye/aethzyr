@@ -1,5 +1,5 @@
 // Phantom System 8: the second original desktop skin (designs/retro-os/OSPhantom.dc.html).
-// A menu bar, silver windows with striped title bars, desktop icons on the right and a control strip.
+// A menu bar, silver windows with striped title bars, desktop icons on the right and a status strip.
 // The same apps as GhostOS 98 run inside, through the shared window contract.
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ReactNode } from 'react';

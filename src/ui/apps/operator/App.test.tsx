@@ -20,6 +20,11 @@ describe('Operator app', () => {
     expect(onCite).toHaveBeenCalledWith(310);
   });
 
+  it('an answer quoting a demo page carries the DEMO label', () => {
+    render(<OperatorApp pages={[p310]} onCite={() => {}} opening={['shelter with pets?']} />);
+    expect(screen.getAllByText('DEMO / FICTION · NOT A REAL ALERT').length).toBeGreaterThan(0);
+  });
+
   it('says so when no signed page covers the question, and cites nothing', () => {
     render(<OperatorApp pages={[p310]} onCite={() => {}} opening={['who won the football?']} />);
     expect(screen.getByText(/No signed page on this device answers that/)).toBeTruthy();
