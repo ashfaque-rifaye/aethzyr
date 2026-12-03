@@ -17,6 +17,7 @@
     "check:pages": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-pages.ts",
     "sign:pages": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/sign-pages.ts",
     "verify:pages": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/verify-pages.ts",
+    "check:dist": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-dist.ts",
     "editor": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/ghost-editor.ts"
   },
   "dependencies": {

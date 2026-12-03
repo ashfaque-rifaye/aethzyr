@@ -288,3 +288,28 @@ A running log of the Ghost Signal build: the date, spec, task, what the tests ca
   - Notes are a bullet list where the design has a SHELTER field.
   - The tagline says "for alerts", not "for real alerts", because demo alerts open in it too.
   - The kicker reads RIVERSIDE from the signed page, where the design's sample says EAST-DIST.
+
+## 2026-12-04 · 02-carriers · Tone safety measured on the real audio
+- Added `tests/carriers/tones.spectrum.test.ts`. It measures the audio we actually send instead of trusting the protocol's documentation.
+- Method: Hann-windowed Goertzel over 0.1 s windows (10 Hz resolution) at 853, 960 and 1050 Hz, ±10 Hz.
+- First a control test proves the detector works: a synthetic 853 + 960 Hz pair scores above 30% per tone, while the original chime (E6, G6, C7) scores under 1%.
+- `02-carriers, Property 11 (added)`: no ggwave frame we send has more than 1% of any window's energy at a forbidden tone. 15 runs of random 16–140-byte frames, lead-in and tail included. Measured worst case: 0.0008%.
+- Caught: nothing.
+
+## 2026-12-04 · offline · Service worker and the airplane-mode demo
+- The gap: tech.md calls for a service worker, and product demo #1 is "two phones in airplane mode". Without one, a phone that loaded the app and then went offline could not send or listen: the ggwave modem is a lazy chunk, fetched on first use.
+- Built:
+  - `scripts/build/sw-plugin.ts`: a dependency-free Vite plugin that writes `dist/sw.js` at build time. It precaches all 24 files (app JS/CSS, the ggwave chunk, fonts, the signed pages, the forged samples), with a version hash of every file.
+    - First install takes control at once. Later updates wait until every tab is closed.
+    - Deep-link navigations are served `index.html` from the cache.
+  - `src/main.tsx` registers it in production builds, and loads the modem 1.5 s after the page loads.
+  - `scripts/check-dist.ts` (`npm run check:dist`): every precached file exists, every built asset and page is precached, and CSS font URLs resolve. First load is 86.3 KB gzipped against the 150 KB budget; the full offline cache is 591 KB.
+  - `scripts/dev/offline-check.mjs` drives real headless Chrome over the DevTools protocol: load once, stop the server, then test the app with no network.
+- **Caught by the offline check:** the first version installed and cached all 24 files, but after the server stopped the page came up blank. The diagnostics showed every response carried `Vary: Origin`, so `caches.match()` missed whenever the request headers differed from the precache request.
+  - Fix: match with `ignoreVary: true`. Some hosts send `Vary` headers too, so the fix also matters once deployed.
+- Result after the fix, all passing with the server stopped:
+  - the app and the signed P300 telegram load from the cache
+  - the ggwave modem loads, decodes P300, and the seal check passes
+  - a forged telegram is rejected
+  - `?screen=OSAlert` opens Clear Channel
+- Tests: `npx vitest run` → 13 files, 62 tests passed. `tsc` is clean for both configs.
