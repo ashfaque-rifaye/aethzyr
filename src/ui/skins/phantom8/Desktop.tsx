@@ -10,6 +10,7 @@ import { SoundApp } from '../../apps/sound/App.tsx';
 import type { Tab } from '../../apps/sound/model.ts';
 import { hhmm } from '../../clock.ts';
 import { genuinePages, useEdition, useTapeNow } from '../../data/useEdition.ts';
+import { useClearChannel } from '../../shell/ClearChannel.tsx';
 import { VhsFrame } from '../../shell/VhsFrame.tsx';
 import type { Mood } from '../../shell/VhsFrame.tsx';
 import { useTitleBar } from '../../shell/Window.tsx';
@@ -51,7 +52,7 @@ function P8Window(props: WindowProps) {
   );
 }
 
-function initial(screen: string): Desk {
+function initial(screen: string | null): Desk {
   let desk = EMPTY_DESK;
   const ids: P8App[] = screen === 'OSPhantomMore' ? ['operator', 'telegram'] : ['receiver', 'telegram', 'dialup'];
   for (const id of ids) desk = deskReducer(desk, { type: 'open', id, x: META[id].x, y: META[id].y });
@@ -59,7 +60,7 @@ function initial(screen: string): Desk {
 }
 
 export interface PhantomDesktopProps {
-  readonly screen: string;
+  readonly screen: string | null;
   readonly mood: Mood;
   readonly onMood: (mood: Mood) => void;
   readonly onSwitchTape: () => void;
@@ -67,7 +68,9 @@ export interface PhantomDesktopProps {
 
 export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDesktopProps) {
   const [desk, dispatch] = useReducer(deskReducer, undefined, () => initial(screen));
-  const [page, setPage] = useState(300);
+  // Emergency pages open in Clear Channel, so normal use starts on the index. Only the design deep
+  // link shows P300 in the Receiver, as the reference screen does.
+  const [page, setPage] = useState(screen === 'OSPhantom' ? 300 : 100);
   const [tab, setTab] = useState<Tab>('send');
   const [menuOpen, setMenuOpen] = useState(false);
   const [bounds, setBounds] = useState({ w: 1412, h: 872 });
@@ -87,8 +90,13 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDe
   }, []);
 
   const open = (id: P8App) => dispatch({ type: 'open', id, x: META[id].x, y: META[id].y });
-  const openPage = (n: number) => {
+  const clear = useClearChannel();
+  const goToPage = (n: number) => {
     setPage(n);
+    clear.show(n);
+  };
+  const openPage = (n: number) => {
+    goToPage(n);
     open('receiver');
   };
 
@@ -137,7 +145,7 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDe
   function content(id: P8App): ReactNode {
     switch (id) {
       case 'receiver':
-        return <ReceiverApp edition={edition} page={page} now={now} onPage={setPage} size={18} />;
+        return <ReceiverApp edition={edition} page={page} now={now} onPage={goToPage} size={18} />;
       case 'telegram':
         return <SoundApp tab={tab} onTab={setTab} viewer={null} onViewer={(n) => n !== null && openPage(n)} />;
       case 'operator':

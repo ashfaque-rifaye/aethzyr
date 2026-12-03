@@ -6,6 +6,7 @@ import { SoundApp } from './apps/sound/App.tsx';
 import { tabForScreen } from './apps/sound/model.ts';
 import type { Tab } from './apps/sound/model.ts';
 import { HauntedDesktop } from './HauntedDesktop.tsx';
+import { ClearChannelProvider, useClearChannel } from './shell/ClearChannel.tsx';
 import { BootScreen, Rewind } from './shell/Tapes.tsx';
 import type { TapeId } from './shell/Tapes.tsx';
 import { defaultMood } from './shell/VhsFrame.tsx';
@@ -31,6 +32,12 @@ export function PilotSound({ screen, loopback }: { screen: string | null; loopba
   const [viewer, setViewer] = useState<number | null>(null);
   const [listening, setListening] = useState(false);
   const [home, setHome] = useState(screen === 'PDAHome' || screen === 'PDAOperator' || !screen);
+  const clear = useClearChannel();
+  // Emergency pages (P300–P399) open in Clear Channel; the viewer keeps the page underneath.
+  const openViewer = (page: number | null) => {
+    setViewer(page);
+    if (page !== null) clear.show(page);
+  };
 
   function onButton(button: PilotButton) {
     if (button === 'listen') {
@@ -39,14 +46,14 @@ export function PilotSound({ screen, loopback }: { screen: string | null; loopba
       setTab('listen');
     } else if (button === 'receiver') {
       setHome(false);
-      setViewer(viewer ?? 100);
+      openViewer(viewer ?? 100);
     } else if (button === 'operator') {
       setHome(true);
     } else if (button === 'up' || button === 'down') {
       setHome(false);
       const index = PAGE_ORDER.indexOf(viewer ?? 100);
       const next = (index + (button === 'up' ? -1 : 1) + PAGE_ORDER.length) % PAGE_ORDER.length;
-      setViewer(PAGE_ORDER[next] ?? 100);
+      openViewer(PAGE_ORDER[next] ?? 100);
     }
   }
 
@@ -67,12 +74,12 @@ export function PilotSound({ screen, loopback }: { screen: string | null; loopba
               setViewer(null);
               setTab(target);
             } else {
-              setViewer(target);
+              openViewer(target);
             }
           }}
         />
       ) : (
-        <SoundApp tab={tab} onTab={setTab} autoLoopback={loopback} viewer={viewer} onViewer={setViewer} onListening={setListening} />
+        <SoundApp tab={tab} onTab={setTab} autoLoopback={loopback} viewer={viewer} onViewer={openViewer} onListening={setListening} />
       )}
     </PilotFrame>
   );
@@ -84,15 +91,25 @@ function initialView(screen: string | null): View {
   if (screen === 'OSBoot') return { kind: 'boot' };
   if (screen === 'OSRewind') return { kind: 'rewind', from: 'A', to: 'B', frozen: 0.68 };
   if (screen === 'OSPhantom' || screen === 'OSPhantomMore') return { kind: 'desk', tape: 'B' };
-  if (screen?.startsWith('OS98')) return { kind: 'desk', tape: 'A' };
+  if (screen?.startsWith('OS98') || screen === 'OSAlert') return { kind: 'desk', tape: 'A' };
   return { kind: 'boot' };
 }
 
 function desktopScreen(screen: string | null): DesktopScreen {
+  if (screen === 'OSAlert') return 'OS98';
   return screen === 'OS98' || screen === 'OS98Start' || screen === 'OS98Challenge' ? screen : 'desktop';
 }
 
 export function App() {
+  const { screen } = readParams();
+  return (
+    <ClearChannelProvider initial={screen === 'OSAlert' ? 300 : null}>
+      <Screens />
+    </ClearChannelProvider>
+  );
+}
+
+function Screens() {
   const { screen, loopback } = readParams();
   const [mood, setMood] = useState<Mood>(defaultMood);
   const [view, setView] = useState<View>(() => initialView(screen));
@@ -110,7 +127,7 @@ export function App() {
       return view.tape === 'A' ? (
         <HauntedDesktop screen={desktopScreen(screen)} mood={mood} onMood={setMood} onSwitchTape={swap} />
       ) : (
-        <PhantomDesktop screen={screen ?? 'OSPhantom'} mood={mood} onMood={setMood} onSwitchTape={swap} />
+        <PhantomDesktop screen={screen} mood={mood} onMood={setMood} onSwitchTape={swap} />
       );
     }
   }

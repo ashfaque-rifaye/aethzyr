@@ -3,7 +3,8 @@ import fc from 'fast-check';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { decodeSignedPage, encodeSignedPage } from '../../src/core/page/codec.ts';
 import { freshness } from '../../src/core/page/freshness.ts';
-import { COLS, DEMO_LABEL, MAX_PAGE_BYTES, ROWS, cellsText, legible, validatePage, wrap } from '../../src/core/page/model.ts';
+import { COLS, DEMO_LABEL, MAX_PAGE_BYTES, ROWS, cellsText, legible, validatePage, visibleText, wrap } from '../../src/core/page/model.ts';
+import { clearChannel, normaliseText } from '../../src/core/page/clearchannel.ts';
 import type { Page } from '../../src/core/page/model.ts';
 import { render } from '../../src/core/page/render.ts';
 import { exportPublicRaw, generateIssuerKeys, keyId, trustedKey } from '../../src/core/seal/keys.ts';
@@ -126,6 +127,47 @@ describe('01-page-format', () => {
         return render(page).every((row) => row.every((cell) => cell.ch === ' ' || legible(cell.fg, cell.bg)));
       }),
       { numRuns: 500 },
+    );
+  });
+
+  it('01-page-format, Property 10 (added): Clear Channel shows only what the signed page says, and every labelled field round-trips', () => {
+    const visible = (page: Page) =>
+      normaliseText(('rows' in page.body ? page.body.rows : []).map((row) => visibleText(row) ?? '').join(' '));
+    const word = fc.stringMatching(/^[A-Za-z0-9,.()]{1,8}$/);
+    const phrase = fc.array(word, { minLength: 1, maxLength: 3 }).map((w) => w.join(' '));
+    // (a) Any emergency page: page fields are copied text, header fields are exact, VALID TO is the signed expiry.
+    fc.assert(
+      fc.property(validPageArb, fc.integer({ min: 300, max: 399 }), (base, number) => {
+        const page: Page = { ...base, header: { ...base.header, page: number } };
+        const view = clearChannel(page);
+        expect(view).not.toBeNull();
+        if (!view) return;
+        const text = visible(page);
+        expect(view.expires).toBe(page.header.expires);
+        expect(view.fields.map((f) => f.name)).toEqual(['WHAT', 'WHERE', 'DO THIS', 'FROM']);
+        for (const field of view.fields) {
+          if (field.source === 'page') expect(text).toContain(field.text);
+          if (field.source === 'header') {
+            const expected = { WHAT: page.header.title, WHERE: page.header.area, FROM: page.header.issuer }[field.name as 'WHAT' | 'WHERE' | 'FROM'];
+            expect(field.text).toBe(expected);
+          }
+        }
+        for (const note of view.notes) expect(text).toContain(note);
+        expect(clearChannel({ ...page, header: { ...page.header, page: 299 } })).toBeNull();
+      }),
+      { numRuns: 500 },
+    );
+    // (b) Pages written with the labels give back exactly those fields.
+    fc.assert(
+      fc.property(headerArb, phrase, phrase, phrase, phrase, (header, what, where, doThis, from) => {
+        const page: Page = {
+          header: { ...header, page: 300, demo: true },
+          body: { rows: ['^w P300 CIVPROT', '^R^k FLOOD WARNING', '', `^y WHAT     ^w${what}`, `^y WHERE    ^w${where}`, `^y DO THIS  ^w${doThis}`, `^y FROM     ^w${from}`, DEMO_LABEL] },
+        };
+        const fields = clearChannel(page)?.fields ?? [];
+        expect(fields.map((f) => [f.text, f.source])).toEqual([what, where, doThis, from].map((t) => [t, 'page']));
+      }),
+      { numRuns: 300 },
     );
   });
 

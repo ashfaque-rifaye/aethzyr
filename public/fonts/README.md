@@ -11,5 +11,6 @@ Self-hosted so the app works offline and makes no third-party requests. Latin su
 | MrDafoe-latin.woff2 | Mr Dafoe | SIL Open Font License 1.1 |
 | PermanentMarker-latin.woff2 | Permanent Marker | Apache License 2.0 |
 | SpecialElite-latin.woff2 | Special Elite | Apache License 2.0 |
+| IBMPlexMono-400-latin.woff2, IBMPlexMono-700-latin.woff2 | IBM Plex Mono (Clear Channel) | SIL Open Font License 1.1 |
 
 Full licence text: https://openfontlicense.org

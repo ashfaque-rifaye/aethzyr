@@ -1,0 +1,176 @@
+/* Clear Channel: plain and static. No animation, no scanlines (the stage is opaque and sits above
+   the VHS effects), a plain system font for body text, and large type.
+   Contrast: white on #111111 18.9:1; #c8c8c8 on black 12.6:1; #ffd84a on black 14.8:1;
+   white on #b3130a 6.9:1; #7dffa8 on black 16.3:1; black on white 21:1. Buttons are 58 px tall. */
+.cc-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: #111111;
+  display: grid;
+  place-items: center;
+  padding: 64px 16px 16px;
+  overflow: auto;
+  color: #ffffff;
+  font-family: var(--font-plain);
+  animation: none;
+}
+
+/* Wraps the whole app so it can be made inert while Clear Channel is open. */
+.cc-app {
+  display: contents;
+}
+
+.cc-stage *,
+.cc-stage *::before,
+.cc-stage *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.cc-osd {
+  position: absolute;
+  top: 18px;
+  left: 24px;
+  font-family: var(--font-mono);
+  font-size: 30px;
+}
+
+.cc {
+  width: min(1060px, 100%);
+  background: #000000;
+  border: 3px solid #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+.cc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  border-bottom: 2px solid #ffffff;
+  font-size: 14px;
+  color: #d0d0d0;
+}
+
+.cc-brand {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: 0.2em;
+  color: #ffffff;
+}
+
+.cc-demo {
+  margin: 14px 18px 0;
+  border: 2px solid #ffd84a;
+  color: #ffd84a;
+  padding: 6px 10px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.cc-head {
+  margin: 14px 18px 0;
+  background: #b3130a;
+  padding: 14px 18px;
+}
+
+.cc-kicker {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.cc-head h1 {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(40px, 7vw, 76px);
+  line-height: 0.95;
+}
+
+.cc-fields {
+  margin: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 24px;
+}
+
+.cc-field {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 14px;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.cc-field dt {
+  color: #c8c8c8;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding-top: 4px;
+}
+
+.cc-field dd {
+  margin: 0;
+}
+
+.cc-field--do dd {
+  color: #ffd84a;
+  font-weight: 700;
+}
+
+.cc-seal {
+  color: #7dffa8;
+}
+
+.cc-notes {
+  margin: 0 18px 16px;
+  padding-left: 22px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.cc-actions {
+  display: flex;
+  gap: 12px;
+  padding: 0 18px 18px;
+  flex-wrap: wrap;
+}
+
+.cc-btn {
+  flex: 1 1 200px;
+  min-height: 58px;
+  border: 2px solid #ffffff;
+  background: transparent;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.cc-btn--primary {
+  background: #ffffff;
+  color: #000000;
+  font-weight: 700;
+}
+
+.cc-btn:focus-visible {
+  outline: 3px solid #ffd84a;
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .cc-fields {
+    grid-template-columns: 1fr;
+  }
+  .cc-field {
+    grid-template-columns: 90px 1fr;
+  }
+}

@@ -9,6 +9,7 @@ import { SoundApp } from '../../apps/sound/App.tsx';
 import type { Tab } from '../../apps/sound/model.ts';
 import { genuinePages, useEdition, useTapeNow } from '../../data/useEdition.ts';
 import { hhmm } from '../../clock.ts';
+import { useClearChannel } from '../../shell/ClearChannel.tsx';
 import { VhsFrame } from '../../shell/VhsFrame.tsx';
 import type { Mood } from '../../shell/VhsFrame.tsx';
 import { Window } from '../../shell/Window.tsx';
@@ -122,8 +123,13 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
     },
   };
 
-  const openPage = (page: number) => {
+  const clear = useClearChannel();
+  const goToPage = (page: number) => {
     setReceiverPage(page);
+    clear.show(page);
+  };
+  const openPage = (page: number) => {
+    goToPage(page);
     open('receiver');
   };
 
@@ -132,7 +138,7 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
     if (extra) return extra.render(ctx);
     switch (id) {
       case 'receiver':
-        return <ReceiverApp edition={edition} page={receiverPage} now={now} onPage={setReceiverPage} />;
+        return <ReceiverApp edition={edition} page={receiverPage} now={now} onPage={goToPage} />;
       case 'telegram':
         return (
           <SoundApp

@@ -39,15 +39,29 @@
   src: url('/fonts/SpecialElite-latin.woff2') format('woff2');
   font-display: swap;
 }
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/IBMPlexMono-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/IBMPlexMono-700-latin.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: swap;
+}
 
 :root {
   --font-display: 'Big Shoulders Display', 'Pixelify Sans', sans-serif;
   --font-script: 'Mr Dafoe', cursive;
   --font-marker: 'Permanent Marker', 'Pixelify Sans', sans-serif;
   --font-type: 'Special Elite', 'VT323', monospace;
-  --font-mono: 'VT323', ui-monospace, 'Courier New', monospace;
-  --font-pixel: 'Pixelify Sans', system-ui, sans-serif;
-  --font-label: 'Silkscreen', 'Pixelify Sans', system-ui, sans-serif;
+  /* Self-hosted open fonts first, then generic families only: no vendor system fonts by name. */
+  --font-plain: 'IBM Plex Mono', monospace;
+  --font-mono: 'VT323', monospace;
+  --font-pixel: 'Pixelify Sans', sans-serif;
+  --font-label: 'Silkscreen', 'Pixelify Sans', sans-serif;
   color-scheme: dark;
 }
 

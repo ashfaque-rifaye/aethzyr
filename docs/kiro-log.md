@@ -253,3 +253,38 @@ A running log of the Ghost Signal build: the date, spec, task, what the tests ca
   - OSPhantom: the Receiver shows the real P300 (RIVERSIDE), not the design's EAST-DIST sample. The Telegram Office is the shared sound app, so it shows SEND/LISTEN plus the seal box instead of the typewriter card with Morse…. The Mailbag lists the 6 signed pages. The menu-bar clock shows tape time.
   - PDAHome: the grid matches. I'm Safe, Mailbag, Morse and Settings are marked "soon". The handwriting area is not built.
   - PDAOperator: the question box, a cited answer from P320 and SOURCE: P320 ✓ 14:02 · OFFLINE.
+
+## 2026-12-03 · verification · The test run before the Step G commit failed
+- What happened: the `npx vitest run` in the Step G commit command reported 26/34 tests and 6/10 files passing, plus "unhandled errors", and the commit went ahead anyway. My mistake: that command didn't stop when the tests failed.
+- Check: three full runs straight afterwards were all 11/11 files and 56/56 tests. `docs/hook-log.md` shows no hook test run overlapping it (the last hook run was 18:00 UTC; the commit was 18:10 UTC). The full output of the failed run wasn't saved, so the cause is not confirmed. My best guess is a test worker that failed to start under load, since 10 files were collected instead of 11.
+- Change: from now on test output goes to `.cache/tmp/*.txt` so it can be inspected, and commit commands check the test exit code first.
+
+## 2026-12-03 · 01-page-format · Clear Channel mode for emergency pages (Requirement 5.3)
+- Built:
+  - `src/core/page/clearchannel.ts`: a pure function that turns an emergency page (P300–P399) into WHAT / WHERE / DO THIS / FROM fields.
+    - Each field is copied from the page's labelled rows, including continuation rows. If the page doesn't label it, WHAT, WHERE and FROM come from the signed header.
+    - VALID TO always comes from the signed header expiry, the same value freshness checks use.
+    - Sealed and non-emergency pages return null.
+  - `src/ui/shell/ClearChannel.tsx` and `clearchannel.css`: the takeover from `designs/retro-os/OSAlert.dc.html`.
+    - Shows ▌▌ PAUSE · TAPE HELD on an opaque, static stage, so no scanlines, vignette or animation reach it.
+    - Large plain type, the seal line, Read aloud (Web Speech, offline voice preferred) and Back to the tape (focused on open, Esc also closes).
+    - The app behind is made `inert`.
+  - It opens whenever an emergency page that passed the seal check is opened: Receiver page entry and Fastext, Operator citations, Signal Integrity "Details…", GhostPilot "Open P300", the alert bar and the page rocker. Forged, unknown and unreadable pages never take over the screen.
+  - Real vs demo: only a page signed by a non-demo key AND not marked demo is a real alert, and only a real alert uses `role="alert"` (assertive). Every demo alert keeps the permanent DEMO / FICTION · NOT A REAL ALERT label and opens as a polite modal dialog. With the demo edition, the assertive path never runs.
+  - Deep link: `?screen=OSAlert`.
+- Tests:
+  - `npx vitest run` → 12/12 files, 60/60 tests. `tsc` is clean and the build works.
+  - Property runs: `01-page-format, Property 10 (added)`, Clear Channel shows only what the signed page says. (a) 500 runs over any emergency page: page fields appear in the visible text, header fields equal the header, and VALID TO equals `expires`. (b) 300 runs over labelled pages: every field round-trips exactly.
+  - `ClearChannel.test.tsx`: the demo label is present and not assertive; a real alert is `role="alert"`; a demo page signed with a real key, or a real page signed with the demo key, still counts as a demo.
+- Hook 3 findings (fixed):
+  - `base.css` named the vendor font "Courier New", and the generic aliases `system-ui` and `ui-monospace` resolve to named vendor UI fonts. The stacks now list only self-hosted open fonts, then plain `monospace` or `sans-serif`.
+  - The first Clear Channel draft used `system-ui`. It now uses IBM Plex Mono (OFL, self-hosted, as in the OSAlert design).
+  - The first draft left the app behind the modal focusable. It is now `inert`.
+- Decision: Phantom System 8 now opens the Receiver on P100. P300 would trigger Clear Channel immediately. The `?screen=OSPhantom` deep link still shows P300, as the design does.
+- Screens: `built/OSAlert.png` (1440×900) and `built/OSAlert-narrow.png` (540 wide) vs `design/OSAlert.png`. Differences:
+  - The stage is opaque black; the design shows the dimmed desktop behind.
+  - No tape counter.
+  - No "Ask the Operator" button.
+  - Notes are a bullet list where the design has a SHELTER field.
+  - The tagline says "for alerts", not "for real alerts", because demo alerts open in it too.
+  - The kicker reads RIVERSIDE from the signed page, where the design's sample says EAST-DIST.

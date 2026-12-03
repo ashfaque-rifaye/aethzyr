@@ -72,3 +72,6 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-03T17:54:15.667Z | 1 related-tests | src/core/sim/sim.ts | pass · No affected test files found, exiting with code 0 |
 | 2026-12-03T18:00:54.410Z | 1 related-tests | src/core/sim/debrief.ts | pass · No affected test files found, exiting with code 0 |
 | 2026-12-03T18:00:55.007Z | 1 related-tests | src/core/sim/debrief.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T18:11:25.348Z | 4 reminder | prompt submitted | reminder added to context |
+| 2026-12-03T18:21:13.691Z | 1 related-tests | src/core/page/clearchannel.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T18:21:14.094Z | 2 page-budget | src/core/page/clearchannel.ts | pass · Page budget: all 6 pages pass. |
