@@ -29,3 +29,21 @@ A running log of the Ghost Signal build: the date, spec, task, what the tests ca
 - Caught: the scripts typecheck failed with TS18003 (no inputs) because `scripts/` had no `.ts` files yet. Fix: added `scripts/lib/paths.ts`, which the page scripts share.
 - `git check-ignore` on `.kiro/steering`, `.kiro/hooks` and `.kiro/specs` confirms none of them are ignored.
 - Hook 3 (UI safety review) fired on `src/ui/App.tsx`. The file is placeholder text only, so there were no violations.
+
+## 2026-12-03 · 01-page-format · Step C1: page model, renderer, codec, seal, freshness
+- Built:
+  - `src/core/page/` (model, render, codec, freshness) and `src/core/seal/` (keys, sign). All ECDSA P-256 / SHA-256 through WebCrypto.
+  - Rows use light markup: `^y` sets the text colour, `^Y` the background, `^n` resets, `^^` is a literal caret. Style codes take no grid cell.
+  - Validation checks the 40×24 limits, allowed characters, field rules, WCAG contrast of at least 4.5:1 for every coloured character, and the DEMO label on demo pages.
+- Tests: `npx vitest run tests/page tests/core-purity.test.ts` → 10/10 passed.
+  - property runs: P1 grid shape 500, P2 lossless wrap 1000, P3 round trip 500, P4 budget 200, P5 tamper detection 300, P6 decode never throws 1000, P7 freshness monotonic 1000, P8 contrast (added) 500, P9 demo label (added) 300.
+- Added properties:
+  - P8: steering requires contrast of at least 4.5:1, and the Teletext palette has illegible pairs such as blue on black.
+  - P9: safety.md requires the permanent DEMO label on every demo page.
+- Decisions:
+  - The decoder rejects non-canonical input, including base64url with non-zero spare bits. Otherwise a 64-byte signature has 4 valid spellings of its last character, and a changed byte could still pass as genuine. P5 guards this.
+  - The palette's blue is darkened to `#1f4fff`, so white and yellow on blue pass 4.5:1.
+- Caught:
+  - `tsc` found a `readonly [number|undefined ×4]` vs `[number ×4]` mismatch in fastext parsing. Fixed with a typed destructure.
+  - Hook 1 logged "FAIL · no tests" for `codec.ts`. Kiro starts hooks from `d:\…`, while Vite's module graph uses `D:\…`, and `vitest related` matches paths case-sensitively. Fix: `scripts/hooks/hook.mjs` now upper-cases the drive letter. Re-run from a lowercase cwd: pass, 9 tests.
+- Hooks: hook 1 (related tests) and hook 2 (page budget, skipped until `scripts/check-pages.ts` exists) fired on every core save. See `docs/hook-log.md`.

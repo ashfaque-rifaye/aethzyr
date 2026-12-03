@@ -13,7 +13,10 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+// Kiro may start hooks from "d:\..." while Vite's module graph uses "D:\...". Vitest's
+// `related` lookup is case-sensitive, so normalise the drive letter to upper case.
+const RAW_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ROOT = /^[a-z]:/.test(RAW_ROOT) ? RAW_ROOT[0].toUpperCase() + RAW_ROOT.slice(1) : RAW_ROOT;
 const LOG_FILE = join(ROOT, 'docs', 'hook-log.md');
 const DESIGNS_DIR = join(ROOT, 'designs', 'retro-os');
 const TS_FLAGS = ['--experimental-strip-types', '--disable-warning=ExperimentalWarning'];

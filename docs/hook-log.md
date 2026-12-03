@@ -18,3 +18,18 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-03T16:42:16.663Z | 4 reminder | prompt submitted | reminder added to context |
 | 2026-12-03T16:43:11.667Z | 4 reminder | prompt submitted | reminder added to context |
 | 2026-12-03T16:45:40.067Z | 4 reminder | prompt submitted | reminder added to context |
+| 2026-12-03T16:58:46.896Z | 1 related-tests | src/core/result.ts | pass · exclude: **/node_modules/**, **/.git/** |
+| 2026-12-03T16:58:56.438Z | 1 related-tests | src/core/bytes.ts | pass · exclude: **/node_modules/**, **/.git/** |
+| 2026-12-03T16:59:28.461Z | 1 related-tests | src/core/page/model.ts | pass · exclude: **/node_modules/**, **/.git/** |
+| 2026-12-03T16:59:28.626Z | 2 page-budget | src/core/page/model.ts | skipped: scripts/check-pages.ts not built yet |
+| 2026-12-03T16:59:35.626Z | 1 related-tests | src/core/page/render.ts | pass · exclude: **/node_modules/**, **/.git/** |
+| 2026-12-03T16:59:35.747Z | 2 page-budget | src/core/page/render.ts | skipped: scripts/check-pages.ts not built yet |
+| 2026-12-03T16:59:52.598Z | 1 related-tests | src/core/page/codec.ts | pass · exclude: **/node_modules/**, **/.git/** |
+| 2026-12-03T16:59:52.706Z | 2 page-budget | src/core/page/codec.ts | skipped: scripts/check-pages.ts not built yet |
+| 2026-12-03T16:59:54.342Z | 1 related-tests | src/core/page/freshness.ts | pass · exclude: **/node_modules/**, **/.git/** |
+| 2026-12-03T16:59:54.476Z | 2 page-budget | src/core/page/freshness.ts | skipped: scripts/check-pages.ts not built yet |
+| 2026-12-03T17:00:06.174Z | 1 related-tests | src/core/seal/keys.ts | pass · exclude: **/node_modules/**, **/.git/** |
+| 2026-12-03T17:00:17.991Z | 1 related-tests | src/core/seal/sign.ts | pass · exclude: **/node_modules/**, **/.git/** |
+| 2026-12-03T17:02:35.078Z | 1 related-tests | src/core/page/codec.ts | FAIL · Tests no tests |
+| 2026-12-03T17:02:35.198Z | 2 page-budget | src/core/page/codec.ts | skipped: scripts/check-pages.ts not built yet |
+| 2026-12-03T17:03:41.882Z | 1 related-tests | src/core/page/codec.ts | pass · Tests 9 passed (9) |
