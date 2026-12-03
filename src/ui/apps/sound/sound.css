@@ -1,0 +1,209 @@
+/* Sound app on the GhostPilot LCD. Every text pair is at least 4.5:1:
+   #1c2414 on #a9b98f 7.6:1; #a9b98f on #1c2414 7.6:1; white on #8a1208 8.9:1; white on #155d2c 7.4:1;
+   black on #ffd84a 15:1. Touch targets are at least 44 px tall. */
+.sound-app {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  font-family: var(--font-mono);
+  color: #1c2414;
+}
+
+.lcd-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 20px;
+  border-bottom: 2px solid #1c2414;
+  padding-bottom: 2px;
+}
+
+.lcd-link {
+  min-height: 44px;
+  min-width: 64px;
+  font-size: 20px;
+  background: none;
+  border: 2px solid #1c2414;
+  border-radius: 8px;
+  color: #1c2414;
+}
+
+.lcd-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.lcd-tabs button {
+  min-height: 44px;
+  font-size: 22px;
+  border: 2px solid #1c2414;
+  border-radius: 10px;
+  background: transparent;
+  color: #1c2414;
+}
+
+.lcd-tabs button[aria-selected='true'] {
+  background: #1c2414;
+  color: #a9b98f;
+}
+
+.lcd-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.wave {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-top: 2px solid rgba(28, 36, 20, 0.3);
+  border-bottom: 2px solid rgba(28, 36, 20, 0.3);
+}
+
+.wave span {
+  flex: 1;
+  background: #1c2414;
+  transition: height 90ms linear;
+}
+
+.lcd-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+
+.lcd-progress .bar {
+  flex: 1;
+  height: 12px;
+  border: 2px solid #1c2414;
+}
+
+.lcd-progress .bar span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #1c2414 0 4px, transparent 4px 6px);
+}
+
+.lcd-telegram {
+  margin: 0;
+  font-size: 24px;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+
+.seal-box {
+  border: 2px solid #1c2414;
+  padding: 6px 8px;
+  font-size: 20px;
+  line-height: 22px;
+}
+
+.seal-banner:empty {
+  display: none;
+}
+
+.seal-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: #ffffff;
+}
+
+.seal-banner--ok {
+  background: #155d2c;
+}
+
+.seal-banner--forged {
+  background: #8a1208;
+}
+
+.seal-banner--unverified,
+.seal-banner--invalid {
+  background: #1c2414;
+  color: #ffd84a;
+}
+
+.seal-banner-title {
+  font-size: 34px;
+  line-height: 34px;
+  letter-spacing: 0.04em;
+}
+
+.seal-banner-detail {
+  font-size: 18px;
+  line-height: 20px;
+}
+
+.lcd-actions {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lcd-actions--stack {
+  grid-template-columns: 1fr;
+}
+
+.lcd-btn {
+  min-height: 46px;
+  font-size: 22px;
+  border-radius: 10px;
+  border: 2px solid #1c2414;
+  background: transparent;
+  color: #1c2414;
+}
+
+.lcd-btn--solid {
+  background: #1c2414;
+  color: #a9b98f;
+}
+
+.lcd-btn--warn {
+  background: #8a1208;
+  border-color: #8a1208;
+  color: #ffffff;
+}
+
+.lcd-btn:disabled {
+  border-style: dashed;
+  cursor: progress;
+}
+
+.lcd-note {
+  margin: 0;
+  font-size: 18px;
+}
+
+.lcd-error {
+  margin: 0;
+  font-size: 18px;
+  background: #1c2414;
+  color: #ffd84a;
+  padding: 4px 8px;
+}
+
+.demo-label {
+  margin: 0;
+  background: #ffd84a;
+  color: #000000;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  text-align: center;
+  padding: 2px 4px;
+  letter-spacing: 0.03em;
+}
+
+.sound-app .teletext {
+  align-self: center;
+  max-width: 100%;
+  overflow: hidden;
+}

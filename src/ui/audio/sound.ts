@@ -1,0 +1,109 @@
+// Browser audio for the sound carrier: play a telegram (original chime, then ggwave data) and
+// listen on the microphone. The microphone is opened only while the Listen screen asks for it.
+import { createModem } from '../../core/carriers/sound/modem.ts';
+import { assertSafeTones, SIGN_ON_CHIME } from '../../core/carriers/sound/tones.ts';
+
+type AudioContextCtor = typeof AudioContext;
+
+function audioContext(): AudioContext {
+  const Ctor: AudioContextCtor | undefined =
+    globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: AudioContextCtor }).webkitAudioContext;
+  if (!Ctor) throw new Error('This browser has no Web Audio support.');
+  return new Ctor();
+}
+
+function scheduleChime(ctx: AudioContext, start: number): number {
+  let t = start;
+  for (const step of assertSafeTones(SIGN_ON_CHIME)) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = step.hz;
+    const end = t + step.ms / 1000;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.25, t + 0.015);
+    gain.gain.setValueAtTime(0.25, end - 0.03);
+    gain.gain.linearRampToValueAtTime(0, end);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(end);
+    t = end + 0.04;
+  }
+  return t;
+}
+
+export type SendPhase = 'chime' | 'data';
+
+/** Play one frame: the original chime, a short gap, then the ggwave data. Resolves when done. */
+export async function playFrame(bytes: Uint8Array, onPhase?: (phase: SendPhase) => void): Promise<void> {
+  const ctx = audioContext();
+  await ctx.resume();
+  try {
+    const modem = await createModem(ctx.sampleRate);
+    const samples = modem.encode(bytes, 40);
+    modem.free();
+    onPhase?.('chime');
+    const dataStart = scheduleChime(ctx, ctx.currentTime + 0.05) + 0.3;
+    const buffer = ctx.createBuffer(1, samples.length, ctx.sampleRate);
+    buffer.getChannelData(0).set(samples);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    const ended = new Promise<void>((resolve) => {
+      source.onended = () => resolve();
+    });
+    source.start(dataStart);
+    window.setTimeout(() => onPhase?.('data'), Math.max(0, (dataStart - ctx.currentTime) * 1000));
+    await ended;
+  } finally {
+    await ctx.close();
+  }
+}
+
+/** Run bytes through the modem in memory (encode then decode), for a one-device test. */
+export async function loopback(bytes: Uint8Array): Promise<Uint8Array | null> {
+  const modem = await createModem(48000);
+  try {
+    return modem.decode(modem.encode(bytes, 40));
+  } finally {
+    modem.free();
+  }
+}
+
+export interface Listener {
+  stop(): void;
+}
+
+export async function listen(onFrame: (bytes: Uint8Array) => void, onLevel: (level: number) => void): Promise<Listener> {
+  if (!globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    throw new Error('The microphone needs a secure page (https:// or localhost).');
+  }
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+  });
+  const ctx = audioContext();
+  await ctx.resume();
+  const modem = await createModem(ctx.sampleRate);
+  const source = ctx.createMediaStreamSource(stream);
+  const processor = ctx.createScriptProcessor(1024, 1, 1);
+  processor.onaudioprocess = (event) => {
+    const input = event.inputBuffer.getChannelData(0);
+    let sum = 0;
+    for (let i = 0; i < input.length; i++) sum += input[i]! * input[i]!;
+    onLevel(Math.min(1, Math.sqrt(sum / input.length) * 6));
+    const bytes = modem.decode(new Float32Array(input));
+    if (bytes) onFrame(bytes);
+  };
+  source.connect(processor);
+  processor.connect(ctx.destination);
+  return {
+    stop() {
+      processor.onaudioprocess = null;
+      processor.disconnect();
+      source.disconnect();
+      stream.getTracks().forEach((track) => track.stop());
+      modem.free();
+      void ctx.close();
+    },
+  };
+}

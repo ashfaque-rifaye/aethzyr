@@ -16,10 +16,24 @@ npm run build      # static site in dist/
 ```
 
 ## Features
-_None yet._
+- Signed Teletext pages: 40×24 characters, at most 2 KB, ECDSA P-256 seal, canonical encoding, freshness.
+- Store-and-forward Mailbag: up to 6 hops, newest edition wins, merge in any order, forged pages never stored or relayed.
+- Family-sealed pages (PBKDF2-SHA256 → AES-GCM-256).
+- Carriers: 140-byte signed telegram by sound (ggwave), whole pages by QR (`#p=` fragment), Morse beacon capped below 3 flashes per second, ICAO read-on-air scripts.
+- **Two-phone demo:** SEND plays the P300 flood warning by sound; LISTEN decodes it from the microphone and shows **SEAL OK** or **FORGED – REJECTED**.
+
+## Try the two-phone sound demo
+1. Open the app on two phones, over https (a deployed copy) or `npm run dev -- --host` on your network.
+2. Phone 2: `/?screen=PDAListen`, tap **LISTEN NOW** and allow the microphone.
+3. Phone 1: `/?screen=PDATelegram`, tap **▶ SEND P300 BY SOUND**. Hold the phones about 30 cm apart.
+4. Phone 2 shows the telegram and **SEAL OK**. Tap **⚠ SEND A FORGED COPY** on phone 1: phone 2 shows **FORGED – REJECTED**.
+
+One device only? Tap **One-phone test (loopback)**, or open `/?screen=PDAListen&loopback=forged`.
 
 ## Screenshots
-_None yet._
+- `docs/screenshots/built/PDAListen.png`: SEAL OK after receiving P300
+- `docs/screenshots/built/PDAListen-forged.png`: a forged P300 rejected
+- `docs/screenshots/built/PDATelegram.png`: sending P300 by sound
 
 ## Built with Kiro
 - Steering: `.kiro/steering/`

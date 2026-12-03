@@ -121,7 +121,8 @@ export function parseTelegram(bytes: Uint8Array): Result<ParsedTelegram, string>
 
 export type TelegramVerdict =
   | { readonly status: 'genuine'; readonly telegram: Telegram; readonly key: TrustedKey }
-  | { readonly status: 'forged'; readonly telegram: Telegram }
+  /** `key` is the trusted key the telegram claimed to be signed with. */
+  | { readonly status: 'forged'; readonly telegram: Telegram; readonly key: TrustedKey }
   | { readonly status: 'unknown-issuer'; readonly telegram: Telegram }
   | { readonly status: 'invalid'; readonly reason: string };
 
@@ -132,7 +133,7 @@ export async function checkTelegram(bytes: Uint8Array, store: TrustStore): Promi
   const { telegram, body, sig } = parsed.value;
   const key = findKey(store, telegram.kid);
   if (!key) return { status: 'unknown-issuer', telegram };
-  return (await verifyBytes(body, sig, key.key)) ? { status: 'genuine', telegram, key } : { status: 'forged', telegram };
+  return (await verifyBytes(body, sig, key.key)) ? { status: 'genuine', telegram, key } : { status: 'forged', telegram, key };
 }
 
 /** True if a telegram with this area and text would fit in one 140-byte frame. */

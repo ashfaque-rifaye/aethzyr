@@ -90,3 +90,39 @@ A running log of the Ghost Signal build: the date, spec, task, what the tests ca
   - Flash opt-in is capped at 7 wpm. A run of dots at 7.2 wpm would reach 3 flashes per second, and safety.md makes 3 per second absolute.
   - The tone guard also blocks 1050 Hz, the weather-radio alert tone, as a conservative extra.
   - Fixed the 02 design layout comment to show the reserved byte.
+
+## 2026-12-03 · 02-carriers · Step D: the two-phone P300 sound demo
+- Built:
+  - `scripts/gen-demo-keys.ts` writes `src/demo/demo-keys.ts`, marked DEMO ONLY · NOT A SECRET: kid `6e971fb8`, key words PYRGATE OAKRIDGE ELMWELL HOLGATE, and the family key `RAVEN-0417`.
+  - `scripts/pages/edition.ts` holds the page sources. `scripts/sign-pages.ts`, `check-pages.ts` and `verify-pages.ts` sign and check them.
+  - Signed pages in `public/pages/`: P100 951 B, P101 921 B, P300 1,047 B, P310 946 B, P320 904 B, P712 852 B (sealed). All are 40×24, all carry the DEMO / FICTION · NOT A REAL ALERT row, and P300 uses the WHAT / WHERE / DO THIS / FROM / VALID TO fields. The P300 telegram is 137 B.
+  - Forged samples in `public/demo/forged/` use the real issuer and kid but a throwaway forger key.
+  - UI: the GhostPilot handheld (`src/ui/skins/pilot/`), the sound app (`src/ui/apps/sound/`), the Teletext page view, the tape clock and the Web Audio send/listen code.
+  - Deep links: `?screen=PDAListen`, `?screen=PDATelegram`, and `&loopback=genuine|forged` for one-device tests.
+- Tests:
+  - `npm run check:pages` → 6 pages pass. `npm run verify:pages` → all genuine, both forged samples rejected, and the demo private key is not in `dist/`.
+  - `npx vitest run` → 35/35 passed, including the new `App.test.tsx` (banner, polite announcement, label, freshness).
+  - `tsc` is clean.
+- Caught:
+  - `tsc`: the `?loopback=` value had widened to `string`. Fixed with an explicit union.
+  - Hook 3 (UI safety review) found real problems while I was building the screen:
+    - (1) The dimmed Teletext view used `filter: brightness(0.7)`, which pushed red text below 4.5:1. Replaced with a fixed grey palette (11.6:1, 6.3:1 and 8.0:1).
+    - (2) The page-rocker halves were 22 px, below the 44 px minimum. Each half is now a 44 px target with the 22 px look kept.
+    - (3) Error messages used `role="alert"`, which implies `aria-live="assertive"`, reserved for real alerts. They now use `role="status"`.
+    - (4) The design's "● LOCKED" green on grey is 1.3:1 and its brand grey is 4.2:1. The status now sits on a dark pill, and the brand text is darkened to `#2a2e27` (5.3:1).
+- Decision: the UI runs on tape time, starting 25 minutes after the edition (31 Oct 2026, 14:02 UTC). Without it, the fiction's 12-hour validity would make every page look stale today. Core functions still take `now` from the caller.
+- Decision: P712 is sealed to the family key but signed by the demo issuer, so it passes the seal check. This is a demo simplification; real family pages would carry the family's own device key.
+- Screens: headless Chrome, `scripts/dev/screens.ps1`. Headless Chrome renders at least 500 px wide, so phone screens are shot at 540×900 against 390×844 designs.
+  - PDAListen (`docs/screenshots/built/PDAListen.png`, `PDAListen-forged.png`) vs `docs/screenshots/design/PDAListen.png`. Differences:
+    - The waveform is flat when not listening; the design shows a mid-decode waveform.
+    - The header says "AUDIBLE · FAST" instead of "18.6 kHz" (tech.md uses audible fast mode).
+    - It adds SEND/LISTEN tabs and the SEAL OK / FORGED – REJECTED banner.
+    - Its buttons are LISTEN NOW and Open P300; the design has Open P300 and Pass it on.
+    - It adds the permanent DEMO label.
+    - The status pill and brand colour changed for contrast.
+    - The body has rounded corners on a dark stage.
+  - PDATelegram (`built/PDATelegram.png`) vs the design. Differences:
+    - The word, byte and seconds tiles are missing.
+    - The Morse beacon section is missing (deferred to the Morse app).
+    - The ABC/123 handwriting area is missing.
+    - It adds the SEND FORGED and loopback buttons.

@@ -1,0 +1,24 @@
+.teletext {
+  font-family: var(--font-mono);
+  font-size: var(--tt-size, 18px);
+  line-height: 1;
+  background: #000000;
+  color: #ffffff;
+  white-space: pre;
+  display: inline-block;
+  padding: 0.35em 0.5em;
+  font-variant-ligatures: none;
+  user-select: text;
+}
+
+.tt-row {
+  height: 1em;
+  overflow: hidden;
+}
+
+/* Stale or other-area pages: a fixed grey palette (see dimColors) instead of a brightness filter,
+   which pushed red text below 4.5:1. */
+.teletext--dim {
+  outline: 2px dashed #c0c0c0;
+  outline-offset: -2px;
+}

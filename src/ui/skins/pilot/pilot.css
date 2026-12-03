@@ -1,0 +1,151 @@
+/* GhostPilot handheld (original design). Contrast notes: the design's "LOCKED" green on grey
+   (1.3:1) and brand grey (4.2:1) were below 4.5:1, so the status sits on a dark pill and the brand
+   text is darkened. */
+.pilot-stage {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: #07060a;
+  padding: 12px;
+}
+
+.pilot {
+  width: 390px;
+  max-width: 100%;
+  min-height: min(844px, calc(100dvh - 24px));
+  background: linear-gradient(180deg, #9da299 0%, #7f847a 100%);
+  border-radius: 28px;
+  padding: 22px 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--font-mono);
+  color: #1c2414;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+
+.pilot-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pilot-brand {
+  font-family: var(--font-label);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  color: #2a2e27;
+}
+
+.pilot-brand::before {
+  content: '◀ ';
+}
+
+.pilot-status {
+  font-size: 18px;
+  color: #c9d2bd;
+  background: #1c2414;
+  border-radius: 10px;
+  padding: 0 8px;
+}
+
+.pilot-status--on {
+  color: #2fd47a;
+}
+
+.pilot-bezel {
+  border-radius: 8px;
+  padding: 8px;
+  background: #3a3f36;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6);
+  flex: 1;
+  display: flex;
+}
+
+.pilot-lcd {
+  flex: 1;
+  background: #a9b98f;
+  border-radius: 3px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: inset 0 0 20px rgba(60, 80, 40, 0.35);
+  min-height: 560px;
+  overflow: auto;
+}
+
+.pilot-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pilot-hw {
+  width: 46px;
+  height: 46px;
+  border-radius: 23px;
+  border: 0;
+  background: radial-gradient(circle at 35% 30%, #b7bbb2, #6d7168);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.pilot-hw--active {
+  box-shadow: 0 0 0 3px #2fd47a, inset 0 -3px 0 rgba(0, 0, 0, 0.3);
+}
+
+.pilot-hw:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pilot-rocker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* The rocker looks 22 px tall like the design, but each half is a 44 px touch target. */
+.pilot-rocker {
+  gap: 0;
+}
+
+.pilot-rocker button {
+  position: relative;
+  width: 64px;
+  height: 44px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.pilot-rocker button::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background: linear-gradient(180deg, #b7bbb2, #6d7168);
+}
+
+.pilot-rocker-up::before {
+  bottom: 2px;
+  border-radius: 11px 11px 4px 4px;
+}
+
+.pilot-rocker-down::before {
+  top: 2px;
+  border-radius: 4px 4px 11px 11px;
+}
+
+@media (max-width: 430px) {
+  .pilot-stage {
+    padding: 0;
+  }
+  .pilot {
+    width: 100%;
+    min-height: 100dvh;
+    border-radius: 0;
+    padding: 14px 12px 16px;
+  }
+}

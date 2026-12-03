@@ -48,3 +48,5 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-03T17:11:51.787Z | 1 related-tests | src/core/carriers/onair.ts | pass · No affected test files found, exiting with code 0 |
 | 2026-12-03T17:12:00.779Z | 1 related-tests | src/core/carriers/sound/modem.ts | pass · No affected test files found, exiting with code 0 |
 | 2026-12-03T17:13:31.639Z | 1 related-tests | src/core/carriers/telegram.ts | pass · Tests 11 passed (11) |
+| 2026-12-03T17:22:06.031Z | 1 related-tests | src/core/carriers/telegram.ts | pass · Tests 11 passed (11) |
+| 2026-12-03T17:22:08.006Z | 1 related-tests | src/core/carriers/telegram.ts | pass · Tests 11 passed (11) |

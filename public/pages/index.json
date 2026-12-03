@@ -1,0 +1,55 @@
+{
+  "edition": 1,
+  "issued": 1793455320,
+  "issuer": "CIVPROT",
+  "pages": [
+    {
+      "page": 100,
+      "title": "Index",
+      "event": "INDEX",
+      "file": "p100.json",
+      "bytes": 951,
+      "sealed": false
+    },
+    {
+      "page": 101,
+      "title": "Weather",
+      "event": "WX",
+      "file": "p101.json",
+      "bytes": 921,
+      "sealed": false
+    },
+    {
+      "page": 300,
+      "title": "Flood warning",
+      "event": "FLW",
+      "file": "p300.json",
+      "bytes": 1047,
+      "sealed": false
+    },
+    {
+      "page": 310,
+      "title": "Shelters",
+      "event": "SHL",
+      "file": "p310.json",
+      "bytes": 946,
+      "sealed": false
+    },
+    {
+      "page": 320,
+      "title": "Water",
+      "event": "WTR",
+      "file": "p320.json",
+      "bytes": 904,
+      "sealed": false
+    },
+    {
+      "page": 712,
+      "title": "Family page",
+      "event": "WELFARE",
+      "file": "p712.json",
+      "bytes": 852,
+      "sealed": true
+    }
+  ]
+}
