@@ -1,0 +1,441 @@
+/* GhostOS 98: an original skin after designs/retro-os/OS98*.dc.html.
+   Contrast changes from the design (safety.md, at least 4.5:1):
+   - active title bar ends at #1f6f7a instead of #2a8f9f (white text 5.8:1, was 3.8:1)
+   - inactive title bar is #5a5a5a→#6e6e6e instead of #7a7a7a→#a8a8a8 (white 5.0:1, was 2.4:1)
+   Touch targets: on touch screens every control grows to at least 44 px. */
+.os98 {
+  position: absolute;
+  inset: 0;
+  font-family: var(--font-pixel);
+  color: #000000;
+  font-size: 14px;
+}
+
+.os98 .raised {
+  background: #c3c3c3;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #e4e4e4;
+}
+
+.os98 .sunken {
+  box-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff, inset 2px 2px #0a0a0a, inset -2px -2px #dfdfdf;
+}
+
+.os98 button.raised,
+.os98 .os98-btn {
+  border: 0;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: #000000;
+  font-family: inherit;
+}
+
+.os98 button.raised:active:not(:disabled) {
+  box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #ffffff, inset 2px 2px #808080, inset -2px -2px #e4e4e4;
+}
+
+.os98 button:disabled {
+  color: #4a4a4a;
+  cursor: not-allowed;
+}
+
+.os98-default {
+  outline: 1px dotted #000000;
+  outline-offset: -5px;
+}
+
+.os98-watermark {
+  position: absolute;
+  right: 120px;
+  top: 170px;
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+/* Desktop icons */
+.os98-icons {
+  position: absolute;
+  left: 34px;
+  top: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 96px;
+  z-index: 5;
+}
+
+.os98-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 0;
+  padding: 2px;
+  color: #ffffff;
+  font-size: 13px;
+  text-align: center;
+  min-height: 44px;
+}
+
+.os98-icon span {
+  padding: 0 3px;
+}
+
+.os98-icon:focus-visible span,
+.os98-icon.is-selected span {
+  background: #0a1f6e;
+  outline: 1px dotted #ffffff;
+}
+
+/* Disabled icons keep full-contrast labels: the generic disabled grey gave 1.7:1 on teal.
+   The tooltip says "(soon)". Selector specificity must beat `.os98 button:disabled`. */
+.os98 .os98-icon:disabled {
+  color: #ffffff;
+  cursor: not-allowed;
+}
+
+/* Windows */
+.os98-window {
+  position: absolute;
+  padding: 3px;
+}
+
+.os98-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+  padding: 0 4px 0 6px;
+  background: linear-gradient(90deg, #0a1f6e, #1f6f7a);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.os98-title:active {
+  cursor: grabbing;
+}
+
+.os98-title--inactive {
+  background: linear-gradient(90deg, #5a5a5a, #6e6e6e);
+}
+
+.os98-title--danger {
+  background: linear-gradient(90deg, #6a0a0a, #c4423a);
+}
+
+.os98-title-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.os98-title-buttons {
+  display: flex;
+  gap: 2px;
+}
+
+.os98 .os98-tbtn {
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.os98-menubar {
+  display: flex;
+  gap: 14px;
+  padding: 4px 6px;
+  font-size: 13px;
+}
+
+.os98-window-body {
+  position: relative;
+}
+
+.os98-pad {
+  padding: 6px;
+}
+
+.os98-field {
+  background: #ffffff;
+  border: 0;
+  height: 30px;
+  padding: 0 6px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #000000;
+}
+
+.os98-status-row {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  font-size: 13px;
+}
+
+.os98-status-row > span {
+  padding: 3px 6px;
+}
+
+/* Taskbar */
+.os98-taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 30px 0 34px;
+  z-index: 800;
+}
+
+.os98 .os98-start {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.os98 .os98-start[aria-expanded='true'] {
+  background: #dcdcdc;
+  box-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff, inset 2px 2px #0a0a0a, inset -2px -2px #dfdfdf;
+}
+
+.os98 .os98-task {
+  height: 32px;
+  width: 160px;
+  padding: 0 10px;
+  font-size: 13px;
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.os98 .os98-task[aria-pressed='true'] {
+  background: #dcdcdc;
+  box-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff, inset 2px 2px #0a0a0a, inset -2px -2px #dfdfdf;
+}
+
+.os98-tray {
+  margin-left: auto;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.os98-lamp {
+  width: 12px;
+  height: 12px;
+  border-radius: 6px;
+  background: #6b6b6b;
+}
+
+.os98-lamp--on {
+  background: #2fd47a;
+  box-shadow: 0 0 6px #2fd47a;
+}
+
+/* Start menu */
+.os98-start-menu {
+  position: absolute;
+  left: 34px;
+  bottom: 46px;
+  width: 300px;
+  padding: 3px;
+  display: flex;
+  z-index: 850;
+}
+
+.os98-start-banner {
+  width: 34px;
+  background: linear-gradient(0deg, #0a1f6e, #2a8f9f);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+}
+
+.os98-start-banner span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+}
+
+.os98-start-banner em {
+  font-style: normal;
+  color: #ff9398;
+}
+
+.os98-menu-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.os98 .os98-mi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  font-size: 15px;
+  color: #000000;
+  background: none;
+  border: 0;
+  text-align: left;
+  width: 100%;
+}
+
+.os98 .os98-mi:hover:not(:disabled),
+.os98 .os98-mi:focus-visible,
+.os98 .os98-mi.is-on {
+  background: #0a1f6e;
+  color: #ffffff;
+}
+
+.os98-mi-soon {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.os98-menu-sep {
+  height: 2px;
+  margin: 4px 6px;
+  box-shadow: inset 0 1px #808080, inset 0 -1px #ffffff;
+}
+
+.os98-programs {
+  position: absolute;
+  left: 336px;
+  bottom: 296px;
+  width: 260px;
+  padding: 3px;
+  display: flex;
+  flex-direction: column;
+  z-index: 860;
+}
+
+/* Telegram Office: the sound app in GhostOS 98 colours. */
+.os98 .sound-app {
+  color: #000000;
+  font-family: var(--font-pixel);
+  padding: 6px;
+  gap: 8px;
+}
+
+.os98 .sound-app .lcd-head {
+  border-color: #000000;
+  font-size: 15px;
+}
+
+.os98 .sound-app .lcd-telegram {
+  background: #ffffff;
+  padding: 8px;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  line-height: 24px;
+  box-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff, inset 2px 2px #0a0a0a, inset -2px -2px #dfdfdf;
+}
+
+.os98 .sound-app .seal-box {
+  border: 0;
+  background: #ffffff;
+  font-family: var(--font-mono);
+  box-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff, inset 2px 2px #0a0a0a, inset -2px -2px #dfdfdf;
+}
+
+.os98 .sound-app .lcd-tabs button,
+.os98 .sound-app .lcd-btn,
+.os98 .sound-app .lcd-link {
+  border: 0;
+  border-radius: 0;
+  min-height: 34px;
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  color: #000000;
+  background: #c3c3c3;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #e4e4e4;
+}
+
+.os98 .sound-app .lcd-tabs button[aria-selected='true'] {
+  background: #dcdcdc;
+  box-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff, inset 2px 2px #0a0a0a, inset -2px -2px #dfdfdf;
+}
+
+.os98 .sound-app .lcd-btn--warn {
+  color: #8a1208;
+}
+
+.os98 .sound-app .wave {
+  height: 48px;
+  background: #05080c;
+  border: 0;
+}
+
+.os98 .sound-app .wave span {
+  background: #8ff3ff;
+}
+
+.os98 .sound-app .lcd-progress .bar {
+  border-color: #000000;
+  background: #ffffff;
+}
+
+.os98 .sound-app .lcd-progress .bar span {
+  background: #0a1f6e;
+}
+
+.os98 .sound-app .lcd-note,
+.os98 .sound-app .lcd-progress {
+  font-size: 13px;
+}
+
+.os98 .sound-app .lcd-actions {
+  margin-top: 4px;
+}
+
+/* Touch screens: every control at least 44 px. */
+@media (any-pointer: coarse) {
+  .os98 button,
+  .os98 .os98-field {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .os98 .os98-tbtn {
+    width: 44px;
+    height: 44px;
+  }
+  .os98-title {
+    height: 48px;
+  }
+  .os98 .os98-mi {
+    height: 44px;
+  }
+  .os98-taskbar {
+    height: 52px;
+  }
+}

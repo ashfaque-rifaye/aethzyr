@@ -1,0 +1,65 @@
+/* Text colours on white: #8a1208 8.9:1, #0a1f6e 15:1, #404040 10.4:1, #000080 16:1. */
+.operator {
+  display: flex;
+  flex-direction: column;
+}
+
+.operator-log {
+  margin: 6px 4px;
+  padding: 8px;
+  background: #ffffff;
+  height: 210px;
+  overflow: auto;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.operator-log p {
+  margin: 0 0 6px;
+}
+
+.operator-log ul {
+  margin: 2px 0 6px;
+  padding-left: 18px;
+}
+
+.operator-hint {
+  color: #404040;
+}
+
+.operator-you {
+  color: #8a1208;
+}
+
+.operator-me {
+  color: #0a1f6e;
+}
+
+.operator-source {
+  font-size: 12px;
+  color: #404040;
+}
+
+.operator .operator-cite {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #000080;
+  text-decoration: underline;
+  font-size: 12px;
+}
+
+.operator-ask {
+  display: flex;
+  gap: 4px;
+  padding: 0 4px 4px;
+}
+
+.operator-ask input {
+  flex: 1;
+}
+
+.operator .operator-send {
+  width: 72px;
+  font-size: 14px;
+}

@@ -1,6 +1,6 @@
 // Browser audio for the sound carrier: play a telegram (original chime, then ggwave data) and
 // listen on the microphone. The microphone is opened only while the Listen screen asks for it.
-import { createModem } from '../../core/carriers/sound/modem.ts';
+import { createModem, loadGGWave, modemFrom } from '../../core/carriers/sound/modem.ts';
 import { assertSafeTones, SIGN_ON_CHIME } from '../../core/carriers/sound/tones.ts';
 
 type AudioContextCtor = typeof AudioContext;
@@ -60,13 +60,15 @@ export async function playFrame(bytes: Uint8Array, onPhase?: (phase: SendPhase) 
   }
 }
 
-/** Run bytes through the modem in memory (encode then decode), for a one-device test. */
+/** Run bytes through the modem in memory, as a second phone would hear them, for a one-device test. */
 export async function loopback(bytes: Uint8Array): Promise<Uint8Array | null> {
-  const modem = await createModem(48000);
+  const sender = await createModem(48000);
+  const receiver = await createModem(48000);
   try {
-    return modem.decode(modem.encode(bytes, 40));
+    return receiver.decodeAll(sender.encode(bytes, 40)).at(-1) ?? null;
   } finally {
-    modem.free();
+    sender.free();
+    receiver.free();
   }
 }
 
@@ -83,7 +85,8 @@ export async function listen(onFrame: (bytes: Uint8Array) => void, onLevel: (lev
   });
   const ctx = audioContext();
   await ctx.resume();
-  const modem = await createModem(ctx.sampleRate);
+  const gg = await loadGGWave();
+  let modem = modemFrom(gg, ctx.sampleRate);
   const source = ctx.createMediaStreamSource(stream);
   const processor = ctx.createScriptProcessor(1024, 1, 1);
   processor.onaudioprocess = (event) => {
@@ -92,7 +95,12 @@ export async function listen(onFrame: (bytes: Uint8Array) => void, onLevel: (lev
     for (let i = 0; i < input.length; i++) sum += input[i]! * input[i]!;
     onLevel(Math.min(1, Math.sqrt(sum / input.length) * 6));
     const bytes = modem.decode(new Float32Array(input));
-    if (bytes) onFrame(bytes);
+    if (bytes) {
+      onFrame(bytes);
+      // A fresh decoder after each message, so no state carries into the next one.
+      modem.free();
+      modem = modemFrom(gg, ctx.sampleRate);
+    }
   };
   source.connect(processor);
   processor.connect(ctx.destination);

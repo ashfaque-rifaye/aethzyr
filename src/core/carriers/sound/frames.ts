@@ -13,14 +13,22 @@ export function isCarouselFrame(bytes: Uint8Array): boolean {
   return bytes.length > FRAME_HEADER && bytes[0] === FRAME_MAGIC;
 }
 
-/** Cut `data` into carousel frames. Throws only for data over 255 frames (34 KB), which no page reaches. */
+/**
+ * Cut `data` into carousel frames of nearly equal size, so the last frame is never a short
+ * stub (ggwave is unreliable under 16 bytes). Throws only for data over 255 frames (34 KB).
+ */
 export function toFrames(data: Uint8Array, msgId: number): Uint8Array[] {
   const count = Math.max(1, Math.ceil(data.length / FRAME_CHUNK_BYTES));
   if (count > MAX_FRAMES) throw new Error(`data needs ${count} frames, more than ${MAX_FRAMES}`);
+  const base = Math.floor(data.length / count);
+  const extra = data.length % count;
   const frames: Uint8Array[] = [];
+  let offset = 0;
   for (let index = 0; index < count; index++) {
+    const size = base + (index < extra ? 1 : 0);
     const header = new Uint8Array([FRAME_MAGIC, (msgId >> 8) & 255, msgId & 255, index, count]);
-    frames.push(concat([header, data.subarray(index * FRAME_CHUNK_BYTES, (index + 1) * FRAME_CHUNK_BYTES)]));
+    frames.push(concat([header, data.subarray(offset, offset + size)]));
+    offset += size;
   }
   return frames;
 }

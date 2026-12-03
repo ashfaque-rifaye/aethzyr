@@ -1,0 +1,63 @@
+// The VHS CRT frame: rainbow bezel, on-screen display and (Haunted mood only) scanlines and
+// vignette. The Plain mood, and prefers-reduced-motion, turn the effects off.
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import './vhs.css';
+
+export type Mood = 'haunted' | 'plain';
+
+export function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+export function defaultMood(): Mood {
+  return prefersReducedMotion() ? 'plain' : 'haunted';
+}
+
+/** Tape counter: hours:minutes:seconds into the tape, starting where the demo tape is cued. */
+export function useTapeCounter(startSeconds: number): string {
+  const [seconds, setSeconds] = useState(startSeconds);
+  useEffect(() => {
+    const started = performance.now();
+    const id = window.setInterval(() => setSeconds(startSeconds + Math.floor((performance.now() - started) / 1000)), 1000);
+    return () => window.clearInterval(id);
+  }, [startSeconds]);
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  return [h, m, s].map((n) => String(n).padStart(2, '0')).join(':');
+}
+
+export interface VhsFrameProps {
+  readonly tape: string;
+  readonly mood: Mood;
+  readonly counterStart?: number;
+  readonly osdLeft?: number;
+  readonly background?: string;
+  readonly children: ReactNode;
+}
+
+export function VhsFrame({ tape, mood, counterStart = 47 * 60, osdLeft = 170, background = '#127a76', children }: VhsFrameProps) {
+  const counter = useTapeCounter(counterStart);
+  return (
+    <div className="vhs-stage">
+      <div className="vhs-bezel">
+        <div className={`vhs-screen vhs-screen--${mood}`} style={{ background }}>
+          {children}
+          <div className="vhs-osd" style={{ left: osdLeft }} aria-hidden="true">
+            PLAY ▶ {tape}
+          </div>
+          <div className="vhs-osd vhs-osd--right" aria-label={`Tape counter ${counter}`}>
+            SP {counter}
+          </div>
+          {mood === 'haunted' ? (
+            <>
+              <div className="vhs-scan" aria-hidden="true" />
+              <div className="vhs-vig" aria-hidden="true" />
+            </>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}

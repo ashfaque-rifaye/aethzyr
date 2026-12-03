@@ -82,6 +82,7 @@ describe('02-carriers', () => {
         (data, msgId, extra, seed) => {
           const frames = toFrames(data, msgId);
           expect(frames.every((f) => f.length <= FRAME_MAX_BYTES)).toBe(true);
+          if (data.length >= 11) expect(frames.every((f) => f.length >= 16)).toBe(true);
           const delivery = [...frames, ...extra.map((i) => frames[i % frames.length]!)];
           delivery.sort((a, b) => ((a[3]! * 7919 + seed) % 101) - ((b[3]! * 7919 + seed) % 101));
           const receiver = new Reassembler();

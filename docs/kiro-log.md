@@ -126,3 +126,69 @@ A running log of the Ghost Signal build: the date, spec, task, what the tests ca
     - The Morse beacon section is missing (deferred to the Morse app).
     - The ABC/123 handwriting area is missing.
     - It adds the SEND FORGED and loopback buttons.
+
+## 2026-12-03 · 02-carriers · Property test caught a stateful modem bug
+- Tests: the full `npx vitest run` → 41/42 passed, 1 failed.
+- **Caught:** `02-carriers, Property 10: any 1–140 bytes survive the ggwave modem unchanged`.
+  - It failed after 10 runs: seed `574499055`, path `9`.
+  - The decoded bytes started `1, 64, 189, 130…`, but the expected payload started `1, 64, 189, 141…`, and the lengths differed by 144 bytes. The modem had returned the *previous* run's message.
+  - Shrunk counterexample: `[247, 128]`. It passes on its own, which shows the failure depends on earlier calls.
+- **Bug:** `Modem.encode()` returned the waveform exactly as ggwave produced it. ggwave only reports a message after it has processed audio past the end marker, so decoding one exact waveform sometimes leaves the message pending.
+  - With a shared decoder, the next call then returns the stale message: 2 of 120 payloads wrong.
+  - With a fresh decoder it returns nothing: 10 of 120 wrong.
+  - Real impact: the one-phone loopback test would fail about 8% of the time ("could not decode its own signal").
+  - The bug did not show in the first runs because they happened to use payloads whose waveforms flushed cleanly.
+- **Fix:** pad every encoded frame with trailing silence, so the receiver always gets enough audio after the end marker. This also stops the speaker from cutting off abruptly on real phones.
+- **First fix applied:** frames now carry 0.25 s of lead-in and 1.5 s of tail silence, decoding always runs in 1,024-sample microphone chunks, and the loopback test uses a second, fresh decoder.
+- **Caught again (same property, after the first fix):** seed `-607172530`, path `20:3:7`.
+  - Counterexample: `[52, 114]` (2 bytes), heard as `[60, 106]`, and the error repeats on every fresh try.
+- **Second bug: ggwave's error correction is too weak for very short payloads.**
+  - Measured in clean digital loopback with fresh decoders: 1–15-byte frames 16/300 wrong (5.3%), 16–31-byte frames 0/200, 32–140-byte frames 0/300.
+  - Our telegrams are never under 83 bytes (16-byte header, area, text, 64-byte signature). The carousel's last chunk could be tiny, though.
+- **Fix:**
+  - `Modem.encode()` now refuses frames under 16 bytes (`MIN_FRAME_BYTES`).
+  - `toFrames()` spreads data evenly across frames, so no frame is short whenever the data is 11 bytes or more.
+  - `listen()` starts a fresh decoder after each message it hears.
+- **Property change, with the reason recorded:** P10 now covers the frame sizes we actually send (16–140 bytes) at 25 runs, plus a test that under-16-byte frames are refused. P3 gained the check that every frame is at least 16 bytes. This is not a weakened property: the old domain included frames the app can no longer produce, and the code now enforces the boundary.
+
+## 2026-12-03 · 06-retro-os-shell · Step E: GhostOS 98 desktop
+- Built:
+  - `src/ui/shell/`:
+    - `VhsFrame`: rainbow CRT bezel, the OSD (`PLAY ▶ GHOST OS 98`, a ticking `SP` counter), and scanlines plus vignette in the Haunted mood only. Both are hidden by Plain mood and by `prefers-reduced-motion`.
+    - `Window`: the shared window. Drag it by the title bar, or focus the title bar and use the arrow keys.
+    - `windows.ts`: the window manager reducer (open, close, focus, move, minimise, taskbar toggle).
+  - `src/ui/skins/os98/`: desktop icons, the "Haunt" Start menu with Programs, a taskbar with task buttons and a tray (signal lamp plus tape-time clock), and the original pixel icons from the designs.
+  - Apps:
+    - Receiver: Teletext viewer with page entry, Fastext keys, seal line, freshness and area, a size comparison, and family-key unsealing for P712.
+    - Operator: offline and extractive. It cites pages and has no LLM key.
+    - Telegram Office: the sound app restyled for GhostOS 98.
+    - Dial-Up: NO CARRIER.
+    - Signal Integrity: the forged-P300 dialog.
+    - Control Panel: Haunted / Plain mood.
+  - Deep links: `?screen=OS98` and `?screen=OS98Start`. Wide screens get GhostOS 98, and phones get GhostPilot.
+- Core: `src/core/operator/operator.ts` does retrieval over genuine pages only.
+  - Every sentence is copied from a cited page. Sealed pages are never read. If no page covers the question it says "No signed page on this device answers that."
+  - Tests: Property 1 (extractive and cited) 500 runs, Property 2 (sealed pages never cited) 300 runs.
+- Tests: `npx vitest run` → 43/43 passed, and `tsc` is clean.
+- Caught:
+  - Operator `App.test.tsx`: `log.current.scrollTo is not a function`. jsdom, like older browsers, has no `Element.scrollTo`. Switched to `scrollTop`.
+  - While editing P310 to say the gym takes pets, one row reached 42 characters. `publish()` refused it, so the Operator kept answering from the old file until I rewrapped the row. The budget check works as intended.
+  - The ggwave modem was stateful and unreliable on short frames. See the entry above.
+  - Hook 3: disabled desktop icons rendered `#4a4a4a` labels on teal, 1.7:1. Fixed with a more specific selector so they stay white (5.2:1).
+- Contrast decisions, recorded in `os98.css`:
+  - The active title-bar gradient now ends at `#1f6f7a` instead of `#2a8f9f`, so white text is 5.8:1 (it was 3.8:1).
+  - The inactive title bar is `#5a5a5a`→`#6e6e6e`: white text 5.0:1.
+- Touch targets: on touch screens (`any-pointer: coarse`) every button, the title-bar buttons and the menu items grow to at least 44 px. The classic 20×18 px title buttons appear only with a mouse.
+- Signal Integrity uses `role="dialog"`, not the design's `alertdialog`, which would be announced assertively. That is reserved for real alerts.
+- Screens: headless Chrome at 1440×900.
+  - OS98 (`docs/screenshots/built/OS98.png`) vs the design. Differences:
+    - The Haunted City window is not built yet (Step F), so the Receiver sits in its slot.
+    - The Operator answers in extractive bullets from P310, not the design's prose.
+    - Unfocused windows have grey title bars.
+    - It adds a "The Operator" desktop icon.
+    - Mailbag and Graveyard are disabled ("soon").
+    - The taskbar also lists Signal Integrity.
+    - The clock shows tape time.
+  - OS98Start (`built/OS98Start.png`) vs the design. Differences:
+    - The Station and Poster Maker windows are not built; the Receiver (P310) and Telegram Office show instead.
+    - Menu items that aren't built are disabled and labelled "soon".

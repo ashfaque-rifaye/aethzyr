@@ -1,0 +1,77 @@
+.receiver {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  font-size: 13px;
+}
+
+.receiver-bar,
+.receiver-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.receiver-input {
+  width: 64px;
+  font-family: var(--font-mono);
+  font-size: 22px;
+}
+
+.receiver-fastext {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.receiver .receiver-fx {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+}
+
+.receiver-fx-dot {
+  width: 12px;
+  height: 12px;
+  border: 1px solid #000000;
+}
+
+.receiver-screen {
+  background: #000000;
+  padding: 4px;
+  display: flex;
+  justify-content: center;
+  min-height: 200px;
+}
+
+.receiver-empty {
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  padding: 20px;
+}
+
+.receiver-forged {
+  color: #ffffff;
+  background: #8a1208;
+  padding: 6px 10px;
+}
+
+.receiver-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.receiver-ok {
+  color: #0b4a22;
+  font-weight: 600;
+}
+
+.receiver-bad {
+  color: #8a1208;
+  font-weight: 600;
+}

@@ -1,8 +1,13 @@
 // Deep-link router: /?screen=<design file name> opens the matching screen.
+// Phones get GhostPilot; wider screens get the GhostOS 98 desktop.
 import { useState } from 'react';
 import { SoundApp } from './apps/sound/App.tsx';
 import { tabForScreen } from './apps/sound/model.ts';
 import type { Tab } from './apps/sound/model.ts';
+import { defaultMood } from './shell/VhsFrame.tsx';
+import type { Mood } from './shell/VhsFrame.tsx';
+import { Desktop } from './skins/os98/Desktop.tsx';
+import type { DesktopScreen } from './skins/os98/Desktop.tsx';
 import { PilotFrame } from './skins/pilot/PilotFrame.tsx';
 import type { PilotButton } from './skins/pilot/PilotFrame.tsx';
 import './styles/base.css';
@@ -47,7 +52,14 @@ export function PilotSound({ screen, loopback }: { screen: string | null; loopba
   );
 }
 
+function desktopScreen(screen: string | null): DesktopScreen {
+  return screen === 'OS98' || screen === 'OS98Start' ? screen : 'desktop';
+}
+
 export function App() {
   const { screen, loopback } = readParams();
-  return <PilotSound screen={screen} loopback={loopback} />;
+  const [mood, setMood] = useState<Mood>(defaultMood);
+  const phone = screen?.startsWith('PDA') || (!screen && window.innerWidth < 760);
+  if (phone) return <PilotSound screen={screen} loopback={loopback} />;
+  return <Desktop screen={desktopScreen(screen)} mood={mood} onMood={setMood} />;
 }

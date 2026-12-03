@@ -1,0 +1,63 @@
+/* VHS CRT frame, after designs/retro-os/OS98.dc.html. The scanlines are static (no flicker). */
+.vhs-stage {
+  width: 100vw;
+  height: 100dvh;
+  min-width: 1024px;
+  min-height: 680px;
+  padding: 10px;
+  background: #07060a;
+}
+
+.vhs-bezel {
+  height: 100%;
+  padding: 4px;
+  border-radius: 44px / 38px;
+  background: linear-gradient(90deg, #ff9398, #ffd36e, #49c5b6, #6f8bff, #c86bff);
+}
+
+.vhs-screen {
+  position: relative;
+  height: 100%;
+  border-radius: 40px / 34px;
+  overflow: hidden;
+}
+
+.vhs-osd {
+  position: absolute;
+  top: 14px;
+  font-family: var(--font-mono);
+  font-size: 26px;
+  color: #ffffff;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+  z-index: 900;
+}
+
+.vhs-osd--right {
+  left: auto;
+  right: 60px;
+}
+
+.vhs-scan,
+.vhs-vig {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 950;
+}
+
+.vhs-scan {
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 0, rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 3px);
+}
+
+.vhs-vig {
+  box-shadow: inset 0 0 90px 24px rgba(0, 0, 0, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vhs-scan,
+  .vhs-vig {
+    display: none;
+  }
+}
