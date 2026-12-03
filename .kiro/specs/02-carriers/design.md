@@ -8,8 +8,8 @@
 ## Sound (ggwave)
 ```ts
 // One signed telegram = one ggwave frame, 140 bytes or less INCLUDING the signature:
-// [ver|flags 1][page 2][issued 4][valid-min 2][kid 4][event 1][areaLen 1][area][text][sig 64]
-// That leaves 60 bytes for area + text.
+// [ver|flags 1][page 2][issued 4][valid-min 2][kid 4][event 1][reserved 1][areaLen 1][area][text][sig 64]
+// That is a 16-byte header, which leaves 60 bytes for area + text.
 interface Telegram { page: number; issued: number; expires: number; kid: Uint8Array; event: string; area: string; text: string; demo: boolean }
 // Full pages travel as carousel frames: [magic 1][msgId 2][index 1][count 1][chunk ≤135]
 ```

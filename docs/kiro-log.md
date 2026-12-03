@@ -69,3 +69,24 @@ A running log of the Ghost Signal build: the date, spec, task, what the tests ca
 - Added properties:
   - P9: devices meet in any order, so merge must also be associative, not just commutative.
   - P10: the hand-written inflater is only used on old browsers, so it is checked against Node's real deflate output.
+
+## 2026-12-03 · 02-carriers · Step C3: QR, telegram, sound frames, Morse, read on air
+- Built:
+  - `src/core/carriers/telegram.ts`: one ggwave frame of ≤140 bytes including the 64-byte P-256 signature. The header is 16 bytes (one byte is reserved), which leaves 60 bytes for the area and the text. The parser is canonical and never throws.
+  - `qr.ts`: the payload is `#p=` plus base64url of the deflate-raw-compressed page. It includes a byte-capacity table for level M, versions 1–40.
+  - `sound/frames.ts`: carousel frames `[magic][msgId][index][count][≤135 B]` with a reassembler.
+  - `sound/modem.ts`: a lazy-loaded ggwave in audible "fast" mode.
+  - `sound/tones.ts`: a guard that blocks any tone within 40 Hz of 853, 960 or 1050 Hz, and an original chime (E6, G6, C7).
+  - `morse/morse.ts`: ITU table and PARIS timing. Flashes default to 5 wpm, and opt-in is capped at 7 wpm.
+  - `onair.ts`: ICAO spelling plus "I say again".
+- Tests: `npx vitest run tests/carriers` → 11/11 passed. The full suite is 31/31 and `tsc` is clean.
+  - Property runs: P1 QR round trip 300, P2 frame limit 500, P3 order independence 500, P4 repeat-fill 300, P5 Morse round trip 1000, P6 flash safety 1000, P7 phonetic 500, P8 telegram seal and tamper (added) 300, P9 alert-tone guard (added) 2000, P10 ggwave byte transparency (added) 12, plus the P300 end-to-end test over ggwave.
+- Added properties:
+  - P8: the user's priority-2 demo depends on the seal check of a single-frame telegram.
+  - P9: safety.md bans EAS and WEA tones, so the guard itself is tested.
+  - P10: ggwave's JS binding takes a `std::string`. The test proves binary payloads, including zero bytes, pass through unchanged when given a Uint8Array, so the signature survives.
+- Caught: nothing. Every property passed on the first run.
+- Decisions:
+  - Flash opt-in is capped at 7 wpm. A run of dots at 7.2 wpm would reach 3 flashes per second, and safety.md makes 3 per second absolute.
+  - The tone guard also blocks 1050 Hz, the weather-radio alert tone, as a conservative extra.
+  - Fixed the 02 design layout comment to show the reserved byte.

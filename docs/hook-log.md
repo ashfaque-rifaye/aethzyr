@@ -40,3 +40,11 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-03T17:06:56.617Z | 1 related-tests | src/core/compress.ts | pass · No affected test files found, exiting with code 0 |
 | 2026-12-03T17:06:58.127Z | 1 related-tests | src/core/compress.ts | pass · No affected test files found, exiting with code 0 |
 | 2026-12-03T17:07:59.661Z | 1 related-tests | src/core/relay/radiogram.ts | pass · Tests 10 passed (10) |
+| 2026-12-03T17:11:06.997Z | 1 related-tests | src/core/carriers/telegram.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:11:14.142Z | 1 related-tests | src/core/carriers/qr.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:11:23.673Z | 1 related-tests | src/core/carriers/sound/frames.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:11:28.999Z | 1 related-tests | src/core/carriers/sound/tones.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:11:43.837Z | 1 related-tests | src/core/carriers/morse/morse.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:11:51.787Z | 1 related-tests | src/core/carriers/onair.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:12:00.779Z | 1 related-tests | src/core/carriers/sound/modem.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:13:31.639Z | 1 related-tests | src/core/carriers/telegram.ts | pass · Tests 11 passed (11) |

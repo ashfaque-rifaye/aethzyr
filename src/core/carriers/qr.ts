@@ -1,0 +1,46 @@
+// QR carrier: a whole signed page in one QR code, as a URL fragment (#p=...), so a phone's
+// camera can open Ghost Signal while the data never reaches a server.
+import { fromBase64Url, toBase64Url } from '../bytes.ts';
+import { deflateRaw, inflateRaw } from '../compress.ts';
+import { decodeSignedPage, encodeSignedPage } from '../page/codec.ts';
+import { MAX_PAGE_BYTES } from '../page/model.ts';
+import type { SignedPage } from '../page/model.ts';
+import { err, ok } from '../result.ts';
+import type { Result } from '../result.ts';
+
+export const QR_FRAGMENT_KEY = 'p';
+
+/** Byte-mode capacity of QR versions 1–40 at error-correction level M (ISO/IEC 18004). */
+export const QR_BYTE_CAPACITY_M = [
+  14, 26, 42, 62, 84, 106, 122, 152, 180, 213, 251, 287, 331, 362, 412, 450, 504, 560, 624, 666, 711, 779, 857, 911,
+  997, 1059, 1125, 1190, 1264, 1370, 1452, 1538, 1628, 1722, 1809, 1911, 1989, 2099, 2213, 2331,
+] as const;
+
+/** Smallest QR version (1–40) holding `bytes` in byte mode at level M, or null if none can. */
+export function qrVersionFor(bytes: number): number | null {
+  const index = QR_BYTE_CAPACITY_M.findIndex((capacity) => capacity >= bytes);
+  return index < 0 ? null : index + 1;
+}
+
+export async function toQR(signed: SignedPage, origin: string): Promise<string> {
+  const packed = await deflateRaw(encodeSignedPage(signed));
+  return `${origin.replace(/\/+$/, '')}/#${QR_FRAGMENT_KEY}=${toBase64Url(packed)}`;
+}
+
+/** Read a scanned QR text or URL back into a signed page. Never throws. Does not check the seal. */
+export async function fromQR(text: string): Promise<Result<SignedPage, string>> {
+  const hash = text.indexOf('#');
+  if (hash < 0) return err('no URL fragment');
+  const params = new URLSearchParams(text.slice(hash + 1));
+  const data = params.get(QR_FRAGMENT_KEY);
+  if (!data) return err('no page in the fragment');
+  const packed = fromBase64Url(data);
+  if (!packed) return err('fragment is not base64url');
+  const bytes = await inflateRaw(packed, MAX_PAGE_BYTES);
+  if (!bytes) return err('page data is corrupt or over 2 KB');
+  return decodeSignedPage(bytes);
+}
+
+export function qrPayloadBytes(url: string): number {
+  return new TextEncoder().encode(url).length;
+}
