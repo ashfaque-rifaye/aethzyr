@@ -47,3 +47,25 @@ A running log of the Ghost Signal build: the date, spec, task, what the tests ca
   - `tsc` found a `readonly [number|undefined ×4]` vs `[number ×4]` mismatch in fastext parsing. Fixed with a typed destructure.
   - Hook 1 logged "FAIL · no tests" for `codec.ts`. Kiro starts hooks from `d:\…`, while Vite's module graph uses `D:\…`, and `vitest related` matches paths case-sensitively. Fix: `scripts/hooks/hook.mjs` now upper-cases the drive letter. Re-run from a lowercase cwd: pass, 9 tests.
 - Hooks: hook 1 (related tests) and hook 2 (page budget, skipped until `scripts/check-pages.ts` exists) fired on every core save. See `docs/hook-log.md`.
+
+## 2026-12-03 · 03-relay-protocol · Step C2: property test caught a radiogram bug
+- Tests: `npx vitest run tests/relay` → 9/10 passed, 1 failed.
+- **Caught:** `03-relay-protocol, Property 7: CHECK equals the number of whitespace-separated words`.
+  - Counterexample: `[["X"], " "]`, found after 129 runs and shrunk 4 times. Seed `1425545486`, path `128:1:0:0:6`.
+  - `check("X")` is 1, but `check(radiogramText("X"))` is 0.
+- **Bug:** `radiogramText()` ended with `.replace(/(?:\s*X)+$/, '')`. That was meant to drop the "X" produced by a final full stop, but it removes *every* trailing "X" token, including real words. A text that is, or ends with, the word X loses content, and its CHECK no longer matches what the sender wrote.
+- **Fix:** strip trailing punctuation *before* converting full stops to "X". After that, only real words remain at the end, and nothing is removed afterwards.
+- After the fix: replaying seed `1425545486` passes, and `npx vitest run tests/relay` → 10/10 passed. `tsc` is clean.
+- Built:
+  - `src/core/relay/mailbag.ts`:
+    - Envelopes carry hops and the via chain outside the signed body, with `maxHops` capped at 6.
+    - The relay rule is: genuine, fresh, and hops < max.
+    - `merge` keeps the maximum under a total order: edition, then issued time, then signature bytes, then fewer hops, then the via chain. That makes it idempotent, commutative and associative.
+    - Eviction drops stale pages first, then the oldest non-emergency pages. `offerFor` lists what to hand another device.
+  - `src/core/seal/family.ts`: PBKDF2-SHA256 (100k rounds by default) derives an AES-GCM-256 key. The page number is bound as additional data, the rows are compressed before encryption, and the number-group view is included.
+  - `src/core/relay/radiogram.ts`: CHECK count and radiogram style.
+  - `src/core/compress.ts`: deflate-raw through CompressionStream, with a pure-TS fallback (stored blocks to compress, a full RFC 1951 inflater to decompress, and a 1 MiB output cap).
+- Property runs: P1 no forged relay 100, P2 hop bound 100, P3 idempotent 500, P4 commutative 500, P5 newest wins 500, P6 seal round trip 60 (PBKDF2 at 1,000 rounds in tests), P7 CHECK 500, P8 eviction order 500, P9 associative (added) 300, P10 inflate fallback vs platform deflate (added) 300.
+- Added properties:
+  - P9: devices meet in any order, so merge must also be associative, not just commutative.
+  - P10: the hand-written inflater is only used on old browsers, so it is checked against Node's real deflate output.

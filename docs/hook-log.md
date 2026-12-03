@@ -33,3 +33,10 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-03T17:02:35.078Z | 1 related-tests | src/core/page/codec.ts | FAIL · Tests no tests |
 | 2026-12-03T17:02:35.198Z | 2 page-budget | src/core/page/codec.ts | skipped: scripts/check-pages.ts not built yet |
 | 2026-12-03T17:03:41.882Z | 1 related-tests | src/core/page/codec.ts | pass · Tests 9 passed (9) |
+| 2026-12-03T17:06:13.142Z | 1 related-tests | src/core/compress.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:06:24.448Z | 1 related-tests | src/core/seal/family.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:06:42.599Z | 1 related-tests | src/core/relay/mailbag.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:06:47.609Z | 1 related-tests | src/core/relay/radiogram.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:06:56.617Z | 1 related-tests | src/core/compress.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:06:58.127Z | 1 related-tests | src/core/compress.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:07:59.661Z | 1 related-tests | src/core/relay/radiogram.ts | pass · Tests 10 passed (10) |
