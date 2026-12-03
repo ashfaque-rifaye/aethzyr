@@ -7,6 +7,9 @@ import { MAX_PAGE_BYTES } from '../page/model.ts';
 import type { SignedPage } from '../page/model.ts';
 import { err, ok } from '../result.ts';
 import type { Result } from '../result.ts';
+import type { TrustStore } from '../seal/keys.ts';
+import { receivePage } from '../seal/sign.ts';
+import type { Received } from '../seal/sign.ts';
 
 export const QR_FRAGMENT_KEY = 'p';
 
@@ -27,8 +30,8 @@ export async function toQR(signed: SignedPage, origin: string): Promise<string> 
   return `${origin.replace(/\/+$/, '')}/#${QR_FRAGMENT_KEY}=${toBase64Url(packed)}`;
 }
 
-/** Read a scanned QR text or URL back into a signed page. Never throws. Does not check the seal. */
-export async function fromQR(text: string): Promise<Result<SignedPage, string>> {
+/** The serialised page inside a scanned QR text or URL. Never throws. */
+export async function qrBytes(text: string): Promise<Result<Uint8Array, string>> {
   const hash = text.indexOf('#');
   if (hash < 0) return err('no URL fragment');
   const params = new URLSearchParams(text.slice(hash + 1));
@@ -38,7 +41,19 @@ export async function fromQR(text: string): Promise<Result<SignedPage, string>> 
   if (!packed) return err('fragment is not base64url');
   const bytes = await inflateRaw(packed, MAX_PAGE_BYTES);
   if (!bytes) return err('page data is corrupt or over 2 KB');
-  return decodeSignedPage(bytes);
+  return ok(bytes);
+}
+
+/** Read a scanned QR text or URL back into a signed page. Never throws. Does not check the seal. */
+export async function fromQR(text: string): Promise<Result<SignedPage, string>> {
+  const bytes = await qrBytes(text);
+  return bytes.ok ? decodeSignedPage(bytes.value) : bytes;
+}
+
+/** Everything a receiver does with a scanned QR: unpack, decode, check the page rules, then the seal. */
+export async function receiveQR(text: string, store: TrustStore): Promise<Received> {
+  const bytes = await qrBytes(text);
+  return bytes.ok ? receivePage(bytes.value, store) : { kind: 'invalid', reason: bytes.error };
 }
 
 export function qrPayloadBytes(url: string): number {

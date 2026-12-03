@@ -1,0 +1,58 @@
+/* QR Scanner. The camera view is a live video element (no effects); text stays on the skin's
+   panel colours, so the common.css contrast figures apply. */
+.scanner-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.scanner-camera,
+.scanner-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.scanner-video,
+.scanner-placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #1a1a1a;
+  border: 1px solid #1a1a1a;
+  object-fit: cover;
+}
+.scanner-placeholder {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  box-sizing: border-box;
+  color: #ffffff;
+  text-align: center;
+  font-size: 14px;
+}
+.scanner-file {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.scanner-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.scanner-file:focus-within {
+  outline: 2px solid #1a1a8a;
+  outline-offset: 2px;
+}
+.scanner-link {
+  flex: 1;
+  min-width: 0;
+}
+.pilot-lcd .scanner-placeholder {
+  background: transparent;
+  color: #1c2414;
+  border: 2px dashed #1c2414;
+}

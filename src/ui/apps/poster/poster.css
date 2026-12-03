@@ -1,0 +1,169 @@
+/* Poster Maker: an on-screen preview of the sheet, and the real A4 layout in print (headline of
+   80 px or more, a 6 cm code, summary, tear-off tabs). Black on white throughout (21:1); the DEMO
+   strip is black on #ffd84a (15:1). */
+.poster-layout {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.poster-sheet {
+  flex: none;
+  width: 420px;
+  aspect-ratio: 210 / 297;
+  box-sizing: border-box;
+  padding: 16px 18px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #1a1a1a;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+  font-family: var(--font-mono);
+  overflow: hidden;
+}
+.poster-demo {
+  margin: 0;
+  padding: 2px 6px;
+  background: #ffd84a;
+  color: #000000;
+  text-align: center;
+  font-size: 15px;
+  border: 2px solid #000000;
+}
+.poster-kicker {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+.poster-headline {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.poster-middle {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.poster-qr {
+  flex: none;
+  width: 150px;
+  height: 150px;
+  display: block;
+}
+.poster-qr--wait {
+  display: grid;
+  place-items: center;
+  border: 1px dashed #000000;
+  font-size: 12px;
+}
+.poster-scan {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.poster-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.poster-seal {
+  margin: 0;
+  font-size: 11px;
+}
+.poster-tabs {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  border-top: 1px dashed #000000;
+  height: 92px;
+}
+.poster-tab {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  border-left: 1px dashed #000000;
+  padding: 4px 0;
+  font-size: 10px;
+  text-align: center;
+  overflow: hidden;
+}
+.poster-info {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pilot-lcd .poster-sheet {
+  width: 100%;
+}
+.pilot-lcd .poster-qr {
+  width: 120px;
+  height: 120px;
+}
+.pilot-lcd .poster-headline {
+  font-size: 26px;
+}
+
+/* Print: only the sheet, at A4 size. The class is set on <html> for the poster's own print, so
+   other print buttons (such as the shelter map) are not affected. */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  html.printing-poster body * {
+    visibility: hidden !important;
+  }
+  html.printing-poster .poster-sheet,
+  html.printing-poster .poster-sheet * {
+    visibility: visible !important;
+  }
+  html.printing-poster .poster-sheet {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 190mm;
+    height: 277mm;
+    aspect-ratio: auto;
+    padding: 8mm 10mm 0;
+    gap: 5mm;
+    border: 0;
+    box-shadow: none;
+  }
+  html.printing-poster .poster-demo {
+    font-size: 22px;
+    padding: 2mm;
+  }
+  html.printing-poster .poster-kicker {
+    font-size: 16px;
+  }
+  html.printing-poster .poster-headline {
+    font-size: 80px;
+  }
+  html.printing-poster .poster-qr {
+    width: 60mm;
+    height: 60mm;
+  }
+  html.printing-poster .poster-scan {
+    font-size: 18px;
+  }
+  html.printing-poster .poster-lines {
+    font-size: 18px;
+  }
+  html.printing-poster .poster-seal {
+    font-size: 14px;
+  }
+  html.printing-poster .poster-tabs {
+    height: 45mm;
+  }
+  html.printing-poster .poster-tab {
+    font-size: 13px;
+  }
+}

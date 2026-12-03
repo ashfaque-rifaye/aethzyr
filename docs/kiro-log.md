@@ -404,3 +404,21 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
   - PDAMailbag: the same groups and rows from the real edition: P712 sealed, then 300, 310, 320, 100 and 101, and nothing stale yet. The Swap mode note and the "Swap now" button come with item 5. The design's 45% opacity for stale rows is replaced by full-contrast text marked EXPIRED.
 - Ticked: 06 task 8 (Signal Lost screen) and 03 task 5 (number groups, built in batch 1 and tested in the Numbers Station test).
 - Tests: `npx vitest run` → 24 files, 88 tests passed. `tsc` is clean for both configs. The offline check passes.
+## 2026-12-04 · 02-carriers · QR: Poster Maker and camera scanner
+- Core:
+  - `qrBytes` and `receiveQR` in `src/core/carriers/qr.ts`: a scanned text or URL goes through unpack, decode, the page rules and the seal check, the same path as `receivePage`. It never throws.
+  - `qrdraw.ts` (qrcode at level M → module matrix, SVG path, RGBA pixels) and `qrscan.ts` (jsQR) are pure. The UI loads them on first use, so they sit in their own chunks: qrcode 9.0 KB and jsQR 47.6 KB gzipped. The first load stays at 106.2 KB of the 150 KB budget, and the service worker precaches both chunks for offline use.
+- Apps (in all three menus; the GhostOS 98 "Poster Maker soon" item is gone):
+  - **Poster Maker** (`?screen=OS98Poster`, `PDAPoster`): pick any unsealed page. It defaults to the lowest emergency page, because the edition map fills in whatever order the files arrive. The poster has the DEMO strip, the page's title bar as the headline, one QR code holding the whole signed page, the body lines as the summary, the issuer's key words, and 8 tear-off tabs. Print uses A4 CSS behind an `html.printing-poster` class, so other print buttons are unaffected. "Copy link" gives the `#p=` link for a manual test. Pass It On's "Print QR poster" now opens it.
+  - **QR Scanner** (`OS98Scanner`, `PDAScanner`): reads the camera with jsQR (720 px frames every 150 ms, dark-on-light only), a photo (both polarities), or a pasted link. Genuine pages are shown with the seal line, freshness and area. Forged and unknown-key pages are withheld. A genuine emergency page that matches the stored copy opens in Clear Channel, as it does in the Receiver.
+  - Opening the app at `/#p=…`, which is what a phone camera does with the poster's code, goes straight to the scanner. Phones get GhostPilot and desktops get GhostOS 98, and the page is read and checked on load.
+- Measured: the demo pages make links of 839–934 bytes, so QR versions 23–25 (109–117 modules). At 60 mm that is about 0.5 mm per module.
+- Tests:
+  - `tests/carriers/qr.scan.test.ts`: every demo page goes page → link → QR modules → pixels → jsQR → seal check and comes back genuine and identical. The forged P300 fails, and junk text is reported, never thrown.
+  - App tests: poster text, and the sheet carrying the DEMO label and a drawn code. Scanner: genuine shown and Clear Channel opened; forged withheld with no text leaking; junk reported.
+- Caught: my Poster Maker test expected P300 as the default page, but the test edition listed P310 first and P310 is in the emergency range too. The real edition loads pages in network order, so the default was not stable. Pages are now sorted before choosing.
+- Print check: `node scripts/dev/poster-print.mjs 300` prints through Chrome DevTools. Sheet 190.0 × 277.0 mm (A4 inside 10 mm margins), QR 60.0 mm, headline 80 px. Output: `docs/screenshots/built/OS98Poster-P300.pdf` and `-print.png`.
+- Screens: `OS98Poster`, `PDAPoster`, `OS98Scanner` and `PDAScanner` (opened by a P101 `#p=` link) are in `docs/screenshots/built/`. These screens have no reference design. `screens.ps1` now skips the design shot when there is no design file.
+- Ticked: 02 tasks 2 and 3.
+- Tests: `npx vitest run` → 27 files, 96 tests passed. `tsc` is clean, and `check:dist` passes.
+- Hook 3 (common.css), found on the GhostPilot scanner screenshot: the paste-link placeholder used the browser's default grey, about 3:1. Placeholders in `gs-field` are now #595959 on white (7.0:1) and #2e3a22 on the LCD (5.8:1).

@@ -384,9 +384,6 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
             <button type="button" className="os98-mi" onClick={() => open('telegram')}>
               ▣ Telegram Office
             </button>
-            <button type="button" className="os98-mi" disabled>
-              ▣ Poster Maker <span className="os98-mi-soon">soon</span>
-            </button>
             <button
               type="button"
               className="os98-mi"

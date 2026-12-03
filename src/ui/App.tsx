@@ -3,6 +3,7 @@
 // between them. Phones get GhostPilot.
 import { useCallback, useState } from 'react';
 import { appForScreen, registryApp } from './apps/registry.tsx';
+import { hasPageLink } from './apps/scanner/model.ts';
 import { DemoLabel, SoundApp } from './apps/sound/App.tsx';
 import { useEdition, useTapeNow } from './data/useEdition.ts';
 import { tabForScreen } from './apps/sound/model.ts';
@@ -26,7 +27,9 @@ function readParams() {
   const params = new URLSearchParams(window.location.search);
   const loop = params.get('loopback');
   const loopback: 'genuine' | 'forged' | null = loop === 'genuine' ? 'genuine' : loop === 'forged' ? 'forged' : null;
-  return { screen: params.get('screen'), loopback };
+  // A poster's QR code opens /#p=<page>: go straight to the scanner, which reads and checks it.
+  const poster = hasPageLink(window.location.hash) ? (window.innerWidth < 760 ? 'PDAScanner' : 'OS98Scanner') : null;
+  return { screen: params.get('screen') ?? poster, loopback };
 }
 
 export function PilotSound({ screen, loopback }: { screen: string | null; loopback: 'genuine' | 'forged' | null }) {

@@ -6,6 +6,8 @@ import { MailbagApp } from './mailbag/App.tsx';
 import { MorseApp } from './morse/App.tsx';
 import { NewsflashApp } from './newsflash/App.tsx';
 import { OnAirApp } from './onair/App.tsx';
+import { PosterApp } from './poster/App.tsx';
+import { ScannerApp } from './scanner/App.tsx';
 import { SheltersApp } from './shelters/App.tsx';
 import { RelayApp } from './relay/App.tsx';
 import { SafeApp } from './safe/App.tsx';
@@ -23,7 +25,10 @@ export interface RegistryApp {
   readonly width: number;
   readonly x: number;
   readonly y: number;
-  /** Design files (designs/retro-os/<name>.dc.html) whose deep link opens this app. */
+  /**
+   * Deep links (/?screen=<name>) that open this app: the design files in designs/retro-os/, plus
+   * OS98…/PDA… names for apps that have no reference design.
+   */
   readonly designs: readonly string[];
   /** Fills the whole screen instead of opening in a window (desktop skins only). */
   readonly takeover?: boolean;
@@ -41,6 +46,8 @@ export const REGISTRY: readonly RegistryApp[] = [
   { id: 'mailbag', title: 'Mailbag · store and forward', label: 'Mailbag', width: 560, x: 420, y: 56, designs: ['PDAMailbag'], render: (ctx) => <MailbagApp ctx={ctx} /> },
   { id: 'signallost', title: 'Signal Lost', label: 'Signal Lost', width: 640, x: 0, y: 0, designs: ['P8SignalLost'], takeover: true, render: (ctx) => <SignalLostApp ctx={ctx} /> },
   { id: 'setup', title: 'Ghost Signal Setup', label: 'Setup', width: 780, x: 316, y: 120, designs: ['OS98Setup'], render: (ctx) => <SetupApp ctx={ctx} /> },
+  { id: 'poster', title: 'Poster Maker · a page as one QR code', label: 'Poster Maker', width: 860, x: 200, y: 48, designs: ['OS98Poster', 'PDAPoster'], render: (ctx) => <PosterApp ctx={ctx} /> },
+  { id: 'scanner', title: 'QR Scanner · read a poster', label: 'QR Scanner', width: 760, x: 260, y: 56, designs: ['OS98Scanner', 'PDAScanner'], render: (ctx) => <ScannerApp ctx={ctx} /> },
 ];
 
 export function registryApp(id: string): RegistryApp | undefined {

@@ -37,6 +37,8 @@ try {
       @{ out = "docs\screenshots\design\$name.png"; url = 'file:///' + ((Join-Path $root "designs\retro-os\$name.dc.html") -replace '\\', '/' -replace ' ', '%20'); size = "$dw,$dh" }
     )
     foreach ($t in $targets) {
+      # Screens with no reference design (Poster Maker, QR Scanner) get the built shot only.
+      if ($t.out -like '*design*' -and -not (Test-Path (Join-Path $root "designs\retro-os\$name.dc.html"))) { continue }
       $out = Join-Path $root $t.out
       $args = @('--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required', "--user-data-dir=`"$profileDir`"", "--window-size=$($t.size)", '--virtual-time-budget=12000', "--screenshot=`"$out`"")
       # Extra flags for the built screen only, e.g. $env:GS_SHOT_FLAGS = '--force-prefers-reduced-motion'.

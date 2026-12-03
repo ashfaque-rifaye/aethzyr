@@ -82,3 +82,7 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-03T19:52:45.418Z | 4 reminder | prompt submitted | reminder added to context |
 | 2026-12-03T20:33:23.562Z | 1 related-tests | src/core/relay/mailbag.ts | FAIL · Tests 9 passed (19) |
 | 2026-12-03T20:33:23.747Z | 1 related-tests | src/core/relay/mailbag.ts | FAIL · Tests 21 passed (21) |
+| 2026-12-03T20:54:26.244Z | 1 related-tests | src/core/carriers/qr.ts | pass · Tests 9 passed (9) |
+| 2026-12-03T20:54:28.282Z | 1 related-tests | src/core/carriers/qr.ts | pass · Tests 9 passed (9) |
+| 2026-12-03T20:54:34.997Z | 1 related-tests | src/core/carriers/qrdraw.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T20:54:37.355Z | 1 related-tests | src/core/carriers/qrscan.ts | pass · No affected test files found, exiting with code 0 |
