@@ -1,5 +1,6 @@
 // Pixel icons for GhostOS 98, from the original designs in designs/retro-os/.
-const GHOST =
+/** The ghost on a 10 × 9 pixel grid (also drawn on the test card). */
+export const GHOST =
   'M3 0h4v1h-4z M1 1h8v1h-8z M0 2h10v1h-10z M0 3h2v1h-2z M4 3h2v1h-2z M8 3h2v1h-2z M0 4h2v1h-2z M4 4h2v1h-2z M8 4h2v1h-2z M0 5h10v3h-10z M0 8h2v1h-2z M3 8h2v1h-2z M6 8h2v1h-2z M9 8h1v1h-1z';
 
 export function GhostIcon({ size = 36, color = '#e8f7ff' }: { size?: number; color?: string }) {

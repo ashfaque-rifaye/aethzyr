@@ -1,0 +1,236 @@
+/* Signal Lost takeover (designs/retro-os/P8SignalLost). Contrast changes from the design:
+   - the noise sits at 35% (the design's 55% put white text on greys as light as 3.2:1)
+   - the OSD lines and the footer get a dark backing, like the rewind OSD.
+   The static, the tracking bands and the colour-split title only appear in the Haunted mood. */
+.signallost {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #111111;
+  color: #ffffff;
+  font-family: var(--font-pixel);
+}
+.signallost-noise {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.35;
+}
+.signallost-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.signallost-band--a {
+  top: 34%;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.signallost-band--b {
+  top: 73%;
+  height: 8px;
+  background: rgba(255, 147, 152, 0.35);
+}
+.vhs-screen--plain .signallost-noise,
+.vhs-screen--plain .signallost-band {
+  display: none;
+}
+.signallost-osd {
+  position: absolute;
+  top: 24px;
+  left: 60px;
+  padding: 0 8px;
+  background: rgba(0, 0, 0, 0.72);
+  font-family: var(--font-mono);
+  font-size: 34px;
+  color: #ffffff;
+}
+.signallost-osd--right {
+  left: auto;
+  right: 60px;
+}
+.signallost-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14%;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 120px;
+  font-weight: 400;
+  line-height: 1;
+  color: #ffffff;
+}
+.vhs-screen--haunted .signallost-title {
+  text-shadow: -4px 0 #ff9398, 4px 0 #49c5b6, 0 0 20px rgba(255, 255, 255, 0.6);
+}
+.signallost-panel {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translateX(-50%);
+  width: min(640px, calc(100% - 40px));
+  background: #dedede;
+  color: #1a1a1a;
+  border: 1px solid #1a1a1a;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+.signallost-bar {
+  position: relative;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid #1a1a1a;
+  background: repeating-linear-gradient(to bottom, #f4f4f4 0 1px, #a8a8a8 1px 2px, #dedede 2px 3px);
+}
+.signallost-bar span {
+  background: #dedede;
+  padding: 0 10px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.signallost-box {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  background: #e8e8e8;
+  border: 1px solid #1a1a1a;
+}
+.signallost-body {
+  display: flex;
+  gap: 16px;
+  padding: 18px 20px;
+}
+.signallost-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.signallost-text strong {
+  font-size: 19px;
+}
+.signallost-text ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.signallost-preview {
+  font-size: 13px;
+  color: #404040;
+}
+.signallost-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 20px 18px;
+}
+.signallost-actions .gs-btn {
+  min-height: 34px;
+}
+.signallost-panel .gs-demo {
+  margin: 0 20px 14px;
+}
+.signallost-foot {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.72);
+  font-family: var(--font-mono);
+  font-size: 26px;
+  color: #cfcfdf;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* GhostOS 98: a raised grey dialog with the gradient title bar. */
+.os98 .signallost-panel {
+  background: #c3c3c3;
+  color: #000000;
+  border: 0;
+  padding: 3px;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #e4e4e4;
+}
+.os98 .signallost-bar {
+  justify-content: flex-start;
+  height: 26px;
+  padding-left: 30px;
+  border: 0;
+  background: linear-gradient(90deg, #0a1f6e, #2a8f9f);
+}
+.os98 .signallost-bar span {
+  background: transparent;
+  color: #ffffff;
+  padding: 0;
+}
+.os98 .signallost-preview {
+  color: #333333;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signallost-noise,
+  .signallost-band {
+    display: none;
+  }
+  .vhs-screen--haunted .signallost-title {
+    text-shadow: none;
+  }
+}
+@media (any-pointer: coarse) {
+  .signallost-actions .gs-btn {
+    min-height: 44px;
+  }
+  .signallost-box {
+    top: -11px;
+    left: -8px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+  }
+  .signallost-box::after {
+    content: '';
+    position: absolute;
+    left: 16px;
+    top: 15px;
+    width: 12px;
+    height: 12px;
+    background: #e8e8e8;
+    border: 1px solid #1a1a1a;
+  }
+}
+
+/* GhostPilot LCD */
+.signallost-lcd {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.signallost-lcd .gs-big {
+  margin: 0;
+}
+.signallost-lcd ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.signallost-lcd .signallost-preview {
+  color: #1c2414;
+  font-size: 16px;
+}
+.signallost-lcd .signallost-actions {
+  grid-template-columns: 1fr;
+  padding: 0;
+}
+.signallost-lcd .signallost-actions .gs-btn {
+  min-height: 46px;
+}

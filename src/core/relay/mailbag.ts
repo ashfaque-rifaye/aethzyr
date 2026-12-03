@@ -115,8 +115,14 @@ export function evict(mailbag: Mailbag, capacity: number, now: number): Mailbag 
 }
 
 export interface MailbagGroups {
+  /**
+   * Fresh sealed family pages, like FidoNet netmail. Without the key the device cannot tell which
+   * family a sealed page is for, so every one is listed here and only the right key opens it.
+   */
   readonly forYou: readonly Envelope[];
+  /** Every other fresh page: this receiver's area first, then emergency pages, then by number. */
   readonly fresh: readonly Envelope[];
+  /** Expired pages. They are kept until eviction but never offered in a swap. */
   readonly stale: readonly Envelope[];
 }
 
@@ -130,9 +136,12 @@ function byPriority(a: Envelope, b: Envelope): number {
 export function groups(mailbag: Mailbag, myArea: string, now: number): MailbagGroups {
   const all = [...mailbag.values()].sort(byPriority);
   const fresh = all.filter((env) => freshness(env.signed.page.header, now) === 'fresh');
+  const sealed = (env: Envelope) => 'sealed' in env.signed.page.body;
+  const mine = (env: Envelope) => Number(env.signed.page.header.area === myArea);
   return {
-    forYou: fresh.filter((env) => env.signed.page.header.area === myArea),
-    fresh: fresh.filter((env) => env.signed.page.header.area !== myArea),
+    forYou: fresh.filter(sealed),
+    // Array sort is stable, so the priority order survives within each area group.
+    fresh: fresh.filter((env) => !sealed(env)).sort((a, b) => mine(b) - mine(a)),
     stale: all.filter((env) => freshness(env.signed.page.header, now) === 'stale'),
   };
 }

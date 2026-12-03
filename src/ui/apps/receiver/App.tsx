@@ -9,7 +9,7 @@ import { TeletextPage } from '../../teletext/TeletextPage.tsx';
 import { freshLine, parsePageInput, sealLine, shouldDim, sizeLine } from './model.ts';
 import './receiver.css';
 
-export const MY_AREA = 'RIVERSIDE';
+import { useSettings } from '../../data/settings.ts';
 const FASTEXT = [
   { color: '#ff3b3b', label: 'Red' },
   { color: '#00e000', label: 'Green' },
@@ -26,6 +26,7 @@ export interface ReceiverProps {
 }
 
 export function ReceiverApp({ edition, page, now, onPage, size = 17 }: ReceiverProps) {
+  const { area } = useSettings();
   const [input, setInput] = useState(String(page));
   const [familyKey, setFamilyKey] = useState('');
   const [unsealed, setUnsealed] = useState<{ page: number; rows: string[] } | null>(null);
@@ -100,7 +101,7 @@ export function ReceiverApp({ edition, page, now, onPage, size = 17 }: ReceiverP
 
       <div className="receiver-screen sunken">
         {shown && header ? (
-          <TeletextPage page={shown} size={size} dim={shouldDim(header, now, MY_AREA)} />
+          <TeletextPage page={shown} size={size} dim={shouldDim(header, now, area)} />
         ) : (
           <div className="receiver-empty">
             {received?.kind === 'forged' ? (
@@ -117,7 +118,7 @@ export function ReceiverApp({ edition, page, now, onPage, size = 17 }: ReceiverP
       {received && edition ? (
         <div className="receiver-info">
           <span className={genuine ? 'receiver-ok' : 'receiver-bad'}>{sealLine(received, edition.keyWords)}</span>
-          {header ? <span>{freshLine(header, now, MY_AREA)}</span> : null}
+          {header ? <span>{freshLine(header, now, area)}</span> : null}
           {entry ? <span>{sizeLine(entry.bytes)}</span> : null}
         </div>
       ) : null}

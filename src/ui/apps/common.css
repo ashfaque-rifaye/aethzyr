@@ -125,6 +125,13 @@ textarea.gs-field {
   width: 100%;
   height: auto;
 }
+/* A registry app that fills the screen (Signal Lost): above the windows, menus and the tape OSD,
+   below the scanlines. */
+.gs-takeover {
+  position: absolute;
+  inset: 0;
+  z-index: 920;
+}
 
 /* GhostOS 98 */
 .os98 .gs-btn {

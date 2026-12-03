@@ -7,7 +7,7 @@
 - [x] 5. Phantom System 8 skin: menu bar, ghost menu, platinum windows, control strip
 - [ ] 6. Rewind transition plus `switchOS`, with a state-survives-switching property test
 - [ ] 7. AlertOverlay (Clear Channel takeover), with an alert-priority property test
-- [ ] 8. Signal Lost screen
+- [x] 8. Signal Lost screen
 - [x] 9. GhostPilot mobile layout plus launcher
 - [ ] 10. Wire every app into the Programs, ghost menu and launcher lists
 - [ ] 11. Plain mood check, with a reduced-motion property test

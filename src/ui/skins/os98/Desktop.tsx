@@ -7,6 +7,7 @@ import { OperatorApp } from '../../apps/operator/App.tsx';
 import { ReceiverApp } from '../../apps/receiver/App.tsx';
 import { SoundApp } from '../../apps/sound/App.tsx';
 import type { Tab } from '../../apps/sound/model.ts';
+import { useConnectionLost } from '../../data/online.ts';
 import { genuinePages, useEdition, useTapeNow } from '../../data/useEdition.ts';
 import { hhmm } from '../../clock.ts';
 import { appForScreen, REGISTRY, registryApp } from '../../apps/registry.tsx';
@@ -127,6 +128,7 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
     setMenu('closed');
   };
   const close = (id: AppId) => dispatch({ type: 'close', id });
+  useConnectionLost(() => open('signallost'));
   const ctx: DesktopContext = {
     open,
     close,
@@ -150,6 +152,7 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
     edition,
     now,
     variant: 'os98',
+    screen,
     openPage,
     openApp: (target) => {
       if (target === 'listen') {
@@ -238,7 +241,7 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
         );
       default: {
         const app = registryApp(id);
-        return app ? app.render(appCtx) : null;
+        return app ? app.render({ ...appCtx, close: () => close(id) }) : null;
       }
     }
   }
@@ -271,7 +274,7 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
               <OperatorIcon />
               <span>The Operator</span>
             </button>
-            <button type="button" className="os98-icon" disabled title="Mailbag (soon)">
+            <button type="button" className="os98-icon" onClick={() => open('mailbag')}>
               <MailbagIcon />
               <span>Mailbag</span>
             </button>
@@ -289,6 +292,13 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
         {visible.map((w) => {
           const meta = metaOf(w.id);
           const extra = extraApps.find((a) => a.id === w.id);
+          if (!extra && registryApp(w.id)?.takeover) {
+            return (
+              <div key={w.id} className="gs-takeover">
+                {content(w.id)}
+              </div>
+            );
+          }
           return (
             <Window
               key={w.id}
@@ -327,9 +337,9 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
                 <MenuIcon kind="programs" />
                 Programs <span style={{ marginLeft: 'auto' }}>▸</span>
               </button>
-              <button type="button" className="os98-mi" disabled>
+              <button type="button" className="os98-mi" onClick={() => open('mailbag')}>
                 <MenuIcon kind="mailbag" />
-                Mailbag <span className="os98-mi-soon">soon</span>
+                Mailbag
               </button>
               <button type="button" className="os98-mi" onClick={() => open('receiver')}>
                 <MenuIcon kind="find" />

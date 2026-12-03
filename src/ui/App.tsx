@@ -67,7 +67,7 @@ export function PilotSound({ screen, loopback }: { screen: string | null; loopba
     <PilotFrame
       status={listening ? '● LISTENING' : '○ READY'}
       statusOn={listening}
-      active={home ? 'operator' : viewer !== null ? 'receiver' : tab === 'listen' ? 'listen' : undefined}
+      active={app === 'mailbag' ? 'mailbag' : app ? undefined : home ? 'operator' : viewer !== null ? 'receiver' : tab === 'listen' ? 'listen' : undefined}
       onButton={onButton}
       disabled={registryApp('mailbag') ? [] : ['mailbag']}
     >
@@ -89,6 +89,7 @@ export function PilotSound({ screen, loopback }: { screen: string | null; loopba
       ) : app ? (
         <PilotRegistry
           id={app}
+          screen={screen}
           onBack={() => {
             setApp(null);
             setHome(true);
@@ -130,7 +131,7 @@ function desktopScreen(screen: string | null): DesktopScreen {
 }
 
 /** A registry app on the GhostPilot LCD, with a way back to the launcher. */
-function PilotRegistry({ id, onBack, onPage, onApp }: { id: string; onBack: () => void; onPage: (page: number) => void; onApp: (id: string) => void }) {
+function PilotRegistry({ id, screen, onBack, onPage, onApp }: { id: string; screen: string | null; onBack: () => void; onPage: (page: number) => void; onApp: (id: string) => void }) {
   const edition = useEdition();
   const now = useTapeNow(edition);
   const app = registryApp(id);
@@ -143,7 +144,7 @@ function PilotRegistry({ id, onBack, onPage, onApp }: { id: string; onBack: () =
           ◀ Apps
         </button>
       </div>
-      {app.render({ edition, now, variant: 'pilot', openPage: onPage, openApp: onApp })}
+      {app.render({ edition, now, variant: 'pilot', screen, openPage: onPage, openApp: onApp, close: onBack })}
       <DemoLabel />
     </div>
   );

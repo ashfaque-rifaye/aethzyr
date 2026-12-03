@@ -9,6 +9,7 @@ import { ReceiverApp } from '../../apps/receiver/App.tsx';
 import { SoundApp } from '../../apps/sound/App.tsx';
 import type { Tab } from '../../apps/sound/model.ts';
 import { hhmm } from '../../clock.ts';
+import { useConnectionLost } from '../../data/online.ts';
 import { genuinePages, useEdition, useTapeNow } from '../../data/useEdition.ts';
 import { appForScreen, REGISTRY, registryApp } from '../../apps/registry.tsx';
 import type { AppCtx } from '../../apps/types.ts';
@@ -101,6 +102,7 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDe
   }, []);
 
   const open = (id: P8App) => dispatch({ type: 'open', id, x: metaOf(id).x, y: metaOf(id).y });
+  useConnectionLost(() => open('signallost'));
   const clear = useClearChannel();
   const goToPage = (n: number) => {
     setPage(n);
@@ -157,6 +159,7 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDe
     edition,
     now,
     variant: 'p8',
+    screen,
     openPage,
     openApp: (target) => {
       if (target === 'listen') {
@@ -182,7 +185,7 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDe
         return mailbag();
       default: {
         const app = registryApp(id);
-        return app ? app.render(appCtx) : null;
+        return app ? app.render({ ...appCtx, close: () => dispatch({ type: 'close', id }) }) : null;
       }
     }
   }
@@ -262,6 +265,13 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDe
           .filter((w) => !w.minimized)
           .map((w) => {
             const id = w.id as P8App;
+            if (registryApp(id)?.takeover) {
+              return (
+                <div key={id} className="gs-takeover">
+                  {content(id)}
+                </div>
+              );
+            }
             return (
               <P8Window
                 key={id}

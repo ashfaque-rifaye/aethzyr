@@ -38,7 +38,10 @@ try {
     )
     foreach ($t in $targets) {
       $out = Join-Path $root $t.out
-      $args = @('--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required', "--user-data-dir=`"$profileDir`"", "--window-size=$($t.size)", '--virtual-time-budget=12000', "--screenshot=`"$out`"", $t.url)
+      $args = @('--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required', "--user-data-dir=`"$profileDir`"", "--window-size=$($t.size)", '--virtual-time-budget=12000', "--screenshot=`"$out`"")
+      # Extra flags for the built screen only, e.g. $env:GS_SHOT_FLAGS = '--force-prefers-reduced-motion'.
+      if ($env:GS_SHOT_FLAGS -and $t.out -like '*built*') { $args += $env:GS_SHOT_FLAGS.Split(' ') }
+      $args += $t.url
       $p = Start-Process -FilePath $chrome -ArgumentList $args -Wait -PassThru -WindowStyle Hidden
       '{0,-12} {1,-7} exit={2} {3}' -f $name, ($(if ($t.out -like '*built*') { 'built' } else { 'design' })), $p.ExitCode, $t.url
     }

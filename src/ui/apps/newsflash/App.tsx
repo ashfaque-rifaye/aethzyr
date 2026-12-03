@@ -6,8 +6,8 @@ import type { TelegramVerdict } from '../../../core/carriers/telegram.ts';
 import { freshness } from '../../../core/page/freshness.ts';
 import { hhmm } from '../../clock.ts';
 import { soundSeconds } from '../safe/model.ts';
+import { myArea } from '../../data/settings.ts';
 import type { AppCtx } from '../types.ts';
-import { MY_AREA } from '../types.ts';
 import { layout } from './model.ts';
 
 export function NewsflashApp({ ctx }: { ctx: AppCtx }) {
@@ -27,13 +27,14 @@ export function NewsflashApp({ ctx }: { ctx: AppCtx }) {
   const t = parsed.value.telegram;
   const genuine = verdict?.status === 'genuine';
   const fresh = freshness(t, ctx.now) === 'fresh';
+  const mine = t.area === myArea();
   const title = ctx.edition.pages.get(t.page)?.title ?? '';
   const rows: [string, string, boolean | null][] = [
     ['Kind', 'Telegram (newsflash)', null],
     ['Page', `${t.page} · ${title}`, null],
     ['Signed by', genuine ? `${verdict.key.issuer} ✓` : verdict?.status === 'forged' ? `✗ not ${verdict.key.issuer}` : '…', genuine],
     ['Key words', ctx.edition.keyWords.join(' · '), null],
-    ['Area', `${t.area}${t.area === MY_AREA ? ' (yours)' : ''}`, t.area === MY_AREA],
+    ['Area', `${t.area}${mine ? ' (yours)' : ' (not your area)'}`, mine],
     ['Issued', `${hhmm(t.issued)} · valid to ${hhmm(t.expires)}`, fresh],
     ['Route', 'Straight from the edition (hop 0 of 6)', null],
     ['Carrier', `Sound · ${bytes.length} bytes · about ${soundSeconds(bytes.length)} s`, null],
@@ -44,7 +45,9 @@ export function NewsflashApp({ ctx }: { ctx: AppCtx }) {
         {genuine ? t.text : 'Content withheld: this telegram failed the seal check.'}
       </p>
       <p className={genuine ? 'gs-good' : 'gs-bad'} role="status">
-        {genuine ? `Seal checked: ${verdict.key.issuer} ✓ · for your area · fresh until ${hhmm(t.expires)}` : 'FORGED – REJECTED · it will not be shown as genuine or passed on'}
+        {genuine
+          ? `Seal checked: ${verdict.key.issuer} ✓ · ${mine ? 'for your area' : `for ${t.area}, not your area`} · ${fresh ? `fresh until ${hhmm(t.expires)}` : 'expired'}`
+          : 'FORGED – REJECTED · it will not be shown as genuine or passed on'}
       </p>
       <div className="gs-cols">
         <table className="gs-table gs-panel" aria-label="Seal inspector">

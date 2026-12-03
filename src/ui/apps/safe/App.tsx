@@ -7,9 +7,10 @@ import { check, fitsOneFrame, formatRadiogram, PRECEDENCES } from '../../../core
 import type { Precedence } from '../../../core/relay/radiogram.ts';
 import { numberGroups, sealRows } from '../../../core/seal/family.ts';
 import { hhmm } from '../../clock.ts';
+import { useSettings } from '../../data/settings.ts';
 import { shelters } from '../shelters/model.ts';
 import type { AppCtx } from '../types.ts';
-import { MY_AREA, MY_CALLSIGN } from '../types.ts';
+import { MY_CALLSIGN } from '../types.ts';
 import { QUICK_ADDS, SAMPLE_WORDS, shorten, soundSeconds } from './model.ts';
 
 export function SafeApp({ ctx }: { ctx: AppCtx }) {
@@ -20,6 +21,7 @@ export function SafeApp({ ctx }: { ctx: AppCtx }) {
   const [key, setKey] = useState('');
   const [sealed, setSealed] = useState<SealedBody | null>(null);
   const [busy, setBusy] = useState(false);
+  const { area } = useSettings();
   const p310 = ctx.edition?.pages.get(310)?.received;
   const names = useMemo(() => shelters(p310?.kind === 'genuine' ? p310.signed.page : null).map((s) => s.name), [p310]);
   const text = useMemo(() => shorten(words, names, quick), [words, names, quick]);
@@ -28,7 +30,7 @@ export function SafeApp({ ctx }: { ctx: AppCtx }) {
     nr: 7,
     precedence,
     from: MY_CALLSIGN,
-    place: MY_AREA,
+    place: area,
     time: ctx.now ? hhmm(ctx.now).replace(':', '') : '0000',
     to: `${family.toUpperCase() || 'FAMILY'} FAMILY`,
     text,
@@ -60,7 +62,7 @@ export function SafeApp({ ctx }: { ctx: AppCtx }) {
       <section className="gs-panel" aria-label="Radiogram">
         <div className="gs-label">{pilot ? "I'm Safe" : '2 · Check the radiogram'}</div>
         <div className="gs-mono">
-          RADIOGRAM NR 0007 PREC {precedence[0]} CHECK {check(text)} {pilot ? '' : `PLACE ${MY_AREA} `}TIME {lines[0]?.split(' ').at(-1)}
+          RADIOGRAM NR 0007 PREC {precedence[0]} CHECK {check(text)} {pilot ? '' : `PLACE ${area} `}TIME {lines[0]?.split(' ').at(-1)}
         </div>
         <div className="gs-mono">TO: {family.toUpperCase()} FAMILY · sealed with your family key</div>
         <p className="gs-mono" style={{ margin: '6px 0', fontWeight: 700 }}>

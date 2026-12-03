@@ -12,9 +12,11 @@ export interface AppCtx {
   readonly openPage: (page: number) => void;
   /** Open another registry app, or 'telegram' / 'listen' / 'receiver'. */
   readonly openApp: (id: string) => void;
+  /** Close this app's window (or its full-screen takeover). */
+  readonly close?: () => void;
+  /** The `?screen=` design the page was opened with, so an app can start in that design's state. */
+  readonly screen?: string | null;
 }
 
-/** The demo receiver's area. */
-export const MY_AREA = 'RIVERSIDE';
-/** This device's anonymous callsign. */
+/** This device's anonymous callsign. The area lives in Setup (src/ui/data/settings.ts). */
 export const MY_CALLSIGN = 'LANTERN-3';

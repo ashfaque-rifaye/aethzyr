@@ -1,0 +1,52 @@
+// Mailbag (designs/retro-os/PDAMailbag): FidoNet-style store and forward. Sealed family pages are
+// "For you", other current pages are "Fresh", and expired ones are "Stale" (kept, never passed on).
+// Only pages that passed the seal check are ever stored.
+import { useMemo } from 'react';
+import { genuinePages } from '../../data/useEdition.ts';
+import { useSettings } from '../../data/settings.ts';
+import type { AppCtx } from '../types.ts';
+import { mailbagOf, mailbagView } from './model.ts';
+import type { MailbagRow } from './model.ts';
+import './mailbag.css';
+
+function Group({ title, rows, empty, outline, onOpen }: { title: string; rows: readonly MailbagRow[]; empty: string; outline?: boolean; onOpen: (row: MailbagRow) => void }) {
+  return (
+    <section className="mailbag-group" aria-label={title}>
+      <h3 className={`mailbag-title${outline ? ' mailbag-title--outline' : ''}`}>{title}</h3>
+      {rows.length === 0 ? <p className="mailbag-empty">{empty}</p> : null}
+      {rows.map((row) => (
+        <button key={`${row.page}:${row.label}`} type="button" className={`mailbag-row${row.stale ? ' mailbag-row--stale' : ''}`} onClick={() => onOpen(row)}>
+          <span>
+            {row.sealed ? '▣ ' : ''}
+            {row.label}
+          </span>
+          <span>{row.note}</span>
+        </button>
+      ))}
+    </section>
+  );
+}
+
+export function MailbagApp({ ctx }: { ctx: AppCtx }) {
+  const { area } = useSettings();
+  const pages = useMemo(() => genuinePages(ctx.edition), [ctx.edition]);
+  const mailbag = useMemo(() => mailbagOf(pages), [pages]);
+  const view = mailbagView(mailbag, area, ctx.now);
+  const open = (row: MailbagRow) => (row.sealed ? ctx.openApp('sealed') : ctx.openPage(row.page));
+  if (!ctx.edition) return <p className="gs">Opening the Mailbag…</p>;
+  return (
+    <div className={`gs mailbag mailbag--${ctx.variant}`}>
+      <div className="mailbag-head">
+        <span>On this {ctx.variant === 'pilot' ? 'phone' : 'computer'}</span>
+        <span>
+          {view.count} PG · {(view.bytes / 1024).toFixed(1)} KB · ED.{view.edition}
+        </span>
+      </div>
+      <Group title="For you" rows={view.forYou} empty="No sealed family pages yet." onOpen={open} />
+      <Group title="Fresh" rows={view.fresh} empty="No fresh pages yet." onOpen={open} />
+      <Group title="Stale" rows={view.stale} empty="Nothing has expired." outline onOpen={open} />
+      <p className="gs-note">Only pages that pass the seal check are stored. Stale pages are kept but never passed on.</p>
+      {ctx.variant !== 'pilot' && pages.some((p) => p.page.header.demo) ? <p className="gs-demo">DEMO / FICTION · NOT A REAL ALERT</p> : null}
+    </div>
+  );
+}

@@ -13,7 +13,7 @@ import { bannerFor, freshLine } from './model.ts';
 import type { SealBanner, Tab } from './model.ts';
 import './sound.css';
 
-export const MY_AREA = 'RIVERSIDE';
+import { myArea } from '../../data/settings.ts';
 const BARS = 24;
 
 export function SealBannerView({ banner }: { banner: SealBanner | null }) {
@@ -241,7 +241,7 @@ export function SoundApp({ tab, onTab, autoLoopback = null, viewer, onViewer, on
                     : '? UNKNOWN KEY'}
               </div>
               <div>
-                AREA: {heardTelegram.area} {heardTelegram.area === MY_AREA ? '✓' : '(not your area)'}
+                AREA: {heardTelegram.area} {heardTelegram.area === myArea() ? '✓' : '(not your area)'}
               </div>
               <div>{freshLine(heardTelegram, now)}</div>
             </div>

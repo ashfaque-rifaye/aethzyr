@@ -1,0 +1,70 @@
+/* Mailbag lists. Every row is a 44 px button; stale rows keep full-contrast text (the design's
+   45% opacity would drop below 4.5:1) and say EXPIRED instead. */
+.mailbag-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 2px;
+}
+.mailbag-group {
+  display: flex;
+  flex-direction: column;
+}
+.mailbag-title {
+  margin: 0;
+  padding: 2px 6px;
+  background: #1a1a1a;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.mailbag-title--outline {
+  background: transparent;
+  color: inherit;
+  border: 2px solid currentColor;
+}
+.mailbag-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-bottom: 1px dotted currentColor;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+.mailbag-row:hover,
+.mailbag-row:focus-visible {
+  background: rgba(0, 0, 0, 0.08);
+}
+.mailbag-row--stale span:first-child {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.mailbag-empty {
+  margin: 0;
+  padding: 6px;
+  font-size: 14px;
+}
+.pilot-lcd .mailbag-title {
+  background: #1c2414;
+  color: #a9b98f;
+}
+.pilot-lcd .mailbag-title--outline {
+  background: transparent;
+  color: #1c2414;
+}
+.pilot-lcd .mailbag-empty {
+  font-size: 18px;
+}

@@ -80,3 +80,5 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-03T18:53:14.715Z | 1 related-tests | src/core/operator/operator.ts | FAIL · Tests 1 failed \| 6 passed (7) |
 | 2026-12-03T18:53:18.599Z | 1 related-tests | src/core/operator/operator.ts | pass · Tests 7 passed (7) |
 | 2026-12-03T19:52:45.418Z | 4 reminder | prompt submitted | reminder added to context |
+| 2026-12-03T20:33:23.562Z | 1 related-tests | src/core/relay/mailbag.ts | FAIL · Tests 9 passed (19) |
+| 2026-12-03T20:33:23.747Z | 1 related-tests | src/core/relay/mailbag.ts | FAIL · Tests 21 passed (21) |

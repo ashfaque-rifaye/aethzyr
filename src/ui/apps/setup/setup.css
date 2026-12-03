@@ -1,0 +1,158 @@
+/* Setup wizard (designs/retro-os/OS98Setup). Contrast change from the design: steps still to do
+   use #333333 (7.1:1 on the grey) instead of #555555 (4.2:1). */
+/* .gs (common.css, loaded later) is a padded column; the wizard is a row with the art flush left. */
+.gs.setup {
+  flex-direction: row;
+  gap: 0;
+  padding: 0;
+}
+.setup-art {
+  display: block;
+  flex: none;
+  width: 220px;
+  min-height: 470px;
+}
+.setup-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 18px;
+}
+.setup-heading {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.setup-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  font-size: 14px;
+}
+.setup-steps .is-current {
+  font-weight: 600;
+}
+.setup-steps .is-todo {
+  color: #333333;
+}
+.setup-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.setup-choices legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 600;
+}
+.setup-choices label,
+.setup-checks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+.setup-cardrow {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.setup-cardframe {
+  flex: none;
+  padding: 3px;
+  background: #000000;
+  box-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff, inset 2px 2px #0a0a0a, inset -2px -2px #dfdfdf;
+}
+.setup-card {
+  display: block;
+  width: 280px;
+  height: 190px;
+}
+.setup-checks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+}
+.setup-drill {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.setup-drill p {
+  margin: 0;
+}
+.setup-why {
+  margin: 0;
+  padding: 8px 10px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff, inset 2px 2px #0a0a0a, inset -2px -2px #dfdfdf;
+}
+.setup-nav {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid #808080;
+  box-shadow: 0 -1px 0 #ffffff;
+}
+.setup-nav .gs-btn {
+  min-width: 96px;
+  min-height: 32px;
+}
+
+/* GhostPilot LCD */
+.setup--pilot .setup-main {
+  padding: 0;
+}
+.setup--pilot .setup-steps {
+  font-size: 16px;
+}
+.setup--pilot .setup-steps .is-todo {
+  color: #1c2414;
+}
+.setup--pilot .setup-cardrow {
+  flex-direction: column;
+}
+.setup--pilot .setup-cardframe {
+  width: 100%;
+  box-sizing: border-box;
+  box-shadow: none;
+}
+.setup--pilot .setup-card {
+  width: 100%;
+  height: auto;
+}
+.setup--pilot .setup-why {
+  background: transparent;
+  color: #1c2414;
+  border: 2px dashed #1c2414;
+  box-shadow: none;
+  font-size: 16px;
+}
+.setup--pilot .setup-nav {
+  flex-wrap: wrap;
+  border-top: 2px solid #1c2414;
+  box-shadow: none;
+}
+
+@media (any-pointer: coarse) {
+  .setup-choices label,
+  .setup-checks label,
+  .setup-nav .gs-btn {
+    min-height: 44px;
+  }
+}
