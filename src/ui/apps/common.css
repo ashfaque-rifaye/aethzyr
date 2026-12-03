@@ -57,6 +57,16 @@
   color: #8a1208;
   font-weight: 600;
 }
+/* Shelter status words: 5.9:1 or better on the white panels. */
+.gs-status--open {
+  color: #155d2c;
+}
+.gs-status--full {
+  color: #8a5a00;
+}
+.gs-status--shut {
+  color: #8a1208;
+}
 .gs-field {
   min-height: 30px;
   border: 1px solid #1a1a1a;
@@ -190,6 +200,10 @@ textarea.gs-field {
 .pilot-lcd .gs-table th,
 .pilot-lcd .gs-table td {
   border-color: #1c2414;
+}
+/* Status words keep 4.5:1 on the LCD green, so they use the LCD ink. */
+.pilot-lcd .gs-status {
+  color: #1c2414;
 }
 .pilot-lcd .gs-cols {
   grid-template-columns: 1fr;

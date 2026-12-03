@@ -372,3 +372,16 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
 - Screens (`docs/screenshots/built/` vs `design/`):
   - OS98Safe: voice recording replaced by a text box.
   - P8Sealed: no band dial or repeat counter, and the unseal result appears inline.
+## 2026-12-04 · 06-retro-os-shell · Screens batch 2 (Read On Air, Shelters, Newsflash)
+- Apps, each built on existing core code and registered with its design:
+  - **Read On Air** (`?screen=P8OnAir`): the script comes from `onAirScript` (`src/core/carriers/onair.ts`), which spells page numbers and codes in ICAO words and adds "DEMO. FICTION. NOT A REAL ALERT." for demo pages. Channel buttons pick P101, P100, P310, P300 or P320. "Read it for me" uses offline speech and highlights the line being read. "Check my level" reads the microphone and reports dBFS with advice (`levelOf`). Venue tips are fixed text per channel, with no AI.
+  - **Shelters** (`P8Shelters`): the signed P310 beside a hand-drawn pin board of the demo world. `shelters(page)` reads the statuses from P310 (Library basement is FULL), `pinFor` puts each pin at the matching landmark, and the directions are quoted word for word from the page.
+  - **Newsflash** (`P8Newsflash`): the P300 telegram in a Seal Inspector, with a table of all 137 bytes (version, page, issued, valid, key id, event, area, text, P-256 signature) and the key words of the signing key.
+- Caught:
+  - The design's route line, "CIVPROT → ECHO-7-4 → you (hop 2/6)", would be untrue for a telegram straight from the edition. The app says "Straight from the edition (hop 0 of 6)".
+  - Hook 3 (Shelters): the status words used inline colours. On the GhostPilot LCD (#a9b98f) "full" was 2.8:1 and "open" 3.8:1. They are now classes: 5.9:1 or better on the white panels, and the LCD ink (7.7:1) on GhostPilot.
+  - Hook 3 (Shelters): the window relied on the DEMO row inside the Teletext page. It now also shows the "DEMO / FICTION · NOT A REAL ALERT" strip, like the other apps.
+- Screens (`docs/screenshots/built/` vs `design/`):
+  - P8OnAir: the design has a dark teleprompter with large serif text, an analog VU-needle window and a "Repeat ×2" button. The build has numbered script lines with the current line highlighted, a bar meter, a channel picker and the DEMO strip. The design's "the Operator (AI) shortens the script" became fixed venue tips. The pace reads about 80 s for the full P310 script (38 s in the design).
+  - P8Shelters: the design uses two windows on a cork board, a dashed route from "you" to the gym and AI-written directions. The build is one window with plain map styling, no route line, and directions quoted from P310. Shelter names come from the demo edition, not the mock.
+  - P8Newsflash: the design pairs the inspector with a "newsflash came through by sound" dialog and a wax-seal graphic. The build is one window with the telegram text on top, the byte table, and "Inspect the forged copy". Sizes are measured (137 bytes, about 9 s) instead of the mock's 118 bytes and 12 s.
