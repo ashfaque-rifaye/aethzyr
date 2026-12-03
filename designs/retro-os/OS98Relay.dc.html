@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pass It On on GhostOS 98</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&amp;family=VT323&amp;display=swap">
+<style>
+body{margin:0;background:#07060a}
+a{color:#000000}a:hover{color:#0a1f6e}
+.scan{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(to bottom,rgba(255,255,255,0.03) 0px,rgba(255,255,255,0.03) 1px,transparent 1px,transparent 3px)}
+.vig{position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 90px 24px rgba(0,0,0,0.7)}
+.raised{background:#c3c3c3;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #ffffff,inset -2px -2px #808080,inset 2px 2px #e4e4e4}
+.sunken{box-shadow:inset 1px 1px #808080,inset -1px -1px #ffffff,inset 2px 2px #0a0a0a,inset -2px -2px #dfdfdf}
+.title{display:flex;align-items:center;justify-content:space-between;height:26px;padding:0 4px 0 6px;background:linear-gradient(90deg,#0a1f6e,#2a8f9f);color:#ffffff;font-weight:600;font-size:14px}
+.tbtn{width:20px;height:18px;display:inline-flex;align-items:center;justify-content:center;color:#000000;font-size:11px;font-weight:600}
+.btn{height:32px;min-width:90px;padding:0 12px;border:0;font-family:inherit;font-size:14px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#000000}
+.tree li{list-style:none;padding:3px 0 3px 18px;border-left:1px dotted #808080;margin-left:8px;position:relative}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #07060a; padding: 10px; font-family: 'Pixelify Sans', sans-serif; color: #000000;">
+  <div style="height: 100%; padding: 4px; box-sizing: border-box; border-radius: 44px / 38px; background: linear-gradient(90deg, #ff9398, #ffd36e, #49c5b6, #6f8bff, #c86bff);">
+    <div style="position: relative; height: 100%; border-radius: 40px / 34px; overflow: hidden; background: #127a76;">
+
+      <section aria-label="Pass It On window" class="raised" style="position: absolute; left: 120px; top: 56px; width: 1100px; padding: 3px; box-sizing: border-box;">
+        <div class="title"><span>Pass It On · P300 Flood warning</span><span style="display: flex; gap: 2px;"><span class="raised tbtn">_</span><span class="raised tbtn">□</span><span class="raised tbtn">×</span></span></div>
+        <div style="display: flex; gap: 10px; padding: 10px;">
+          <div class="sunken" style="flex: 1.6; background: #05080c; padding: 2px;">
+            <svg viewBox="0 0 600 420" width="100%" role="img" aria-label="Map: you passed the page to 6 phones; a bus stop nearby is still dark">
+              <rect width="600" height="420" fill="#060a0f"></rect>
+              <g stroke="#18212c" stroke-width="3"><line x1="0" y1="120" x2="600" y2="120"></line><line x1="0" y1="300" x2="600" y2="300"></line><line x1="160" y1="0" x2="160" y2="420"></line><line x1="420" y1="0" x2="420" y2="420"></line></g>
+              <g fill="none" stroke="#8ff3ff"><circle cx="280" cy="200" r="70" stroke-opacity="0.45" stroke-dasharray="4 5"></circle><circle cx="280" cy="200" r="140" stroke-opacity="0.2" stroke-dasharray="4 7"></circle></g>
+              <g stroke="#8ff3ff" stroke-opacity="0.5"><line x1="280" y1="200" x2="200" y2="130"></line><line x1="280" y1="200" x2="370" y2="140"></line><line x1="280" y1="200" x2="380" y2="260"></line><line x1="280" y1="200" x2="220" y2="290"></line><line x1="280" y1="200" x2="170" y2="210"></line><line x1="280" y1="200" x2="300" y2="320"></line></g>
+              <g fill="#8ff3ff" style="filter: drop-shadow(0 0 5px #8ff3ff);"><circle cx="200" cy="130" r="6"></circle><circle cx="370" cy="140" r="6"></circle><circle cx="380" cy="260" r="6"></circle><circle cx="220" cy="290" r="6"></circle><circle cx="170" cy="210" r="6"></circle><circle cx="300" cy="320" r="6"></circle></g>
+              <circle cx="280" cy="200" r="12" fill="#ffb000" style="filter: drop-shadow(0 0 10px #ffb000);"></circle>
+              <text x="296" y="194" font-family="VT323, monospace" font-size="22" fill="#f1e7cf">YOU · LANTERN-3</text>
+              <g fill="#3b4552"><circle cx="500" cy="360" r="5"></circle><circle cx="520" cy="345" r="5"></circle><circle cx="535" cy="372" r="5"></circle><circle cx="490" cy="385" r="5"></circle></g>
+              <rect x="470" y="330" width="90" height="70" fill="none" stroke="#ffb000" stroke-dasharray="4 4"></rect>
+              <text x="446" y="320" font-family="VT323, monospace" font-size="20" fill="#ffb000">BUS STOP · DARK</text>
+            </svg>
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 10px;">
+            <fieldset style="border: 1px solid #808080; box-shadow: 1px 1px 0 #ffffff; margin: 0; padding: 8px 10px; display: flex; align-items: center; gap: 14px;">
+              <legend style="padding: 0 4px; font-size: 14px;">Signal life</legend>
+              <svg width="54" height="110" viewBox="0 0 44 96" role="img" aria-label="Candle: about 4 hours of page life left"><path d="M22 4 C 30 16, 28 24, 22 28 C 16 24, 14 16, 22 4 Z" fill="#ffb000"></path><line x1="22" y1="28" x2="22" y2="36" stroke="#1a1410" stroke-width="2"></line><rect x="10" y="36" width="24" height="44" fill="#f4f1e6" stroke="#808080"></rect><rect x="4" y="80" width="36" height="10" fill="#c9a24d"></rect></svg>
+              <div style="display: flex; flex-direction: column; gap: 4px; font-size: 14px;"><span style="font-family: 'VT323', monospace; font-size: 34px; color: #9a0e06;">03:55:10</span><span>until the page burns out (18:00)</span><span>Hop 2 of 6 allowed</span></div>
+            </fieldset>
+            <fieldset style="border: 1px solid #808080; box-shadow: 1px 1px 0 #ffffff; margin: 0; padding: 6px 10px;">
+              <legend style="padding: 0 4px; font-size: 14px;">Relay chain</legend>
+              <ul class="tree sunken" style="margin: 0; padding: 8px 6px; background: #ffffff; font-size: 14px;">
+                <li style="border-left: 0;">⊟ CIVPROT · source · signed
+                  <ul style="padding: 0; margin: 0;"><li>⊟ ECHO-7-4 · hop 1
+                    <ul style="padding: 0; margin: 0;"><li style="background: #0a1f6e; color: #ffffff;">⊟ LANTERN-3 (you) · hop 2
+                      <ul style="padding: 0; margin: 0;"><li>⊞ 6 phones nearby · hop 3</li></ul>
+                    </li></ul>
+                  </li></ul>
+                </li>
+              </ul>
+            </fieldset>
+            <div style="display: flex; gap: 8px; align-items: baseline; font-size: 14px;"><span style="font-family: 'VT323', monospace; font-size: 40px; color: #0a1f6e;">6</span>phones reached by you · 0 forged pages passed on</div>
+            <div style="margin-top: auto; display: flex; gap: 6px; justify-content: flex-end;">
+              <button type="button" class="raised btn">Print QR poster</button>
+              <button type="button" class="raised btn" style="outline: 1px dotted #000000; outline-offset: -5px;">Whisper again</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div role="status" style="position: absolute; right: 40px; bottom: 58px; width: 340px; background: #ffffe1; border: 1px solid #000000; padding: 10px 12px; font-size: 14px; line-height: 1.4; box-shadow: 2px 2px 0 rgba(0,0,0,0.4);">
+        <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;"><span>Operator tip (AI)</span><span aria-hidden="true">×</span></div>
+        About 30 people at the bus stop haven't got P300 yet. Walk past and whisper it, or pin a QR poster there.
+        <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true" style="position: absolute; right: 60px; bottom: -14px;"><path d="M0 0 L20 0 L16 14 Z" fill="#ffffe1" stroke="#000000"></path><rect x="1" y="0" width="18" height="2" fill="#ffffe1"></rect></svg>
+      </div>
+
+      <div style="position: absolute; top: 14px; left: 60px; font-family: 'VT323', monospace; font-size: 26px; color: #ffffff; text-shadow: 0 0 8px rgba(255,255,255,0.7);">PLAY ▶ GHOST OS 98</div>
+      <div style="position: absolute; top: 14px; right: 60px; font-family: 'VT323', monospace; font-size: 26px; color: #ffffff; text-shadow: 0 0 8px rgba(255,255,255,0.7);">SP 01:02:55</div>
+      <footer class="raised" style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 30px 0 34px;">
+        <a href="OS98Start.dc.html" class="raised" style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; text-decoration: none; color: #000000; font-weight: 600; font-size: 15px;">Haunt</a>
+        <span class="sunken" style="height: 32px; display: flex; align-items: center; padding: 0 10px; font-size: 13px; width: 200px; background: #dcdcdc;">Pass It On</span>
+        <span class="sunken" style="margin-left: auto; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 13px;"><span style="width: 12px; height: 12px; border-radius: 6px; background: #2fd47a; box-shadow: 0 0 6px #2fd47a;"></span>2:24 PM</span>
+      </footer>
+      <div class="scan"></div>
+      <div class="vig"></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

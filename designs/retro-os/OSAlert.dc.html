@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Real alert takes over the OS</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&amp;family=IBM+Plex+Mono:wght@400;600;700&amp;family=VT323&amp;display=swap">
+<style>
+body{margin:0;background:#07060a}
+a{color:#ffd84a}a:hover{color:#ffffff}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #07060a; padding: 10px; font-family: 'IBM Plex Mono', monospace; color: #ffffff;">
+  <div style="height: 100%; padding: 4px; box-sizing: border-box; border-radius: 44px / 38px; background: #3a3a3a;">
+    <div style="position: relative; height: 100%; border-radius: 40px / 34px; overflow: hidden; background: #127a76;">
+
+      <div aria-hidden="true" style="position: absolute; inset: 0; filter: grayscale(1) brightness(0.35);">
+        <div style="position: absolute; left: 160px; top: 48px; width: 780px; height: 520px; background: #c3c3c3;"></div>
+        <div style="position: absolute; left: 968px; top: 48px; width: 410px; height: 290px; background: #c3c3c3;"></div>
+        <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #c3c3c3;"></div>
+      </div>
+
+      <div style="position: absolute; top: 18px; left: 60px; font-family: 'VT323', monospace; font-size: 30px; color: #ffffff;">▌▌ PAUSE · TAPE HELD</div>
+      <div style="position: absolute; top: 18px; right: 60px; font-family: 'VT323', monospace; font-size: 30px; color: #ffffff;">SP 00:52:41</div>
+
+      <main role="alert" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 1060px; background: #000000; border: 3px solid #ffffff; display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 18px; border-bottom: 2px solid #ffffff;">
+          <span style="font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.2em;">CLEAR CHANNEL</span>
+          <span style="font-size: 14px; color: #d0d0d0;">The haunting stops for real alerts. Effects off.</span>
+        </div>
+        <div role="note" style="margin: 14px 18px 0; border: 2px solid #ffd84a; color: #ffd84a; padding: 6px 10px; font-size: 14px; font-weight: 700; text-align: center;">DEMO / FICTION · NOT A REAL ALERT</div>
+        <div style="margin: 14px 18px 0; background: #c4150b; padding: 14px 18px;">
+          <span style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em;">P300 · EMERGENCY · PRIORITY · EAST-DIST</span>
+          <h1 style="margin: 2px 0 0; font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: 76px; line-height: 0.95;">FLOOD WARNING</h1>
+        </div>
+        <dl style="margin: 18px; display: grid; grid-template-columns: 120px 1fr 120px 1fr; row-gap: 14px; column-gap: 14px; font-size: 20px; line-height: 1.35;">
+          <dt style="color: #c8c8c8; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; padding-top: 4px;">WHAT</dt><dd style="margin: 0;">River rising</dd>
+          <dt style="color: #c8c8c8; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; padding-top: 4px;">WHERE</dt><dd style="margin: 0;">East district, low streets</dd>
+          <dt style="color: #c8c8c8; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; padding-top: 4px;">DO THIS</dt><dd style="margin: 0; color: #ffd84a; font-weight: 700;">Go to higher ground before 18:00</dd>
+          <dt style="color: #c8c8c8; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; padding-top: 4px;">SHELTER</dt><dd style="margin: 0;">North School Gym (pets OK)</dd>
+          <dt style="color: #c8c8c8; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; padding-top: 4px;">FROM</dt><dd style="margin: 0;">Civil Protection · 13:58</dd>
+          <dt style="color: #c8c8c8; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; padding-top: 4px;">SEAL</dt><dd style="margin: 0; color: #7dffa8;">Checked ✓ · hop 2 of 6</dd>
+        </dl>
+        <div style="display: flex; gap: 12px; padding: 0 18px 18px;">
+          <a href="OSPhantomMore.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 58px; background: #ffffff; color: #000000; text-decoration: none; font-size: 18px; font-weight: 700;">Ask the Operator what to do</a>
+          <button type="button" style="flex: 1; height: 58px; border: 2px solid #ffffff; background: transparent; color: #ffffff; font-family: inherit; font-size: 18px; font-weight: 600;">Read aloud</button>
+          <a href="OS98.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 58px; border: 2px solid #ffffff; color: #ffffff; text-decoration: none; font-size: 18px; font-weight: 600;">Back to desktop</a>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

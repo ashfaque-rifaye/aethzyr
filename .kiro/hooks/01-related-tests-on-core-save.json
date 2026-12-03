@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "1 · Run related tests on core save",
+      "trigger": "PostFileSave",
+      "description": "When a file in src/core/ is saved, run `vitest related --run` on it so property tests catch broken page, relay and seal rules within seconds. Logs to docs/hook-log.md.",
+      "matcher": "src[\\\\/]core[\\\\/].*\\.tsx?$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/hooks/hook.mjs related-tests",
+        "timeout": 180
+      }
+    }
+  ]
+}

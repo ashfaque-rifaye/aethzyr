@@ -1,0 +1,43 @@
+{
+  "name": "ghost-signal",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Ghost Signal: signed Teletext-style emergency pages that travel by sound, QR and Morse when the network fails. DEMO / FICTION.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.scripts.json",
+    "check:pages": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-pages.ts",
+    "sign:pages": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/sign-pages.ts",
+    "verify:pages": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/verify-pages.ts",
+    "editor": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/ghost-editor.ts"
+  },
+  "dependencies": {
+    "ggwave": "^0.4.0",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.20.7",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.1",
+    "fast-check": "^4.11.0",
+    "jsdom": "^29.1.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

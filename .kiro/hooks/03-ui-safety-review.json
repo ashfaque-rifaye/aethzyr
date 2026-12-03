@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "3 · Safety review on UI save",
+      "trigger": "PostFileSave",
+      "description": "When a file in src/ui/ is saved, ask the agent to check it against .kiro/steering/safety.md.",
+      "matcher": "src[\\\\/]ui[\\\\/].*\\.(tsx?|css)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A file under src/ui/ was just saved. Check it against .kiro/steering/safety.md before moving on: no more than 3 flashes per second; prefers-reduced-motion and the Plain mood turn off static, rewind and scanlines; text contrast is at least 4.5:1 and touch targets are at least 44 px; no Microsoft, Windows, Apple, Macintosh, Mac OS or Palm names, logos, fonts or sounds; every demo or simulated alert shows the permanent \"DEMO / FICTION · NOT A REAL ALERT\" label; no EAS, SAME or WEA tones; Teletext stays real text in a 40-column grid; aria-live=\"assertive\" only for real alerts. Fix any violation you find and record it in docs/kiro-log.md."
+      }
+    }
+  ]
+}

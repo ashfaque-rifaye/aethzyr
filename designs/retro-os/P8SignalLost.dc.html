@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Signal Lost</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&amp;family=VT323&amp;display=swap">
+<style>
+body{margin:0;background:#07060a}
+a{color:#1a1a8a}a:hover{color:#4040c0}
+.scan{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(to bottom,rgba(255,255,255,0.05) 0px,rgba(255,255,255,0.05) 1px,transparent 1px,transparent 3px)}
+.vig{position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 120px 40px rgba(0,0,0,0.85)}
+.win{position:absolute;background:#dedede;border:1px solid #1a1a1a;box-shadow:3px 3px 0 rgba(0,0,0,0.5)}
+.ptitle{position:relative;height:22px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #1a1a1a;background:repeating-linear-gradient(to bottom,#f4f4f4 0 1px,#a8a8a8 1px 2px,#dedede 2px 3px)}
+.ptitle span.t{background:#dedede;padding:0 10px;font-weight:600;font-size:14px}
+.box{position:absolute;top:4px;width:12px;height:12px;background:#e8e8e8;border:1px solid #1a1a1a}
+.pbtn{height:34px;padding:0 14px;border:1px solid #1a1a1a;border-radius:5px;background:linear-gradient(180deg,#ffffff,#cfcfcf);font-family:inherit;font-size:14px;color:#1a1a1a;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #07060a; padding: 10px; font-family: 'Pixelify Sans', sans-serif; color: #1a1a1a;">
+  <div style="height: 100%; padding: 4px; box-sizing: border-box; border-radius: 44px / 38px; background: linear-gradient(90deg, #ff9398, #ffd36e, #49c5b6, #6f8bff, #c86bff);">
+    <div style="position: relative; height: 100%; border-radius: 40px / 34px; overflow: hidden; background: #111111;">
+
+      <svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55;"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="100%" height="100%" filter="url(#noise)"></rect></svg>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 300px; height: 30px; background: rgba(255,255,255,0.18);"></div>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 640px; height: 8px; background: rgba(255,147,152,0.35);"></div>
+
+      <div style="position: absolute; top: 24px; left: 60px; font-family: 'VT323', monospace; font-size: 34px; color: #ffffff; text-shadow: 0 0 10px rgba(255,255,255,0.8);">NO SIGNAL · CH 03</div>
+      <div style="position: absolute; top: 24px; right: 60px; font-family: 'VT323', monospace; font-size: 34px; color: #ffffff; text-shadow: 0 0 10px rgba(255,255,255,0.8);">SP --:--:--</div>
+      <div style="position: absolute; left: 0; right: 0; top: 130px; text-align: center; font-family: 'VT323', monospace; font-size: 120px; line-height: 1; color: #ffffff; text-shadow: -4px 0 #ff9398, 4px 0 #49c5b6, 0 0 20px rgba(255,255,255,0.6);">SIGNAL LOST</div>
+
+      <section aria-label="You are offline" class="win" style="left: 50%; top: 340px; transform: translateX(-50%); width: 640px;">
+        <div class="ptitle"><span class="box" style="left: 8px;"></span><span class="t">Ghost Signal</span></div>
+        <div style="padding: 18px 20px; display: flex; gap: 16px;">
+          <svg width="56" height="56" viewBox="0 0 10 9" style="shape-rendering: crispEdges; flex: none;" aria-hidden="true"><path fill="#1a1a8a" d="M3 0h4v1h-4z M1 1h8v1h-8z M0 2h10v1h-10z M0 3h2v1h-2z M4 3h2v1h-2z M8 3h2v1h-2z M0 4h2v1h-2z M4 4h2v1h-2z M8 4h2v1h-2z M0 5h10v3h-10z M0 8h2v1h-2z M3 8h2v1h-2z M6 8h2v1h-2z M9 8h1v1h-1z"></path></svg>
+          <div style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.45;">
+            <strong style="font-size: 19px;">You're offline. That's what Ghost Signal is for.</strong>
+            <span>42 pages from edition 14 are saved on this computer. The last signal arrived at 14:06.</span>
+            <ul style="margin: 0; padding-left: 18px;">
+              <li>P300 Flood warning · fresh to 18:00</li>
+              <li>P310 Shelters · fresh to 18:00</li>
+              <li>RAVEN · I'm safe (sealed)</li>
+            </ul>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 20px 18px;">
+          <a href="OSPhantom.dc.html" class="pbtn">Open Mailbag</a>
+          <a href="OSPhantomMore.dc.html" class="pbtn" style="box-shadow: 0 0 0 3px #1a1a1a; font-weight: 600;">Listen nearby</a>
+          <a href="OS98Morse.dc.html" class="pbtn">Morse beacon</a>
+        </div>
+      </section>
+
+      <div style="position: absolute; bottom: 40px; left: 0; right: 0; text-align: center; font-family: 'VT323', monospace; font-size: 26px; color: #cfcfdf;">TRACKING ▒▒▒░░ · PRESS ANY KEY TO KEEP LISTENING</div>
+      <div class="scan"></div>
+      <div class="vig"></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

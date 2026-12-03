@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "7 · Sign edition (type \"sign edition\")",
+      "trigger": "UserPromptSubmit",
+      "description": "Manual approval gate: when a prompt starts with \"sign edition\", run the Ghost Editor, the signer and the signature verifier over public/pages/ and report the result. Any other prompt is ignored. Logs to docs/hook-log.md.",
+      "action": {
+        "type": "command",
+        "command": "node scripts/hooks/hook.mjs sign-edition",
+        "timeout": 180
+      }
+    }
+  ]
+}

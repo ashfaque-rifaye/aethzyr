@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shelters and pin-board map on Phantom System 8</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&amp;family=VT323&amp;family=Special+Elite&amp;family=Permanent+Marker&amp;display=swap">
+<style>
+body{margin:0;background:#07060a}
+a{color:#1a1a8a}a:hover{color:#4040c0}
+.scan{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(to bottom,rgba(255,255,255,0.03) 0px,rgba(255,255,255,0.03) 1px,transparent 1px,transparent 3px)}
+.vig{position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 90px 24px rgba(0,0,0,0.65)}
+.win{position:absolute;background:#dedede;border:1px solid #1a1a1a;box-shadow:2px 2px 0 rgba(0,0,0,0.35)}
+.ptitle{position:relative;height:22px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #1a1a1a;background:repeating-linear-gradient(to bottom,#f4f4f4 0 1px,#a8a8a8 1px 2px,#dedede 2px 3px)}
+.ptitle span.t{background:#dedede;padding:0 10px;font-weight:600;font-size:14px}
+.box{position:absolute;top:4px;width:12px;height:12px;background:#e8e8e8;border:1px solid #1a1a1a}
+.pbtn{height:30px;padding:0 14px;border:1px solid #1a1a1a;border-radius:5px;background:linear-gradient(180deg,#ffffff,#cfcfcf);font-family:inherit;font-size:14px;color:#1a1a1a}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #07060a; padding: 10px; font-family: 'Pixelify Sans', sans-serif; color: #1a1a1a;">
+  <div style="height: 100%; padding: 4px; box-sizing: border-box; border-radius: 44px / 38px; background: linear-gradient(90deg, #ff9398, #ffd36e, #49c5b6, #6f8bff, #c86bff);">
+    <div style="position: relative; height: 100%; border-radius: 40px / 34px; overflow: hidden; background: repeating-linear-gradient(45deg, #5c6aa6 0 2px, #6574b0 2px 4px);">
+
+      <header style="position: absolute; left: 0; right: 0; top: 0; height: 30px; background: #ececec; border-bottom: 1px solid #1a1a1a; display: flex; align-items: center; gap: 22px; padding: 0 60px 0 70px; font-size: 15px;">
+        <svg width="18" height="16" viewBox="0 0 10 9" style="shape-rendering: crispEdges;" aria-label="Ghost menu"><path fill="#1a1a1a" d="M3 0h4v1h-4z M1 1h8v1h-8z M0 2h10v1h-10z M0 3h2v1h-2z M4 3h2v1h-2z M8 3h2v1h-2z M0 4h2v1h-2z M4 4h2v1h-2z M8 4h2v1h-2z M0 5h10v3h-10z M0 8h2v1h-2z M3 8h2v1h-2z M6 8h2v1h-2z M9 8h1v1h-1z"></path></svg>
+        <strong>Receiver</strong><span>File</span><span>Edit</span><span>Go</span><span>Map</span>
+        <span style="margin-left: auto;">2:37 PM</span>
+      </header>
+
+      <section aria-label="Receiver P310" class="win" style="left: 70px; top: 64px; width: 500px;">
+        <div class="ptitle"><span class="box" style="left: 8px;"></span><span class="t">Receiver · P310</span></div>
+        <div style="padding: 12px;">
+          <div style="background: #000000; border: 2px solid #1a1a1a; border-radius: 14px / 10px; padding: 12px;">
+            <div style="width: 40ch; margin: 0 auto; font-family: 'VT323', monospace; font-size: 17px; line-height: 18px; color: #ffffff; white-space: pre; overflow: hidden;">
+              <div><span>P310 </span><span style="color: #00ff00;">SHELTERS</span><span>         EAST-DIST </span><span style="color: #ffff00;">14:02</span></div>
+              <div style="height: 36px; background: #1f6e3a;"><span style="display: inline-block; transform: scaleY(2); transform-origin: top left;">  SHELTERS OPEN NOW</span></div>
+              <div> </div>
+              <div><span style="color: #00ffff;"> NORTH SCHOOL GYM</span><span style="color: #5a6aa8;">........</span><span style="color: #00ff00;"> OPEN</span></div>
+              <div style="color: #b0b0b0;">   UPHILL · WATER · MEDICAL · PETS</div>
+              <div><span style="color: #00ffff;"> VALLEY CHURCH HALL</span><span style="color: #5a6aa8;">......</span><span style="color: #ffff00;"> FULL?</span></div>
+              <div style="color: #b0b0b0;">   BEHIND MARKET SQ · RED DOOR</div>
+              <div><span style="color: #ff6a5a;"> CIVIC CENTRE</span><span style="color: #5a6aa8;">............</span><span style="color: #ff6a5a;"> SHUT</span></div>
+              <div style="color: #b0b0b0;">   FLOODED · DO NOT GO</div>
+              <div> </div>
+              <div style="color: #ff00ff;"> SEAL OK · CIVPROT · TO 18:00</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Pin board map" class="win" style="left: 600px; top: 64px; width: 770px;">
+        <div class="ptitle"><span class="box" style="left: 8px;"></span><span class="t">Pin Board · hand-drawn map (works offline)</span><span class="box" style="right: 8px;"></span></div>
+        <div style="padding: 12px; background: radial-gradient(circle at 20% 30%, #c9995e 0 1px, transparent 2px), radial-gradient(circle at 70% 60%, #a9783f 0 1px, transparent 2px), #b98a55; background-size: 14px 14px, 18px 18px, auto;">
+          <div style="position: relative; background: #f4ecd2; border: 1px solid #8a7a5a; box-shadow: 4px 4px 0 rgba(0,0,0,0.3); transform: rotate(-0.6deg);">
+            <svg viewBox="0 0 740 460" width="100%" role="img" aria-label="Hand-drawn map with three shelter pins and your position">
+              <path d="M0 330 C 150 300, 260 370, 400 340 S 640 300, 740 320" fill="none" stroke="#7aa6c9" stroke-width="30" stroke-linecap="round"></path>
+              <g stroke="#5a4e3a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M60 40 L120 420"></path><path d="M300 20 C 290 120, 320 220, 300 420"></path><path d="M560 30 L540 430"></path><path d="M20 120 L720 150"></path><path d="M30 240 C 250 220, 480 260, 720 240"></path></g>
+              <text x="320" y="200" font-family="Permanent Marker, cursive" font-size="18" fill="#5a4e3a" transform="rotate(-80 320 200)">Hill Road</text>
+              <text x="600" y="380" font-family="Permanent Marker, cursive" font-size="18" fill="#3a6a8a">river</text>
+              <g><rect x="392" y="56" width="16" height="40" fill="#7a7a7a"></rect><circle cx="400" cy="50" r="16" fill="#a8a8a8" stroke="#5a4e3a" stroke-width="2"></circle><text x="420" y="58" font-family="Special Elite, monospace" font-size="15" fill="#1a1a1a">water tower</text></g>
+              <g><circle cx="360" cy="110" r="12" fill="#2f9e5c" stroke="#1a1a1a" stroke-width="2"></circle><line x1="360" y1="122" x2="360" y2="140" stroke="#1a1a1a" stroke-width="2"></line></g>
+              <g><circle cx="200" cy="230" r="12" fill="#e2bd3a" stroke="#1a1a1a" stroke-width="2"></circle><line x1="200" y1="242" x2="200" y2="260" stroke="#1a1a1a" stroke-width="2"></line></g>
+              <g><circle cx="480" cy="300" r="12" fill="#c4150b" stroke="#1a1a1a" stroke-width="2"></circle><line x1="480" y1="312" x2="480" y2="330" stroke="#1a1a1a" stroke-width="2"></line><path d="M468 288 l24 24 M492 288 l-24 24" stroke="#1a1a1a" stroke-width="3"></path></g>
+              <g transform="translate(250 380) scale(3)" style="shape-rendering: crispEdges;"><path fill="#1a1a8a" d="M3 0h4v1h-4z M1 1h8v1h-8z M0 2h10v1h-10z M0 3h2v1h-2z M4 3h2v1h-2z M8 3h2v1h-2z M0 4h2v1h-2z M4 4h2v1h-2z M8 4h2v1h-2z M0 5h10v3h-10z M0 8h2v1h-2z M3 8h2v1h-2z M6 8h2v1h-2z M9 8h1v1h-1z"></path></g>
+              <text x="290" y="410" font-family="Permanent Marker, cursive" font-size="18" fill="#1a1a8a">you</text>
+              <path d="M270 380 C 300 300, 330 200, 356 126" fill="none" stroke="#1a1a8a" stroke-width="3" stroke-dasharray="8 6"></path>
+            </svg>
+          </div>
+          <div style="display: flex; gap: 12px; margin-top: 12px;">
+            <div style="background: #fff8a8; padding: 8px 10px; font-family: 'Special Elite', monospace; font-size: 14px; box-shadow: 2px 2px 0 rgba(0,0,0,0.3); transform: rotate(1deg);">● green: North Gym, open<br>● yellow: Church Hall, nearly full<br>✕ red: Civic Centre, flooded</div>
+            <div style="background: #ffffff; padding: 8px 10px; font-family: 'Special Elite', monospace; font-size: 14px; box-shadow: 2px 2px 0 rgba(0,0,0,0.3); transform: rotate(-1.4deg); max-width: 300px;">Directions (AI, from P310): up Hill Road, past the water tower, gym is on the left.</div>
+            <div style="margin-left: auto; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end;"><button type="button" class="pbtn">Read directions</button><button type="button" class="pbtn" style="box-shadow: 0 0 0 3px #1a1a1a; font-weight: 600;">Print map</button></div>
+          </div>
+        </div>
+      </section>
+
+      <div style="position: absolute; top: 40px; right: 80px; font-family: 'VT323', monospace; font-size: 24px; color: #ffffff; text-shadow: 0 0 8px rgba(255,255,255,0.7);">PLAY ▶ PHANTOM SYSTEM 8 · SP 00:19:05</div>
+      <div class="scan"></div>
+      <div class="vig"></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

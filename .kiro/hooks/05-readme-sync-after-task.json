@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "5 · Sync README after task",
+      "trigger": "PostTaskExec",
+      "description": "After a spec task is completed, ask the agent to update the README feature list and screenshots list.",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task was just completed. Update README.md so its \"Features\" list and \"Screenshots\" list match what is built now: add the feature this task delivered as one plain-language line, and list any new image in docs/screenshots/. Do not list features that are not built yet."
+      }
+    }
+  ]
+}

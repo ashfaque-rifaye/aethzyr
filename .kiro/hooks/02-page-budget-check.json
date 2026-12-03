@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "2 · Page budget check",
+      "trigger": "PostFileSave",
+      "description": "When a page in public/pages/ or the page model in src/core/page/ is saved, run scripts/check-pages.ts: every page at most 2 KB and 40×24, every telegram at most 140 bytes. Logs to docs/hook-log.md.",
+      "matcher": "(public[\\\\/]pages[\\\\/].*\\.json|src[\\\\/]core[\\\\/]page[\\\\/].*\\.tsx?)$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/hooks/hook.mjs page-budget",
+        "timeout": 120
+      }
+    }
+  ]
+}
