@@ -49,10 +49,10 @@ const META: Record<AppId, AppMeta> = {
   dialup: { title: 'Dial-Up Connection', width: 410, x: 968, y: 368 },
   integrity: { title: 'Signal Integrity', width: 420, x: 520, y: 530, dialog: true, tone: 'danger' },
   control: { title: 'Control Panel', width: 360, x: 400, y: 200 },
-  challenge: { title: 'Blackout Challenge · Results', width: 560, x: 440, y: 120 },
+  challenge: { title: 'Haunted City · 90-Second Blackout Challenge', width: 1080, x: 150, y: 56 },
 };
 
-export type DesktopScreen = 'OS98' | 'OS98Start' | 'desktop';
+export type DesktopScreen = 'OS98' | 'OS98Start' | 'OS98Challenge' | 'desktop';
 
 function initialDesk(screen: DesktopScreen, hasCity: boolean): Desk {
   const open = (desk: Desk, id: AppId, at?: { x: number; y: number }) =>
@@ -66,8 +66,10 @@ function initialDesk(screen: DesktopScreen, hasCity: boolean): Desk {
   } else if (screen === 'OS98Start') {
     desk = open(desk, 'receiver', { x: 330, y: 48 });
     desk = open(desk, 'telegram', { x: 950, y: 250 });
+  } else if (screen === 'OS98Challenge') {
+    desk = open(desk, 'challenge');
   } else {
-    desk = open(desk, 'receiver');
+    desk = open(desk, hasCity ? 'city' : 'receiver');
     desk = open(desk, 'operator');
     desk = open(desk, 'telegram', { x: 968, y: 368 });
   }
@@ -207,13 +209,13 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
   const title = (id: AppId) => extraApps.find((a) => a.id === id)?.title ?? META[id].title;
 
   return (
-    <VhsFrame tape="GHOST OS 98" mood={mood} osdLeft={screen === 'OS98Start' ? 60 : 170}>
+    <VhsFrame tape="GHOST OS 98" mood={mood} osdLeft={screen === 'OS98Start' || screen === 'OS98Challenge' ? 60 : 170}>
       <div className="os98" ref={surface} onPointerDown={(e) => menu !== 'closed' && !(e.target as HTMLElement).closest('.os98-start-menu, .os98-programs, .os98-start') && setMenu('closed')}>
         <svg className="os98-watermark" width="420" height="420" viewBox="0 0 10 9" aria-hidden="true">
           <path fill="#ffffff" d="M3 0h4v1h-4z M1 1h8v1h-8z M0 2h10v1h-10z M0 3h2v1h-2z M4 3h2v1h-2z M8 3h2v1h-2z M0 4h2v1h-2z M4 4h2v1h-2z M8 4h2v1h-2z M0 5h10v3h-10z M0 8h2v1h-2z M3 8h2v1h-2z M6 8h2v1h-2z M9 8h1v1h-1z" />
         </svg>
 
-        {screen !== 'OS98Start' ? (
+        {screen !== 'OS98Start' && screen !== 'OS98Challenge' ? (
           <nav className="os98-icons" aria-label="Desktop icons">
             <button type="button" className={`os98-icon${desk.focus === 'city' ? ' is-selected' : ''}`} onClick={() => open(hasCity ? 'city' : 'receiver')}>
               <GhostIcon />

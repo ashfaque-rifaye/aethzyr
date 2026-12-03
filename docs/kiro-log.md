@@ -192,3 +192,39 @@ A running log of the Ghost Signal build: the date, spec, task, what the tests ca
   - OS98Start (`built/OS98Start.png`) vs the design. Differences:
     - The Station and Poster Maker windows are not built; the Receiver (P310) and Telegram Office show instead.
     - Menu items that aren't built are disabled and labelled "soon".
+
+## 2026-12-03 · 04-haunted-city · Step F: Haunted City and the 90-second challenge
+- Built:
+  - Core, all pure and seeded:
+    - `src/core/sim/prng.ts`: mulberry32, with the state stored inside the sim state.
+    - `world.ts`: the fictional town Hollowmere. A street grid, a river crossed by 2 bridges, a shelter and 8 landmarks.
+    - `sim.ts`: 2,000 residents in typed arrays, a fixed 0.25 s step, and a spatial grid for neighbour search. It covers the shelter broadcast, phone-to-phone sound relay, QR posters, 14 towers that fail over time (the cell-only baseline), a radio-only baseline, forged injection and teaching mode.
+  - The sim relays with the app's own `relayRule()` from spec 03, and uses the real seal-check verdicts for the signed P300 and the forged copy.
+  - `debrief.ts`: poster advice and the Operator's debrief from a template plus this run's numbers. No LLM.
+  - UI:
+    - `src/ui/apps/city/`: canvas renderer (2,000 agents; relay paths fade out over 1.2 s and never blink), controls (Run, Pause, guarded "Inject forged page", Place QR poster ×3, Seal checks, Relay, speed, Reset), status bar, and the SIMULATION · FICTION and DEMO labels.
+    - Challenge results screen, with a local high-score table that tolerates corrupt storage.
+  - Deep links: `?screen=OS98` (the tape cued at T+00:47: 2 posters out, a forged P300 rejected in Riverside) and `?screen=OS98Challenge`.
+- Calibration: with the first constants, phones alone hit 90% in about 20 s, which left nothing to play for. I tuned `TUNING` so phones alone reach 83–84% in 90 s across seeds 1–3, and posters decide the game.
+  - A search over all 56 three-landmark placements for seed 2026: 4 reach 90% within 90 s, the best is 90.8% at 1:17, and the worst is 83.7%.
+  - Timing: 2,000 agents take 1.1–1.5 ms per step in Node, well inside a 16 ms frame.
+- Tests: `npx vitest run` → 56/56 passed, and `tsc` is clean.
+  - Property runs: P1 determinism (hash at every tick) 40, P2 monotonic reach 60, P3 forged containment 60, P4 conservation 80, P5 cell-only baseline 30, P6 hop bound 60, P7 score bounds 200, P8 a bulletin that fails its own seal check never spreads (added) 60, plus the teaching-mode example (a forged page does spread when seal checks are off).
+  - Added P8: posters originally delivered the page without checking it. I caught this while writing P8, before it ever failed: posters now obey the same seal check (`allowed[0]`).
+- Caught:
+  - Hook 3: the status counter had `aria-live="polite"` and changes several times a second, too often for a live region. It now announces only the 25/50/75/90% milestones.
+  - Hook 3: the speed `<select>` rendered light-grey text from the page's dark colour scheme (about 1.5:1 on grey). The GhostOS 98 surface now uses `color-scheme: light`.
+  - The debrief suggested a landmark that already had a poster. Advice now skips cells within 60 units of a poster.
+- Touch targets: under `any-pointer: coarse`, selects and sliders are at least 44 px, and checkbox and radio rows are 44 px.
+- Screens:
+  - OS98 (`built/OS98.png`) vs the design. Differences:
+    - The map is drawn on canvas, with agents along streets and live tower ✕ marks. The design's SVG has dots spread off-street.
+    - The tool row adds Seal checks, Relay, speed and Reset, and wraps onto a second line.
+    - The status bar reads 85% at T+00:47; the design shows 91%.
+    - The district label shows "RIVERSIDE · n/total REACHED" once over 50% have the page.
+  - OS98Challenge (`built/OS98Challenge.png`) vs the design. Differences:
+    - 1 star, because 1:17 is over 75 s by the spec's thresholds. The design shows 3 stars for 1:12.
+    - The high-score table holds real saved runs only (none yet) plus the radio-only baseline; the design has three sample callsigns.
+    - "Harder: flood + jammer" is not built.
+    - The debrief header says "offline, from this run's numbers" instead of "AI".
+    - The handwriting font (Mr Dafoe) is replaced by italic Pixelify, avoiding another download.

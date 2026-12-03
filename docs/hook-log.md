@@ -57,3 +57,18 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-03T17:47:11.223Z | 1 related-tests | src/core/carriers/sound/modem.ts | FAIL · Tests 1 failed \| 5 passed (6) |
 | 2026-12-03T17:47:12.992Z | 1 related-tests | src/core/carriers/sound/modem.ts | FAIL · Tests 1 failed \| 5 passed (6) |
 | 2026-12-03T17:47:16.009Z | 1 related-tests | src/core/carriers/sound/frames.ts | pass · Tests 9 passed (9) |
+| 2026-12-03T17:51:18.564Z | 1 related-tests | src/core/sim/prng.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:51:28.796Z | 1 related-tests | src/core/sim/world.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:52:27.872Z | 1 related-tests | src/core/sim/sim.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:52:35.165Z | 1 related-tests | src/core/sim/debrief.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:53:12.510Z | 1 related-tests | src/core/sim/sim.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:53:15.436Z | 1 related-tests | src/core/sim/sim.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:53:17.499Z | 1 related-tests | src/core/sim/sim.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:53:18.954Z | 1 related-tests | src/core/sim/sim.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:53:20.499Z | 1 related-tests | src/core/sim/sim.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:53:22.405Z | 1 related-tests | src/core/sim/sim.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:53:23.832Z | 1 related-tests | src/core/sim/sim.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:53:26.006Z | 1 related-tests | src/core/sim/sim.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T17:54:15.667Z | 1 related-tests | src/core/sim/sim.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T18:00:54.410Z | 1 related-tests | src/core/sim/debrief.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T18:00:55.007Z | 1 related-tests | src/core/sim/debrief.ts | pass · No affected test files found, exiting with code 0 |

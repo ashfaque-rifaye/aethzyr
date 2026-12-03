@@ -1,0 +1,239 @@
+/* Haunted City. Text contrast: #8a1208 on #c3c3c3 4.9:1; map labels #c9d2bd on #060a0f 13:1;
+   the design's #4b5868 "RIVERSIDE · STILL DARK" (2.8:1) is lifted to #9aa8b8 (7.9:1). */
+.city-tools {
+  display: flex;
+  gap: 4px;
+  padding: 2px 4px 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.os98 .city-danger {
+  color: #8a1208;
+}
+
+.os98 .city-danger.is-armed {
+  background: #ffd84a;
+  color: #000000;
+}
+
+.os98 .city-tools button[aria-pressed='true'] {
+  box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #ffffff, inset 2px 2px #808080, inset -2px -2px #e4e4e4;
+  background: #dcdcdc;
+}
+
+.city-knobs {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.city-knobs label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.city-knobs input[type='range'] {
+  width: 90px;
+}
+
+.os98 .city-knobs select {
+  height: 30px;
+  border: 0;
+  font-family: inherit;
+}
+
+.city-map {
+  position: relative;
+  margin: 0 4px;
+  padding: 2px;
+  background: #05080c;
+}
+
+.city-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 760 / 400;
+}
+
+.city-canvas--placing {
+  cursor: crosshair;
+}
+
+.city-label {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: #c9d2bd;
+  background: rgba(6, 10, 15, 0.85);
+  padding: 0 4px;
+  pointer-events: none;
+}
+
+.city-label--tl {
+  left: 8px;
+  top: 6px;
+}
+
+.city-label--br {
+  right: 8px;
+  bottom: 6px;
+  color: #000000;
+  background: #ffd84a;
+}
+
+.city-district {
+  position: absolute;
+  left: 18px;
+  bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: #9aa8b8;
+  pointer-events: none;
+}
+
+.city-goal {
+  color: #6a0a4e;
+}
+
+/* Challenge results */
+.challenge {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+}
+
+.challenge-score {
+  flex: 1.3;
+  background: #050308;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #ffffff;
+}
+
+.challenge-kicker {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  letter-spacing: 0.2em;
+  color: #49c5b6;
+}
+
+.challenge-pct {
+  font-family: var(--font-mono);
+  font-size: 120px;
+  line-height: 0.9;
+  color: #ff9398;
+}
+
+.challenge-time {
+  font-family: var(--font-pixel);
+  font-style: italic;
+  font-size: 40px;
+  color: #ffd36e;
+  transform: rotate(-4deg);
+}
+
+.challenge-stars {
+  display: flex;
+  gap: 10px;
+}
+
+.challenge-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 26px;
+  margin-top: 6px;
+}
+
+.challenge-table caption {
+  text-align: left;
+  color: #49c5b6;
+  font-size: 22px;
+  padding-bottom: 4px;
+}
+
+.challenge-table td {
+  padding: 2px 6px;
+}
+
+.challenge-table .num {
+  text-align: right;
+}
+
+.challenge-table .is-top {
+  color: #ffd36e;
+}
+
+.challenge-table .is-baseline {
+  color: #a8a8b8;
+}
+
+.challenge-side {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.challenge-run {
+  border: 1px solid #808080;
+  box-shadow: 1px 1px 0 #ffffff;
+  margin: 0;
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  font-size: 14px;
+}
+
+.challenge-run strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 30px;
+}
+
+.challenge-run .is-red {
+  color: #8a1208;
+}
+
+.challenge-debrief {
+  background: #f4ecd2;
+  border: 1px solid #5a4e3a;
+  padding: 12px;
+  font-family: var(--font-mono);
+  font-size: 19px;
+  line-height: 1.3;
+  box-shadow: 3px 3px 0 #404040;
+}
+
+.challenge-debrief-head {
+  font-family: var(--font-pixel);
+  font-weight: 600;
+  font-size: 13px;
+  border-bottom: 1px solid #1a1410;
+  margin-bottom: 6px;
+}
+
+.challenge-note {
+  font-size: 12px;
+  color: #222222;
+}
+
+.challenge-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.os98 .challenge-actions button {
+  height: 34px;
+  min-width: 110px;
+}

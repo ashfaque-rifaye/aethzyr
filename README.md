@@ -21,6 +21,8 @@ npm run build      # static site in dist/
 - Family-sealed pages (PBKDF2-SHA256 → AES-GCM-256).
 - Carriers: 140-byte signed telegram by sound (ggwave), whole pages by QR (`#p=` fragment), Morse beacon capped below 3 flashes per second, ICAO read-on-air scripts.
 - **Two-phone demo:** SEND plays the P300 flood warning by sound; LISTEN decodes it from the microphone and shows **SEAL OK** or **FORGED – REJECTED**.
+- **GhostOS 98 desktop** (original skin): VHS frame, draggable windows, taskbar and Haunt menu. My Receiver (Teletext pages, Fastext, seal line, family-key unsealing), The Operator (answers offline only from signed pages and cites them), Telegram Office, Dial-Up "NO CARRIER".
+- **Haunted City:** a seeded blackout simulator with 2,000 residents passing the signed P300 by sound and QR posters. Forged pages are rejected by the same seal check the app uses. Includes the 90-second challenge with stars and a debrief.
 
 ## Try the two-phone sound demo
 1. Open the app on two phones, over https (a deployed copy) or `npm run dev -- --host` on your network.
@@ -34,6 +36,9 @@ One device only? Tap **One-phone test (loopback)**, or open `/?screen=PDAListen&
 - `docs/screenshots/built/PDAListen.png`: SEAL OK after receiving P300
 - `docs/screenshots/built/PDAListen-forged.png`: a forged P300 rejected
 - `docs/screenshots/built/PDATelegram.png`: sending P300 by sound
+- `docs/screenshots/built/OS98.png`: GhostOS 98 with the Haunted City, the Operator and a rejected forged page
+- `docs/screenshots/built/OS98Start.png`: the Haunt menu, Receiver and Telegram Office
+- `docs/screenshots/built/OS98Challenge.png`: 90-second Blackout Challenge results
 
 ## Built with Kiro
 - Steering: `.kiro/steering/`

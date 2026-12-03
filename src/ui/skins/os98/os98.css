@@ -9,6 +9,12 @@
   font-family: var(--font-pixel);
   color: #000000;
   font-size: 14px;
+  /* Native controls (select, range, checkbox) must use dark text on the grey skin. */
+  color-scheme: light;
+}
+
+.os98 select {
+  color: #000000;
 }
 
 .os98 .raised {
@@ -434,6 +440,19 @@
   }
   .os98 .os98-mi {
     height: 44px;
+  }
+  .os98 select,
+  .os98 input[type='range'] {
+    min-height: 44px;
+  }
+  .os98 input[type='checkbox'],
+  .os98 input[type='radio'] {
+    width: 24px;
+    height: 24px;
+  }
+  .os98 label:has(> input[type='checkbox']),
+  .os98 label:has(> input[type='radio']) {
+    min-height: 44px;
   }
   .os98-taskbar {
     height: 52px;

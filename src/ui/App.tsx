@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { SoundApp } from './apps/sound/App.tsx';
 import { tabForScreen } from './apps/sound/model.ts';
 import type { Tab } from './apps/sound/model.ts';
+import { HauntedDesktop } from './HauntedDesktop.tsx';
 import { defaultMood } from './shell/VhsFrame.tsx';
 import type { Mood } from './shell/VhsFrame.tsx';
-import { Desktop } from './skins/os98/Desktop.tsx';
 import type { DesktopScreen } from './skins/os98/Desktop.tsx';
 import { PilotFrame } from './skins/pilot/PilotFrame.tsx';
 import type { PilotButton } from './skins/pilot/PilotFrame.tsx';
@@ -53,7 +53,7 @@ export function PilotSound({ screen, loopback }: { screen: string | null; loopba
 }
 
 function desktopScreen(screen: string | null): DesktopScreen {
-  return screen === 'OS98' || screen === 'OS98Start' ? screen : 'desktop';
+  return screen === 'OS98' || screen === 'OS98Start' || screen === 'OS98Challenge' ? screen : 'desktop';
 }
 
 export function App() {
@@ -61,5 +61,5 @@ export function App() {
   const [mood, setMood] = useState<Mood>(defaultMood);
   const phone = screen?.startsWith('PDA') || (!screen && window.innerWidth < 760);
   if (phone) return <PilotSound screen={screen} loopback={loopback} />;
-  return <Desktop screen={desktopScreen(screen)} mood={mood} onMood={setMood} />;
+  return <HauntedDesktop screen={desktopScreen(screen)} mood={mood} onMood={setMood} />;
 }
