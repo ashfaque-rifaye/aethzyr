@@ -26,6 +26,7 @@ const APP_ICONS: Readonly<Record<string, string>> = {
   signallost: 'Receiver',
   poster: 'Poster',
   scanner: 'QR',
+  station: 'Station',
 };
 
 const ICONS: Record<string, string> = {
@@ -39,6 +40,7 @@ const ICONS: Record<string, string> = {
   Sealed: 'M5 8h7v7h-7z M6 4h1v4h-1z M10 4h1v4h-1z M7 3h3v1h-3z M8 10h1v3h-1z',
   Settings: 'M7 1h3v3h-3z M7 13h3v3h-3z M1 7h3v3h-3z M13 7h3v3h-3z M5 5h7v7h-7z M7 7v3h3v-3z',
   Poster: 'M3 1h11v15h-11z M4 2v13h9v-13z M5 3h3v3h-3z M10 3h2v1h-2z M5 8h7v1h-7z M5 10h7v1h-7z M5 12h5v1h-5z',
+  Station: 'M8 1h1v2h-1z M5 2h1v3h-1z M11 2h1v3h-1z M3 1h1v5h-1z M13 1h1v5h-1z M7 4h3v2h-3z M7 6h1v5h-1z M9 6h1v5h-1z M6 11h1v4h-1z M10 11h1v4h-1z M7 11h3v1h-3z M4 15h9v1h-9z',
   QR: 'M1 1h6v6h-6z M2 2v4h4v-4z M3 3h2v2h-2z M10 1h6v6h-6z M11 2v4h4v-4z M12 3h2v2h-2z M1 10h6v6h-6z M2 11v4h4v-4z M3 12h2v2h-2z M10 10h2v2h-2z M13 10h3v1h-3z M10 13h1v3h-1z M12 13h4v3h-4z',
 };
 

@@ -86,3 +86,20 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-03T20:54:28.282Z | 1 related-tests | src/core/carriers/qr.ts | pass · Tests 9 passed (9) |
 | 2026-12-03T20:54:34.997Z | 1 related-tests | src/core/carriers/qrdraw.ts | pass · No affected test files found, exiting with code 0 |
 | 2026-12-03T20:54:37.355Z | 1 related-tests | src/core/carriers/qrscan.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:12:52.252Z | 1 related-tests | src/core/editor/split.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:12:59.387Z | 1 related-tests | src/core/editor/validate.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:13:26.425Z | 1 related-tests | src/core/editor/extract.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:14:00.923Z | 1 related-tests | src/core/editor/compose.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:14:28.199Z | 1 related-tests | src/core/editor/compose.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:14:28.892Z | 1 related-tests | src/core/editor/compose.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:14:48.894Z | 1 related-tests | src/core/editor/compose.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:14:49.295Z | 1 related-tests | src/core/editor/compose.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:14:49.593Z | 1 related-tests | src/core/editor/compose.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:14:50.608Z | 1 related-tests | src/core/editor/compose.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:15:31.132Z | 1 related-tests | src/core/editor/bulletin.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:15:44.220Z | 1 related-tests | src/core/editor/bulletin.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:15:45.177Z | 1 related-tests | src/core/editor/bulletin.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:16:03.786Z | 1 related-tests | src/core/editor/draft.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:18:33.134Z | 1 related-tests | src/core/editor/extract.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:18:33.366Z | 1 related-tests | src/core/editor/compose.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:18:45.869Z | 1 related-tests | src/core/editor/compose.ts | pass · No affected test files found, exiting with code 0 |

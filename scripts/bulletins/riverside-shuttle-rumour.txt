@@ -1,0 +1,18 @@
+---
+# The two "suggest" lines stand for facts a person or a model added without checking them.
+# One cites no sentence, and the other gives a peak that S2 never states, so the Ghost Editor
+# rejects both and blocks signing until someone fixes the draft.
+page: 302
+title: Shuttle notice
+area: RIVERSIDE
+headline: SHUTTLE BUS
+issued: 2026-10-31T18:10Z
+expires: 2026-11-01T00:00Z
+suggest: DO THIS | Free buses leave every 10 minutes from the Mill Lane stop |
+suggest: WHAT | The river will peak at 5.2 m tonight | S2
+---
+RIVERSIDE SHUTTLE NOTICE (DEMO / FICTION)
+
+The River Ash is still rising at Old Mill Bridge. A shuttle bus runs from the Mill Lane bus stop to
+North School Gym every 20 minutes. Bring one bag only and let older people board first.
+This notice is issued by CIVPROT Riverside District. It is valid until 00:00 tonight.

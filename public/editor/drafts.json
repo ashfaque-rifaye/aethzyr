@@ -1,0 +1,467 @@
+{
+  "generatedBy": "scripts/ghost-editor.ts",
+  "drafts": [
+    {
+      "sentences": [
+        {
+          "id": "S1",
+          "text": "RIVERSIDE FLOOD UPDATE, EVENING (DEMO / FICTION)"
+        },
+        {
+          "id": "S2",
+          "text": "The latest reading shows the River Ash is at 4.1 m at Old Mill Bridge and will peak at 4.4 m at about 23:00."
+        },
+        {
+          "id": "S3",
+          "text": "Water is already over the Low Road near the Mill Lane junction."
+        },
+        {
+          "id": "S4",
+          "text": "Residents of Riverside should move uphill now."
+        },
+        {
+          "id": "S5",
+          "text": "Take water, medicines, phone chargers and a torch."
+        },
+        {
+          "id": "S6",
+          "text": "Do not walk or drive through flood water, even if it looks shallow."
+        },
+        {
+          "id": "S7",
+          "text": "Go to North School Gym on Hill Road, which has 180 beds and takes pets."
+        },
+        {
+          "id": "S8",
+          "text": "Our crews will knock on doors in Mill Lane between 19:00 and 21:00."
+        },
+        {
+          "id": "S9",
+          "text": "This update is issued by CIVPROT Riverside District."
+        },
+        {
+          "id": "S10",
+          "text": "It remains in force until 06:00 on 1 November, or until we cancel it."
+        }
+      ],
+      "facts": [
+        {
+          "id": "F1",
+          "field": "WHAT",
+          "text": "The River Ash is at 4.1 m at Old Mill Bridge and will peak at 4.4 m at about 23:00",
+          "sourceIds": [
+            "S2"
+          ]
+        },
+        {
+          "id": "F2",
+          "field": "WHERE",
+          "text": "Water is already over the Low Road near the Mill Lane junction",
+          "sourceIds": [
+            "S3"
+          ]
+        },
+        {
+          "id": "F3",
+          "field": "DO THIS",
+          "text": "Move uphill now",
+          "sourceIds": [
+            "S4"
+          ]
+        },
+        {
+          "id": "F4",
+          "field": "DO THIS",
+          "text": "Take water, medicines, phone chargers and a torch",
+          "sourceIds": [
+            "S5"
+          ]
+        },
+        {
+          "id": "F5",
+          "field": "DO THIS",
+          "text": "Do not walk or drive through flood water, even if it looks shallow",
+          "sourceIds": [
+            "S6"
+          ]
+        },
+        {
+          "id": "F6",
+          "field": "DO THIS",
+          "text": "Go to North School Gym on Hill Road, which has 180 beds and takes pets",
+          "sourceIds": [
+            "S7"
+          ]
+        },
+        {
+          "id": "F7",
+          "field": "NOTE",
+          "text": "Our crews will knock on doors in Mill Lane between 19:00 and 21:00",
+          "sourceIds": [
+            "S8"
+          ]
+        },
+        {
+          "id": "F8",
+          "field": "FROM",
+          "text": "CIVPROT Riverside District",
+          "sourceIds": [
+            "S9"
+          ]
+        },
+        {
+          "id": "F9",
+          "field": "VALID TO",
+          "text": "06:00 on 1 November, or until we cancel it",
+          "sourceIds": [
+            "S10"
+          ]
+        }
+      ],
+      "rejected": [],
+      "dropped": [
+        {
+          "id": "F7",
+          "field": "NOTE",
+          "text": "Our crews will knock on doors in Mill Lane between 19:00 and 21:00",
+          "sourceIds": [
+            "S8"
+          ]
+        }
+      ],
+      "event": "FLW",
+      "headline": "FLOOD WARNING",
+      "page": {
+        "header": {
+          "page": 301,
+          "title": "Flood update",
+          "area": "RIVERSIDE",
+          "event": "FLW",
+          "issued": 1793468700,
+          "expires": 1793512800,
+          "issuer": "CIVPROT",
+          "kid": "6e971fb8",
+          "lang": "en",
+          "edition": 1,
+          "demo": true,
+          "fastext": [
+            300,
+            310,
+            320,
+            100
+          ]
+        },
+        "body": {
+          "rows": [
+            "^w P301 ^yCIVPROT ^cGHOST SIGNAL ^w31 OCT 17:45",
+            "^R^k FLOOD WARNING · RIVERSIDE              ",
+            "",
+            "^y WHAT     ^wThe River Ash is at 4.1 m at",
+            "^w          Old Mill Bridge and will peak",
+            "^w          at 4.4 m at about 23:00",
+            "^y WHERE    ^wWater is already over the Low",
+            "^w          Road near the Mill Lane",
+            "^w          junction",
+            "^y DO THIS  ^wMove uphill now",
+            "^w          Take water, medicines, phone",
+            "^w          chargers and a torch",
+            "^w          Do not walk or drive through",
+            "^w          flood water, even if it looks",
+            "^w          shallow",
+            "^w          Go to North School Gym on Hill",
+            "^w          Road, which has 180 beds and",
+            "^w          takes pets",
+            "^y FROM     ^wCIVPROT Riverside District",
+            "^y VALID TO ^w06:00 on 1 November, or until",
+            "^w          we cancel it",
+            "",
+            "^r300 ALERT ^g310 SHELTER ^y320 WATER ^c100",
+            "^Y^k   DEMO / FICTION · NOT A REAL ALERT    "
+          ]
+        }
+      },
+      "telegram": {
+        "text": "FLOOD WARNING STOP MOVE UPHILL NOW STOP SEE P301",
+        "bytes": 137,
+        "facts": [
+          "F3"
+        ]
+      },
+      "checks": [
+        {
+          "id": "traced",
+          "label": "Facts traced",
+          "ok": true,
+          "detail": "9 of 9 facts cite the sentences they came from",
+          "blocking": true
+        },
+        {
+          "id": "essentials",
+          "label": "What and do-this",
+          "ok": true,
+          "detail": "Says what is happening and what to do",
+          "blocking": true
+        },
+        {
+          "id": "fits",
+          "label": "Fits 40 × 24",
+          "ok": true,
+          "detail": "Fits, with 1 note(s) left off for space",
+          "blocking": true
+        },
+        {
+          "id": "budget",
+          "label": "Page ≤ 2 KB",
+          "ok": true,
+          "detail": "1219 B of 2048 B when signed",
+          "blocking": true
+        },
+        {
+          "id": "telegram",
+          "label": "Telegram ≤ 140 B",
+          "ok": true,
+          "detail": "137 B of 140 B with its signature",
+          "blocking": true
+        },
+        {
+          "id": "valid-to",
+          "label": "Valid-to matches",
+          "ok": true,
+          "detail": "The bulletin and the page header both say 06:00",
+          "blocking": true
+        },
+        {
+          "id": "plain",
+          "label": "Plain language",
+          "ok": true,
+          "detail": "Every fact is 20 words or fewer",
+          "blocking": false
+        },
+        {
+          "id": "translations",
+          "label": "Translations reviewed",
+          "ok": false,
+          "detail": "None drafted: the offline editor writes English only",
+          "blocking": false
+        }
+      ],
+      "signable": true,
+      "source": "scripts/bulletins/riverside-evening-update.txt",
+      "hash": "08eda47b4a4a3b5dede0dd0296c81d1d63759097938312781a50db88be3694b7",
+      "approval": null
+    },
+    {
+      "sentences": [
+        {
+          "id": "S1",
+          "text": "RIVERSIDE SHUTTLE NOTICE (DEMO / FICTION)"
+        },
+        {
+          "id": "S2",
+          "text": "The River Ash is still rising at Old Mill Bridge."
+        },
+        {
+          "id": "S3",
+          "text": "A shuttle bus runs from the Mill Lane bus stop to North School Gym every 20 minutes."
+        },
+        {
+          "id": "S4",
+          "text": "Bring one bag only and let older people board first."
+        },
+        {
+          "id": "S5",
+          "text": "This notice is issued by CIVPROT Riverside District."
+        },
+        {
+          "id": "S6",
+          "text": "It is valid until 00:00 tonight."
+        }
+      ],
+      "facts": [
+        {
+          "id": "F1",
+          "field": "WHAT",
+          "text": "The River Ash is still rising at Old Mill Bridge",
+          "sourceIds": [
+            "S2"
+          ]
+        },
+        {
+          "id": "F2",
+          "field": "WHERE",
+          "text": "A shuttle bus runs from the Mill Lane bus stop to North School Gym every 20 minutes",
+          "sourceIds": [
+            "S3"
+          ]
+        },
+        {
+          "id": "F3",
+          "field": "DO THIS",
+          "text": "Bring one bag only and let older people board first",
+          "sourceIds": [
+            "S4"
+          ]
+        },
+        {
+          "id": "F4",
+          "field": "FROM",
+          "text": "CIVPROT Riverside District",
+          "sourceIds": [
+            "S5"
+          ]
+        },
+        {
+          "id": "F5",
+          "field": "VALID TO",
+          "text": "00:00 tonight",
+          "sourceIds": [
+            "S6"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "fact": {
+            "id": "F6",
+            "field": "DO THIS",
+            "text": "Free buses leave every 10 minutes from the Mill Lane stop",
+            "sourceIds": []
+          },
+          "reason": "no source sentence"
+        },
+        {
+          "fact": {
+            "id": "F7",
+            "field": "WHAT",
+            "text": "The river will peak at 5.2 m tonight",
+            "sourceIds": [
+              "S2"
+            ]
+          },
+          "reason": "\"5.2\" is not in S2"
+        }
+      ],
+      "dropped": [],
+      "event": "FLW",
+      "headline": "SHUTTLE BUS",
+      "page": {
+        "header": {
+          "page": 302,
+          "title": "Shuttle notice",
+          "area": "RIVERSIDE",
+          "event": "FLW",
+          "issued": 1793470200,
+          "expires": 1793491200,
+          "issuer": "CIVPROT",
+          "kid": "6e971fb8",
+          "lang": "en",
+          "edition": 1,
+          "demo": true,
+          "fastext": [
+            300,
+            310,
+            320,
+            100
+          ]
+        },
+        "body": {
+          "rows": [
+            "^w P302 ^yCIVPROT ^cGHOST SIGNAL ^w31 OCT 18:10",
+            "^R^k SHUTTLE BUS · RIVERSIDE                ",
+            "",
+            "^y WHAT     ^wThe River Ash is still rising",
+            "^w          at Old Mill Bridge",
+            "^y WHERE    ^wA shuttle bus runs from the",
+            "^w          Mill Lane bus stop to North",
+            "^w          School Gym every 20 minutes",
+            "^y DO THIS  ^wBring one bag only and let",
+            "^w          older people board first",
+            "^y FROM     ^wCIVPROT Riverside District",
+            "^y VALID TO ^w00:00 tonight",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "^r300 ALERT ^g310 SHELTER ^y320 WATER ^c100",
+            "^Y^k   DEMO / FICTION · NOT A REAL ALERT    "
+          ]
+        }
+      },
+      "telegram": {
+        "text": "SHUTTLE BUS STOP BRING ONE BAG ONLY STOP SEE P302",
+        "bytes": 138,
+        "facts": [
+          "F3"
+        ]
+      },
+      "checks": [
+        {
+          "id": "traced",
+          "label": "Facts traced",
+          "ok": false,
+          "detail": "2 of 7 facts rejected: signing is blocked",
+          "blocking": true
+        },
+        {
+          "id": "essentials",
+          "label": "What and do-this",
+          "ok": true,
+          "detail": "Says what is happening and what to do",
+          "blocking": true
+        },
+        {
+          "id": "fits",
+          "label": "Fits 40 × 24",
+          "ok": true,
+          "detail": "Every fact fits on the page",
+          "blocking": true
+        },
+        {
+          "id": "budget",
+          "label": "Page ≤ 2 KB",
+          "ok": true,
+          "detail": "928 B of 2048 B when signed",
+          "blocking": true
+        },
+        {
+          "id": "telegram",
+          "label": "Telegram ≤ 140 B",
+          "ok": true,
+          "detail": "138 B of 140 B with its signature",
+          "blocking": true
+        },
+        {
+          "id": "valid-to",
+          "label": "Valid-to matches",
+          "ok": true,
+          "detail": "The bulletin and the page header both say 00:00",
+          "blocking": true
+        },
+        {
+          "id": "plain",
+          "label": "Plain language",
+          "ok": true,
+          "detail": "Every fact is 20 words or fewer",
+          "blocking": false
+        },
+        {
+          "id": "translations",
+          "label": "Translations reviewed",
+          "ok": false,
+          "detail": "None drafted: the offline editor writes English only",
+          "blocking": false
+        }
+      ],
+      "signable": false,
+      "source": "scripts/bulletins/riverside-shuttle-rumour.txt",
+      "hash": "848ce853c8770d4539fdb369024c82be13c2f6738b04d7a7140bb2967d37321d",
+      "approval": null
+    }
+  ]
+}

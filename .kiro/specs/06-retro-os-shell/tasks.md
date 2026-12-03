@@ -9,6 +9,6 @@
 - [ ] 7. AlertOverlay (Clear Channel takeover), with an alert-priority property test
 - [x] 8. Signal Lost screen
 - [x] 9. GhostPilot mobile layout plus launcher
-- [ ] 10. Wire every app into the Programs, ghost menu and launcher lists
+- [x] 10. Wire every app into the Programs, ghost menu and launcher lists
 - [ ] 11. Plain mood check, with a reduced-motion property test
 - [ ] 12. Visual check of every screen with the Chrome DevTools MCP against `/designs/retro-os`

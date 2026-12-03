@@ -1,0 +1,165 @@
+/* The Station. Lamps are shapes beside a word (OK, FAIL, NOTE), never colour alone. Text stays
+   black on the white panels; the lit sentence is black on #ffd84a (15:1) and a rejected fact is
+   #8a1208 on white (8.9:1). */
+.station-desk {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) auto minmax(240px, 0.8fr);
+  gap: 10px;
+  align-items: start;
+}
+/* The whole desk fits the GhostOS 98 screen; on a smaller screen it scrolls inside the window. */
+.gs.station {
+  max-height: calc(100dvh - 150px);
+  overflow: auto;
+}
+.station-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.station-teletype ol {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.25;
+  max-height: 320px;
+  overflow: auto;
+}
+.station-teletype li {
+  padding: 2px 4px;
+}
+.station-teletype li.is-lit {
+  background: #ffd84a;
+  color: #000000;
+  outline: 2px solid #000000;
+}
+.station-sid {
+  display: inline-block;
+  min-width: 2.6em;
+  font-weight: 700;
+}
+.station-crt {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.station-unsigned {
+  margin: 0;
+  padding: 2px 6px;
+  background: #000000;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  text-align: center;
+  border: 2px dashed #ffffff;
+}
+.station-lamps ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.station-lamps li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  column-gap: 6px;
+  align-items: start;
+}
+.station-lamps .gs-note {
+  grid-column: 2;
+}
+.station-lamp {
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  border: 2px solid #1a1a1a;
+  border-radius: 50%;
+}
+.station-lamp--ok {
+  background: #2fd47a;
+}
+.station-lamp--bad {
+  background: #e03a2f;
+  border-radius: 2px;
+}
+.station-lamp--note {
+  background: #ffd84a;
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+.station-bay {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.station-plug {
+  display: grid;
+  grid-template-columns: 2.6em 5.5em 2em 5em 1fr;
+  gap: 6px;
+  align-items: baseline;
+  width: 100%;
+  min-height: 26px;
+  padding: 3px 6px;
+  border: 0;
+  border-bottom: 1px dotted #1a1a1a;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.station-plug:hover,
+.station-plug:focus-visible,
+.station-patch.is-active .station-plug {
+  background: #fff3b8;
+}
+.station-patch--bad .station-plug {
+  color: #8a1208;
+}
+.station-cable {
+  letter-spacing: -2px;
+}
+.station-wire .gs-mono {
+  margin: 0;
+}
+
+/* GhostPilot: one column, and the LCD scrolls as a whole. */
+.station--pilot .station-desk,
+.station--pilot .station-lower {
+  grid-template-columns: 1fr;
+}
+.gs.station--pilot {
+  max-height: none;
+  overflow: visible;
+}
+.station--pilot .station-plug {
+  grid-template-columns: 2.6em 1fr;
+}
+.station--pilot .station-cable,
+.station--pilot .station-ids {
+  display: none;
+}
+.pilot-lcd .station-teletype li.is-lit {
+  background: #1c2414;
+  color: #a9b98f;
+}
+.pilot-lcd .station-plug:hover,
+.pilot-lcd .station-plug:focus-visible,
+.pilot-lcd .station-patch.is-active .station-plug {
+  background: #c4d0ad;
+}
+.pilot-lcd .station-patch--bad .station-plug {
+  color: #6a0a04;
+}
+@media (any-pointer: coarse) {
+  .station-plug {
+    min-height: 44px;
+  }
+}

@@ -372,9 +372,6 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: 
               <GhostIcon size={20} color="#e8f7ff" />
               Haunted City
             </button>
-            <button type="button" className="os98-mi" disabled>
-              ▣ The Station <span className="os98-mi-soon">soon</span>
-            </button>
             <button type="button" className="os98-mi" onClick={() => open('receiver')}>
               ▣ Receiver
             </button>

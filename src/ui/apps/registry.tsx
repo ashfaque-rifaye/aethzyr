@@ -14,6 +14,7 @@ import { SafeApp } from './safe/App.tsx';
 import { SealedApp } from './sealed/App.tsx';
 import { SetupApp } from './setup/App.tsx';
 import { SignalLostApp } from './signallost/App.tsx';
+import { StationApp } from './station/App.tsx';
 import type { AppCtx } from './types.ts';
 import './common.css';
 
@@ -48,6 +49,7 @@ export const REGISTRY: readonly RegistryApp[] = [
   { id: 'setup', title: 'Ghost Signal Setup', label: 'Setup', width: 780, x: 316, y: 120, designs: ['OS98Setup'], render: (ctx) => <SetupApp ctx={ctx} /> },
   { id: 'poster', title: 'Poster Maker · a page as one QR code', label: 'Poster Maker', width: 860, x: 200, y: 48, designs: ['OS98Poster', 'PDAPoster'], render: (ctx) => <PosterApp ctx={ctx} /> },
   { id: 'scanner', title: 'QR Scanner · read a poster', label: 'QR Scanner', width: 760, x: 260, y: 56, designs: ['OS98Scanner', 'PDAScanner'], render: (ctx) => <ScannerApp ctx={ctx} /> },
+  { id: 'station', title: 'The Station · Ghost Editor drafts', label: 'The Station', width: 1200, x: 100, y: 40, designs: ['OS98Station', 'PDAStation'], render: (ctx) => <StationApp ctx={ctx} /> },
 ];
 
 export function registryApp(id: string): RegistryApp | undefined {

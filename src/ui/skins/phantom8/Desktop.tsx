@@ -220,6 +220,8 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDe
         </header>
         {menuOpen ? (
           <nav className="p8-menu" aria-label="Ghost menu">
+            <button type="button" onClick={() => { setMenuOpen(false); open('receiver'); }}>Receiver</button>
+            <button type="button" onClick={() => { setMenuOpen(false); setTab('send'); open('telegram'); }}>Telegram Office</button>
             <button type="button" onClick={() => { setMenuOpen(false); open('operator'); }}>Operator Stack</button>
             <button type="button" onClick={() => { setMenuOpen(false); setTab('listen'); open('telegram'); }}>Listen</button>
             {REGISTRY.map((app) => (

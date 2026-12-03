@@ -422,3 +422,39 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
 - Ticked: 02 tasks 2 and 3.
 - Tests: `npx vitest run` → 27 files, 96 tests passed. `tsc` is clean, and `check:dist` passes.
 - Hook 3 (common.css), found on the GhostPilot scanner screenshot: the paste-link placeholder used the browser's default grey, about 3:1. Placeholders in `gs-field` are now #595959 on white (7.0:1) and #2e3a22 on the LCD (5.8:1).
+## 2026-12-04 · 05-editor-and-operator · Ghost Editor (offline) and The Station
+- Core (`src/core/editor/`, build time only; a new test proves nothing in `src/ui` imports it):
+  - `split.ts` numbers the sentences S1, S2, … It keeps decimals ("4.1 m"), abbreviations ("St.") and bullet lines intact.
+  - `extract.ts` is a rule-based extractor in place of the LLM call, so the editor needs no network and no key. It sorts sentences into the Clear Channel fields (WHAT, WHERE, DO THIS, FROM, VALID TO, NOTE) and only ever deletes words, so a fact never holds a number its sentence lacks.
+  - `validate.ts` is the traceability gate. A fact must cite sentences that exist, and every number or time in it must appear in a cited sentence. It treats extracted facts, typed facts and model output the same way.
+  - `compose.ts` lays out the page with a fixed template and builds the telegram. The telegram is the headline, then STOP, the first DO THIS clause cut back to whole clauses, then STOP and SEE P<page>. It always fits `fits(area, text)`. A literal "stop" in the text becomes HALT, so it never reads as the separator.
+  - `bulletin.ts` reads the bulletin header (page, area, times). `suggest:` lines add facts that face the same gate.
+  - `draft.ts` runs the whole pipeline and the check lamps: facts traced, what and do-this, fits 40 × 24, page ≤ 2 KB, telegram ≤ 140 B and valid-to matches all block signing; plain language and translations are warnings only.
+- `scripts/ghost-editor.ts` (`npm run editor`):
+  - It drafts every bulletin in `scripts/bulletins/` into `public/editor/drafts.json` and prints sentences, facts, the page grid, the telegram and the checks. Nothing is signed.
+  - `--approve <CALLSIGN> <page>` records an approval in `scripts/bulletins/approvals.json`, with the SHA-256 of the exact page and telegram. It refuses a blocked draft, and anything that is not an anonymous callsign.
+  - `sign-pages.ts` signs a draft only if it is approved, unchanged and passes every blocking check. If a draft is not signed, any older signed copy of it is removed.
+- Demo bulletins (fiction):
+  - **P301 evening update**: 9 facts, all traced. The telegram is "FLOOD WARNING STOP MOVE UPHILL NOW STOP SEE P301", 137 B. One note is left off for space. Ready for a person to approve.
+  - **P302 shuttle notice**: 2 unchecked suggestions are rejected: "no source sentence", and "5.2" is not in S2. Signing is blocked.
+- The Station (`?screen=OS98Station`, `PDAStation`, in all three menus; "The Station soon" is gone):
+  - Teletype: the bulletin with sentence IDs.
+  - CRT: the draft page, marked UNSIGNED DRAFT.
+  - Check lamps: a shape and a word for each check, never colour alone.
+  - Patch bay: pick a fact to light its sentences; rejected facts are listed in red with the reason.
+  - Telegram, and Sign & Broadcast, which stays disabled here. Signing needs a person and the issuer key, and neither belongs in the browser.
+  - It reads only `public/editor/drafts.json` and checks every record before showing it. The service worker precaches the file, so The Station also works offline.
+- Sign edition (hook 7): `.kiro/hooks/07-sign-edition.json` already runs editor → signer → verifier. With the editor built, the chain runs end to end. I ran the three steps by hand, not through the hook, because the hook records a person's approval:
+  - The editor drafted 2 bulletins. The signer signed the 6 edition pages and reported both drafts unsigned. The verifier passed.
+  - Approval test: P302 was refused (blocked). "Bob" was refused (not a callsign). LANTERN-3 approved P301, and the signer signed it (1219 B, telegram 137 B), which the verifier accepted.
+  - I then changed "180 beds" to "200 beds". The signer reported "changed after LANTERN-3 approved it" and withdrew `p301.json`.
+  - Afterwards I removed the test approval and restored the committed edition. No draft is approved, because approving is the person's decision.
+- Caught:
+  - First editor run: S2, "…River Ash is at 4.1 m … will peak at 4.4 m …", was filed under WHERE, not WHAT. That left the page with no WHAT and blocked it. The river-level pattern used `[^.]*`, which stopped at the decimal point in "4.1". The extractor works one sentence at a time, so the pattern now uses `.*`.
+  - First telegram for P302: "SHUTTLE BUS STOP WAIT AT STOP WITH ONE BAG AND LET". It was cut word by word, ended on "LET" and lost the SEE P302 pointer. The bus "stop" also read as the separator. Now the headline and pointer always stay, the action is cut back to whole clauses and never ends on a word like AND or WITH, and a literal stop becomes HALT.
+  - The adversarial property's vacuity guard failed once: 40 accepted facts in 400 runs, below its floor of 50. This was not a bug in the gate; the generator rarely made traceable facts. It now also generates facts copied from real sentences, and both sides stay above 200 in repeated runs.
+  - The Station test could not find the "F1 WHAT" button. The patch-bay spans had no spaces between them, so the accessible name read "F1WHATS2…", which is also bad for screen readers. Added spaces.
+- Property tests (fast-check): `05-editor-and-operator, Property 1` over 400 generated fake bulletins (every extracted fact is accepted and traced), `Property 1 (adversarial)` over 400 runs (the gate accepts exactly the traced facts), and `Property 2` over 250 runs (the telegram fits and signs to 140 B or less, and always ends SEE P<page>).
+- Ticked: 05 tasks 1, 2, 3, 5 and 6, and 06 task 10. All registry apps are in all three menus, and the Phantom ghost menu also gained Receiver and Telegram Office. Haunted City stays on GhostOS 98, the tape its designs belong to.
+  - 05 task 4 (translations) is still open.
+  - The Station's teletype shows the bulletin the editor read. Typing a new one in the browser would need the editor in the browser, which `structure.md` rules out.
