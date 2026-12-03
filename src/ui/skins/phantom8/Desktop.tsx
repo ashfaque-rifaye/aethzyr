@@ -1,0 +1,254 @@
+// Phantom System 8: the second original desktop skin (designs/retro-os/OSPhantom.dc.html).
+// A menu bar, silver windows with striped title bars, desktop icons on the right and a control strip.
+// The same apps as GhostOS 98 run inside, through the shared window contract.
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { freshness } from '../../../core/page/freshness.ts';
+import { OperatorApp } from '../../apps/operator/App.tsx';
+import { ReceiverApp } from '../../apps/receiver/App.tsx';
+import { SoundApp } from '../../apps/sound/App.tsx';
+import type { Tab } from '../../apps/sound/model.ts';
+import { hhmm } from '../../clock.ts';
+import { genuinePages, useEdition, useTapeNow } from '../../data/useEdition.ts';
+import { VhsFrame } from '../../shell/VhsFrame.tsx';
+import type { Mood } from '../../shell/VhsFrame.tsx';
+import { useTitleBar } from '../../shell/Window.tsx';
+import type { WindowProps } from '../../shell/Window.tsx';
+import { deskReducer, EMPTY_DESK } from '../../shell/windows.ts';
+import type { AppId, Desk } from '../../shell/windows.ts';
+import { GhostIcon, GraveyardIcon, TapeIcon } from '../os98/icons.tsx';
+import './phantom8.css';
+
+type P8App = Extract<AppId, 'receiver' | 'telegram' | 'operator' | 'dialup'>;
+
+const META: Record<P8App, { title: string; width: number; x: number; y: number }> = {
+  receiver: { title: 'Receiver', width: 560, x: 80, y: 72 },
+  telegram: { title: 'Telegram Office', width: 440, x: 680, y: 92 },
+  dialup: { title: 'Mailbag', width: 640, x: 420, y: 520 },
+  operator: { title: 'Operator Stack', width: 420, x: 700, y: 120 },
+};
+
+function P8Window(props: WindowProps) {
+  const bar = useTitleBar(props);
+  const titleId = `p8-title-${props.id}`;
+  return (
+    <section
+      className={`p8-window${props.focused ? ' is-focused' : ''}`}
+      style={{ left: props.x, top: props.y, width: props.width, zIndex: 10 + props.z }}
+      role="region"
+      aria-labelledby={titleId}
+      onPointerDownCapture={() => !props.focused && props.onFocus()}
+    >
+      <div className={`p8-title${props.focused ? '' : ' p8-title--inactive'}`} {...bar} aria-label={`${props.title} title bar. Arrow keys move the window.`}>
+        <button type="button" className="p8-box p8-box--close" aria-label={`Close ${props.title}`} onClick={props.onClose} />
+        <span className="p8-title-text" id={titleId}>
+          {props.title}
+        </span>
+        {props.onMinimize ? <button type="button" className="p8-box p8-box--collapse" aria-label={`Collapse ${props.title}`} onClick={props.onMinimize} /> : null}
+      </div>
+      <div className="p8-body">{props.children}</div>
+    </section>
+  );
+}
+
+function initial(screen: string): Desk {
+  let desk = EMPTY_DESK;
+  const ids: P8App[] = screen === 'OSPhantomMore' ? ['operator', 'telegram'] : ['receiver', 'telegram', 'dialup'];
+  for (const id of ids) desk = deskReducer(desk, { type: 'open', id, x: META[id].x, y: META[id].y });
+  return desk;
+}
+
+export interface PhantomDesktopProps {
+  readonly screen: string;
+  readonly mood: Mood;
+  readonly onMood: (mood: Mood) => void;
+  readonly onSwitchTape: () => void;
+}
+
+export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDesktopProps) {
+  const [desk, dispatch] = useReducer(deskReducer, undefined, () => initial(screen));
+  const [page, setPage] = useState(300);
+  const [tab, setTab] = useState<Tab>('send');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [bounds, setBounds] = useState({ w: 1412, h: 872 });
+  const surface = useRef<HTMLDivElement>(null);
+  const edition = useEdition();
+  const now = useTapeNow(edition);
+  const pages = useMemo(() => genuinePages(edition), [edition]);
+
+  useEffect(() => {
+    const el = surface.current;
+    if (!el) return;
+    const update = () => setBounds({ w: el.clientWidth, h: el.clientHeight });
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const open = (id: P8App) => dispatch({ type: 'open', id, x: META[id].x, y: META[id].y });
+  const openPage = (n: number) => {
+    setPage(n);
+    open('receiver');
+  };
+
+  function mailbag(): ReactNode {
+    const entries = edition ? [...edition.pages.values()].sort((a, b) => a.number - b.number) : [];
+    const bytes = entries.reduce((sum, e) => sum + e.bytes, 0);
+    return (
+      <div>
+        <div className="p8-sub">
+          {entries.length} items · {(bytes / 1024).toFixed(1)} KB on Ghost HD · swaps with receivers nearby · forged pages are never stored
+        </div>
+        <table className="p8-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Page</th>
+              <th>Expires</th>
+              <th>Seal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map((e) => {
+              const signed = e.received.kind === 'genuine' ? e.received.signed : null;
+              const stale = signed ? freshness(signed.page.header, now) === 'stale' : false;
+              const sealed = signed ? !('rows' in signed.page.body) : false;
+              return (
+                <tr key={e.number} className={`${e.number === page ? 'is-selected' : ''}${stale ? ' is-stale' : ''}`} onClick={() => openPage(e.number)}>
+                  <td>
+                    <button type="button" className="p8-row-button" onClick={() => openPage(e.number)}>
+                      {sealed ? '✉' : '▣'} {e.title}
+                      {sealed ? ' (sealed)' : ''}
+                    </button>
+                  </td>
+                  <td>{e.number}</td>
+                  <td>{signed ? (stale ? 'expired' : hhmm(signed.page.header.expires)) : '—'}</td>
+                  <td>{e.received.kind === 'genuine' ? `${e.received.key.issuer} ✓${sealed ? ' · family key' : ''}` : 'rejected'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
+  function content(id: P8App): ReactNode {
+    switch (id) {
+      case 'receiver':
+        return <ReceiverApp edition={edition} page={page} now={now} onPage={setPage} size={18} />;
+      case 'telegram':
+        return <SoundApp tab={tab} onTab={setTab} viewer={null} onViewer={(n) => n !== null && openPage(n)} />;
+      case 'operator':
+        return <OperatorApp pages={pages} onCite={openPage} opening={screen === 'OSPhantomMore' ? ['where is clean water?'] : []} />;
+      case 'dialup':
+        return mailbag();
+    }
+  }
+
+  const focusedTitle = desk.focus ? META[desk.focus as P8App]?.title ?? 'Ghost HD' : 'Ghost HD';
+  return (
+    <VhsFrame
+      tape="PHANTOM SYSTEM 8"
+      mood={mood}
+      counterStart={12 * 60 + 49}
+      osdLeft={80}
+      osdTop={36}
+      osdRight={180}
+      background="repeating-linear-gradient(45deg, #4c5891 0 2px, #55629c 2px 4px)"
+    >
+      <div className="p8" ref={surface}>
+        <header className="p8-menubar">
+          <button type="button" className="p8-ghost" aria-label="Ghost menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+            <GhostIcon size={18} color="#1a1a1a" />
+          </button>
+          <strong>{focusedTitle}</strong>
+          {['File', 'Edit', 'View', 'Signal', 'Special'].map((m) => (
+            <span key={m} aria-hidden="true">
+              {m}
+            </span>
+          ))}
+          <span className="p8-clock">{now ? hhmm(now) : '--:--'}</span>
+          <span className="p8-switcher">
+            <GhostIcon size={16} color="#1a1a8a" />
+            {focusedTitle} ▾
+          </span>
+        </header>
+        {menuOpen ? (
+          <nav className="p8-menu" aria-label="Ghost menu">
+            <button type="button" onClick={() => { setMenuOpen(false); open('operator'); }}>Operator Stack</button>
+            <button type="button" onClick={() => { setMenuOpen(false); setTab('listen'); open('telegram'); }}>Listen</button>
+            <button type="button" onClick={() => { setMenuOpen(false); onMood(mood === 'haunted' ? 'plain' : 'haunted'); }}>
+              Mood: {mood === 'haunted' ? 'Haunted → Plain' : 'Plain → Haunted'}
+            </button>
+            <button type="button" onClick={() => { setMenuOpen(false); onSwitchTape(); }}>Swap Tape…</button>
+          </nav>
+        ) : null}
+
+        <nav className="p8-icons" aria-label="Desktop icons">
+          <button type="button" className="p8-icon" onClick={() => open('dialup')}>
+            <svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true">
+              <rect x="2" y="6" width="36" height="20" fill="#d8d8d8" stroke="#1a1a1a" />
+              <rect x="6" y="18" width="10" height="3" fill="#2fd47a" />
+            </svg>
+            <span>Ghost HD</span>
+          </button>
+          <button type="button" className="p8-icon" onClick={onSwitchTape}>
+            <TapeIcon size={40} />
+            <span>Swap Tape</span>
+          </button>
+          <button type="button" className="p8-icon" onClick={() => open('operator')}>
+            <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+              <rect x="6" y="4" width="28" height="32" fill="#f4f1e6" stroke="#1a1a1a" />
+              <rect x="10" y="10" width="20" height="3" fill="#1a1a1a" />
+              <rect x="10" y="16" width="20" height="3" fill="#1a1a1a" />
+              <rect x="10" y="22" width="14" height="3" fill="#1a1a1a" />
+            </svg>
+            <span>Operator Stack</span>
+          </button>
+        </nav>
+        <span className="p8-icon p8-icon--graveyard" aria-hidden="true">
+          <GraveyardIcon />
+          <span>Graveyard</span>
+        </span>
+
+        {desk.wins
+          .filter((w) => !w.minimized)
+          .map((w) => {
+            const id = w.id as P8App;
+            return (
+              <P8Window
+                key={id}
+                id={id}
+                title={id === 'receiver' ? `Receiver · P${page}` : META[id].title}
+                x={w.x}
+                y={w.y}
+                z={w.z}
+                width={META[id].width}
+                focused={desk.focus === id}
+                bounds={bounds}
+                onFocus={() => dispatch({ type: 'focus', id })}
+                onClose={() => dispatch({ type: 'close', id })}
+                onMinimize={() => dispatch({ type: 'minimize', id })}
+                onMove={(x, y) => dispatch({ type: 'move', id, x, y })}
+              >
+                {content(id)}
+              </P8Window>
+            );
+          })}
+
+        <div className="p8-strip" aria-label="Status strip">
+          <span>
+            <span className={`p8-lamp${pages.length > 0 ? ' is-on' : ''}`} aria-hidden="true" />
+            {pages.length > 0 ? 'Signal locked' : 'No signal'}
+          </span>
+          <span>Edition 1</span>
+          <button type="button" onClick={onSwitchTape}>
+            Tape B ▸ A
+          </button>
+        </div>
+      </div>
+    </VhsFrame>
+  );
+}

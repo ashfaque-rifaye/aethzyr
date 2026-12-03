@@ -26,6 +26,42 @@ export interface WindowProps {
   readonly children: ReactNode;
 }
 
+/** Drag and keyboard-move handlers for any skin's title bar. */
+export function useTitleBar(props: Pick<WindowProps, 'x' | 'y' | 'width' | 'bounds' | 'onFocus' | 'onMove'>) {
+  const { x, y, width, bounds } = props;
+  const drag = useRef<{ dx: number; dy: number } | null>(null);
+
+  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    if ((event.target as HTMLElement).closest('button')) return;
+    props.onFocus();
+    drag.current = { dx: event.clientX - x, dy: event.clientY - y };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (!drag.current) return;
+    const next = clampPosition(event.clientX - drag.current.dx, event.clientY - drag.current.dy, width, bounds);
+    props.onMove(next.x, next.y);
+  }
+
+  function onPointerUp(event: PointerEvent<HTMLDivElement>) {
+    drag.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const step = event.shiftKey ? 40 : 10;
+    const delta: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    const move = delta[event.key];
+    if (!move) return;
+    event.preventDefault();
+    const next = clampPosition(x + move[0], y + move[1], width, bounds);
+    props.onMove(next.x, next.y);
+  }
+
+  return { onPointerDown, onPointerMove, onPointerUp, onKeyDown, tabIndex: 0 };
+}
+
 export function Window(props: WindowProps) {
   const { id, title, icon, x, y, z, width, focused, tone = 'normal', dialog = false, bounds, menu } = props;
   const drag = useRef<{ dx: number; dy: number } | null>(null);

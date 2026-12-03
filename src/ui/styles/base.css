@@ -18,7 +18,33 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Big Shoulders Display';
+  src: url('/fonts/BigShouldersDisplay-latin.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Mr Dafoe';
+  src: url('/fonts/MrDafoe-latin.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Permanent Marker';
+  src: url('/fonts/PermanentMarker-latin.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Special Elite';
+  src: url('/fonts/SpecialElite-latin.woff2') format('woff2');
+  font-display: swap;
+}
+
 :root {
+  --font-display: 'Big Shoulders Display', 'Pixelify Sans', sans-serif;
+  --font-script: 'Mr Dafoe', cursive;
+  --font-marker: 'Permanent Marker', 'Pixelify Sans', sans-serif;
+  --font-type: 'Special Elite', 'VT323', monospace;
   --font-mono: 'VT323', ui-monospace, 'Courier New', monospace;
   --font-pixel: 'Pixelify Sans', system-ui, sans-serif;
   --font-label: 'Silkscreen', 'Pixelify Sans', system-ui, sans-serif;

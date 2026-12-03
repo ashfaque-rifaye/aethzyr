@@ -54,7 +54,17 @@ function challengeFixture(): ChallengeResult {
   return resultOf(final, debrief(world, final, baseline));
 }
 
-export function HauntedDesktop({ screen, mood, onMood }: { screen: DesktopScreen; mood: Mood; onMood: (m: Mood) => void }) {
+export function HauntedDesktop({
+  screen,
+  mood,
+  onMood,
+  onSwitchTape,
+}: {
+  screen: DesktopScreen;
+  mood: Mood;
+  onMood: (m: Mood) => void;
+  onSwitchTape?: () => void;
+}) {
   const edition = useEdition();
   const [result, setResult] = useState<ChallengeResult | null>(() => (screen === 'OS98Challenge' ? challengeFixture() : null));
   const [runKey, setRunKey] = useState(0);
@@ -101,5 +111,5 @@ export function HauntedDesktop({ screen, mood, onMood }: { screen: DesktopScreen
     },
   ];
 
-  return <Desktop screen={screen} mood={mood} onMood={onMood} extraApps={apps} />;
+  return <Desktop screen={screen} mood={mood} onMood={onMood} extraApps={apps} onSwitchTape={onSwitchTape} />;
 }

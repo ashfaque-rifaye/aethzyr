@@ -13,6 +13,10 @@ $env:TMP = $env:TEMP
 $chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 $profileDir = (Resolve-Path .cache\chrome-shot).Path
 
+# Never reuse a server left behind by an interrupted run: it would serve an old build.
+Get-CimInstance Win32_Process -Filter "Name='node.exe'" |
+  Where-Object { $_.CommandLine -match 'vite\.js.*preview --port 4173' } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 $server = Start-Process -FilePath node -ArgumentList 'node_modules/vite/bin/vite.js', 'preview', '--port', '4173', '--strictPort' -PassThru -WindowStyle Hidden
 try {
   Start-Sleep -Seconds 3

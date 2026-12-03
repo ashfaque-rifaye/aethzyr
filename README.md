@@ -23,6 +23,11 @@ npm run build      # static site in dist/
 - **Two-phone demo:** SEND plays the P300 flood warning by sound; LISTEN decodes it from the microphone and shows **SEAL OK** or **FORGED – REJECTED**.
 - **GhostOS 98 desktop** (original skin): VHS frame, draggable windows, taskbar and Haunt menu. My Receiver (Teletext pages, Fastext, seal line, family-key unsealing), The Operator (answers offline only from signed pages and cites them), Telegram Office, Dial-Up "NO CARRIER".
 - **Haunted City:** a seeded blackout simulator with 2,000 residents passing the signed P300 by sound and QR posters. Forged pages are rejected by the same seal check the app uses. Includes the 90-second challenge with stars and a debrief.
+- **VHS dual boot:** choose tape A (GhostOS 98) or tape B (Phantom System 8, the second original skin with a menu bar and Mailbag). Swapping tapes plays a rewind; the Plain mood and reduce-motion turn the effects off.
+- **GhostPilot** (phones): launcher, Listen/Send, Receiver and the Operator with cited answers.
+
+## Deep links
+Every reference design in `designs/retro-os/` has a matching screen: `/?screen=OSBoot`, `OSRewind`, `OS98`, `OS98Start`, `OS98Challenge`, `OSPhantom`, `OSPhantomMore`, `PDAHome`, `PDAListen`, `PDATelegram`, `PDAOperator`. Add `&loopback=forged` to `PDAListen` to see a forged telegram rejected.
 
 ## Try the two-phone sound demo
 1. Open the app on two phones, over https (a deployed copy) or `npm run dev -- --host` on your network.
@@ -39,6 +44,10 @@ One device only? Tap **One-phone test (loopback)**, or open `/?screen=PDAListen&
 - `docs/screenshots/built/OS98.png`: GhostOS 98 with the Haunted City, the Operator and a rejected forged page
 - `docs/screenshots/built/OS98Start.png`: the Haunt menu, Receiver and Telegram Office
 - `docs/screenshots/built/OS98Challenge.png`: 90-second Blackout Challenge results
+- `docs/screenshots/built/OSBoot.png`: the VCR dual boot
+- `docs/screenshots/built/OSRewind.png`: swapping tapes
+- `docs/screenshots/built/OSPhantom.png`: Phantom System 8 with the Receiver, Telegram Office and Mailbag
+- `docs/screenshots/built/PDAHome.png`, `PDAOperator.png`: GhostPilot launcher and the Operator
 
 ## Built with Kiro
 - Steering: `.kiro/steering/`

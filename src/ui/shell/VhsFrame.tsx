@@ -33,21 +33,32 @@ export interface VhsFrameProps {
   readonly mood: Mood;
   readonly counterStart?: number;
   readonly osdLeft?: number;
+  readonly osdTop?: number;
+  readonly osdRight?: number;
   readonly background?: string;
   readonly children: ReactNode;
 }
 
-export function VhsFrame({ tape, mood, counterStart = 47 * 60, osdLeft = 170, background = '#127a76', children }: VhsFrameProps) {
+export function VhsFrame({
+  tape,
+  mood,
+  counterStart = 47 * 60,
+  osdLeft = 170,
+  osdTop = 14,
+  osdRight = 60,
+  background = '#127a76',
+  children,
+}: VhsFrameProps) {
   const counter = useTapeCounter(counterStart);
   return (
     <div className="vhs-stage">
       <div className="vhs-bezel">
         <div className={`vhs-screen vhs-screen--${mood}`} style={{ background }}>
           {children}
-          <div className="vhs-osd" style={{ left: osdLeft }} aria-hidden="true">
+          <div className="vhs-osd" style={{ left: osdLeft, top: osdTop }} aria-hidden="true">
             PLAY ▶ {tape}
           </div>
-          <div className="vhs-osd vhs-osd--right" aria-label={`Tape counter ${counter}`}>
+          <div className="vhs-osd vhs-osd--right" style={{ top: osdTop, right: osdRight }} aria-label={`Tape counter ${counter}`}>
             SP {counter}
           </div>
           {mood === 'haunted' ? (

@@ -228,3 +228,28 @@ A running log of the Ghost Signal build: the date, spec, task, what the tests ca
     - "Harder: flood + jammer" is not built.
     - The debrief header says "offline, from this run's numbers" instead of "AI".
     - The handwriting font (Mr Dafoe) is replaced by italic Pixelify, avoiding another download.
+
+## 2026-12-03 · 06-retro-os-shell · Step G: VCR boot, rewind, Phantom System 8, GhostPilot home and Operator
+- Built:
+  - `src/ui/shell/Tapes.tsx`: the VCR dual boot (tape A/B cassettes, PRESS START, the deck) and the rewind transition, which shows a progress bar and then loads the other tape.
+    - The rewind bands slide sideways and the noise band rolls; nothing changes brightness, so nothing flashes.
+    - The Plain mood and `prefers-reduced-motion` drop the bands entirely and shorten the rewind to 0.5 s.
+  - `src/ui/skins/phantom8/`: Phantom System 8. A menu bar with the ghost menu (Operator Stack, Listen, Mood, Swap Tape), striped silver title bars, right-hand desktop icons, a status strip and a Mailbag table built from the verified edition.
+    - The same Receiver, Telegram Office and Operator apps run inside it through the shared `useTitleBar` and `Window` contract.
+  - `src/ui/skins/pilot/PilotHome.tsx`: the GhostPilot launcher (P300 alert bar, 9 apps) and the Operator on the phone, which answers from signed pages with a SOURCE citation.
+  - App flow: on a desktop the app opens on the boot screen, then GhostOS 98 or Phantom System 8. "Switch/Swap Tape" plays the rewind, and phones get GhostPilot.
+  - Deep links: `OSBoot`, `OSRewind` (frozen at 68% like the design), `OSPhantom`, `OSPhantomMore`, `PDAHome`, `PDAOperator`.
+  - Fonts: self-hosted Big Shoulders Display, Mr Dafoe (OFL), Permanent Marker and Special Elite (Apache 2.0) for the boot and Phantom designs.
+- Tests: `npx vitest run` → 56/56 passed, `tsc` is clean, and the build works.
+- Caught:
+  - Hook 3: the Phantom menu bar defaulted to the title "Finder", a vendor's file-manager name. Renamed to "Ghost HD". The "Control strip" label, a vendor feature name, became "Status strip". The design's tape label "platinum windows", a vendor theme name, became "silver windows".
+  - Hook 3: Phantom desktop labels on the design's lighter stripe (`#6574b0`) were 4.49:1. Stripes are darkened to `#4c5891`/`#55629c` (at least 5.7:1). Expired Mailbag rows use `#5a5a5a` on white (6.9:1), not `#9a9a9a` (2.8:1).
+  - The first Phantom screenshot had the OSD overlapping the menu bar. It now sits below the bar, with its own offsets.
+  - The GhostPilot Operator deep link opened with an empty answer, because the pages load after the first render. It now answers the drafted question once the pages are in.
+  - An interrupted screenshot run left a `vite preview` server on port 4173, and the next run would have shot the stale build. `scripts/dev/screens.ps1` now stops any leftover preview server first.
+- Screens (`docs/screenshots/built/` vs `design/`):
+  - OSBoot: close to the design. Differences: the PRESS START focus ring is visible, the selected tape uses a teal glow, the deck is the same, and the note adds the DEMO label.
+  - OSRewind: matches the layout (bands, OSD, card, 68% bar). The bands are flat colour blocks without the design's blur.
+  - OSPhantom: the Receiver shows the real P300 (RIVERSIDE), not the design's EAST-DIST sample. The Telegram Office is the shared sound app, so it shows SEND/LISTEN plus the seal box instead of the typewriter card with Morse…. The Mailbag lists the 6 signed pages. The menu-bar clock shows tape time.
+  - PDAHome: the grid matches. I'm Safe, Mailbag, Morse and Settings are marked "soon". The handwriting area is not built.
+  - PDAOperator: the question box, a cited answer from P320 and SOURCE: P320 ✓ 14:02 · OFFLINE.

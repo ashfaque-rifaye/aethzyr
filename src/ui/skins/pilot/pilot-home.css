@@ -1,0 +1,121 @@
+/* GhostPilot launcher. #1c2414 on #a9b98f is 7.6:1 and #a9b98f on #1c2414 is 7.6:1. App buttons are 76 px tall. */
+.pilot-home {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  font-family: var(--font-mono);
+  color: #1c2414;
+}
+
+.pilot-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 6px;
+  background: #1c2414;
+  color: #a9b98f;
+  border: 0;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  text-align: left;
+}
+
+.pilot-apps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pilot-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  color: #1c2414;
+  font-family: var(--font-label);
+  font-size: 11px;
+}
+
+.pilot-app:not(:disabled):hover,
+.pilot-app:focus-visible {
+  border-color: #1c2414;
+}
+
+.pilot-app:disabled {
+  cursor: not-allowed;
+}
+
+.pilot-soon {
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.pilot-foot {
+  margin-top: auto;
+  font-size: 18px;
+  border-top: 2px solid #1c2414;
+  padding-top: 4px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.pilot-operator {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.pilot-ask {
+  display: flex;
+  gap: 6px;
+}
+
+.pilot-ask input {
+  flex: 1;
+  min-height: 46px;
+  border: 2px solid #1c2414;
+  border-radius: 8px;
+  background: #c4d0ad;
+  color: #1c2414;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  padding: 0 8px;
+}
+
+.pilot-answer {
+  flex: 1;
+  border: 2px solid #1c2414;
+  padding: 8px;
+  font-size: 20px;
+  line-height: 22px;
+  overflow: auto;
+}
+
+.pilot-answer p {
+  margin: 0 0 6px;
+}
+
+.pilot-answer ul {
+  margin: 0 0 6px;
+  padding-left: 18px;
+}
+
+.pilot-q {
+  font-size: 22px;
+}
+
+.pilot-cite {
+  font-size: 18px;
+}
+
+.pilot-cite .lcd-link {
+  font-family: var(--font-mono);
+}
