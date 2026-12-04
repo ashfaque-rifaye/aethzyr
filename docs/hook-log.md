@@ -126,3 +126,6 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-04T04:05:58.402Z | 1 related-tests | src/core/sim/osm-town.ts | pass · No affected test files found, exiting with code 0 |
 | 2026-12-04T04:11:15.183Z | 1 related-tests | src/core/sim/world.ts | pass · Tests 16 passed (16) |
 | 2026-12-04T04:11:19.934Z | 1 related-tests | src/core/sim/osm-town.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-04T05:23:26.902Z | 4 reminder | prompt submitted | reminder added to context |
+| 2026-12-04T05:42:14.605Z | 1 related-tests | src/core/relay/radiogram.ts | pass · Tests 12 passed (12) |
+| 2026-12-04T05:42:15.520Z | 1 related-tests | src/core/relay/radiogram.ts | pass · Tests 12 passed (12) |

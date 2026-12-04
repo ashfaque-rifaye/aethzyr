@@ -182,6 +182,19 @@ export function subscribeEdition(listener: () => void): () => void {
   };
 }
 
+const arrivalListeners = new Set<(headers: readonly PageHeader[]) => void>();
+
+/**
+ * Hear about pages newly kept from QR, sound or a swap (never the edition loaded at start, or pages
+ * read back from storage). Clear Channel uses this to take over for an emergency page that arrives.
+ */
+export function subscribeArrivals(listener: (headers: readonly PageHeader[]) => void): () => void {
+  arrivalListeners.add(listener);
+  return () => {
+    arrivalListeners.delete(listener);
+  };
+}
+
 export interface Arrival {
   /** The serialised signed page, exactly as it arrived. */
   readonly bytes: Uint8Array;
@@ -233,6 +246,13 @@ export async function receivePages(arrivals: readonly Arrival[]): Promise<Outcom
     void deleteStored(gone);
   }
   publish({ ...base, pages });
+  // Only copies that are kept now (not evicted straight away) count as arrivals.
+  const arrived = outcomes.flatMap((o) => {
+    if (!o.added || o.received.kind !== 'genuine') return [];
+    const h = o.received.signed.page.header;
+    return headerOf(pages.get(h.page)) === h ? [h] : [];
+  });
+  if (arrived.length > 0) for (const listener of arrivalListeners) listener(arrived);
   await writeStored(records.filter((record) => [...pages.values()].some((entry) => entry.received.kind === 'genuine' && pageKey(entry.received.signed) === record.key)));
   return outcomes;
 }

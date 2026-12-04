@@ -97,13 +97,15 @@ export interface DesktopProps {
   readonly onMood: (mood: Mood) => void;
   readonly extraApps?: readonly ExtraApp[];
   readonly onSwitchTape?: () => void;
+  /** The page open in the Receiver, kept by the shell so it survives a tape swap. */
+  readonly page: number;
+  readonly onPage: (page: number) => void;
 }
 
-export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape }: DesktopProps) {
+export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape, page: receiverPage, onPage: setReceiverPage }: DesktopProps) {
   const hasCity = extraApps.some((app) => app.id === 'city');
   const [desk, dispatch] = useReducer(deskReducer, undefined, () => initialDesk(screen, hasCity));
   const [menu, setMenu] = useState<'closed' | 'start' | 'programs'>(screen === 'OS98Start' ? 'programs' : 'closed');
-  const [receiverPage, setReceiverPage] = useState(screen === 'OS98Start' ? 310 : 100);
   const [soundTab, setSoundTab] = useState<Tab>('send');
   const [listening, setListening] = useState(false);
   const [forgedFrom, setForgedFrom] = useState('RIVERSIDE');

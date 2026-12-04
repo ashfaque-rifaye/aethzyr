@@ -1,7 +1,7 @@
 // Deep-link router: /?screen=<design file name> opens the matching screen.
 // Desktop: the VCR boot, then tape A (GhostOS 98) or tape B (Phantom System 8), with a rewind
 // between them. Phones get GhostPilot.
-import { useCallback, useState } from 'react';
+import { useCallback, useReducer, useState } from 'react';
 import { appForScreen, registryApp } from './apps/registry.tsx';
 import { hasPageLink } from './apps/scanner/model.ts';
 import { DemoLabel, SoundApp } from './apps/sound/App.tsx';
@@ -10,8 +10,8 @@ import { tabForScreen } from './apps/sound/model.ts';
 import type { Tab } from './apps/sound/model.ts';
 import { HauntedDesktop } from './HauntedDesktop.tsx';
 import { ClearChannelProvider, useClearChannel } from './shell/ClearChannel.tsx';
+import { initialShell, shellReducer } from './shell/session.ts';
 import { BootScreen, Rewind } from './shell/Tapes.tsx';
-import type { TapeId } from './shell/Tapes.tsx';
 import { defaultMood } from './shell/VhsFrame.tsx';
 import type { Mood } from './shell/VhsFrame.tsx';
 import type { DesktopScreen } from './skins/os98/Desktop.tsx';
@@ -128,16 +128,6 @@ export function PilotSound({ screen, loopback }: { screen: string | null; loopba
   );
 }
 
-type View = { kind: 'boot' } | { kind: 'desk'; tape: TapeId } | { kind: 'rewind'; from: TapeId; to: TapeId; frozen?: number };
-
-function initialView(screen: string | null): View {
-  if (screen === 'OSBoot') return { kind: 'boot' };
-  if (screen === 'OSRewind') return { kind: 'rewind', from: 'A', to: 'B', frozen: 0.68 };
-  if (screen === 'OSPhantom' || screen === 'OSPhantomMore' || screen?.startsWith('P8')) return { kind: 'desk', tape: 'B' };
-  if (screen?.startsWith('OS98') || screen === 'OSAlert') return { kind: 'desk', tape: 'A' };
-  return { kind: 'boot' };
-}
-
 function desktopScreen(screen: string | null): DesktopScreen {
   if (screen === 'OSAlert') return 'OS98';
   return screen ?? 'desktop';
@@ -174,23 +164,26 @@ export function App() {
 
 function Screens() {
   const { screen, loopback } = readParams();
-  const [mood, setMood] = useState<Mood>(defaultMood);
-  const [view, setView] = useState<View>(() => initialView(screen));
-  const finishRewind = useCallback(() => setView((v) => (v.kind === 'rewind' ? { kind: 'desk', tape: v.to } : v)), []);
+  // Tape, rewind, mood and the open page live here, above both desktops, so they survive a swap.
+  const [shell, dispatch] = useReducer(shellReducer, screen, (s) => initialShell(s, defaultMood()));
+  const finishRewind = useCallback(() => dispatch({ type: 'rewound' }), []);
+  const setMood = useCallback((mood: Mood) => dispatch({ type: 'mood', mood }), []);
+  const setPage = useCallback((page: number) => dispatch({ type: 'page', page }), []);
   const phone = screen?.startsWith('PDA') || (!screen && window.innerWidth < 760);
   if (phone) return <PilotSound screen={screen} loopback={loopback} />;
 
+  const { view, mood, page } = shell;
   switch (view.kind) {
     case 'boot':
-      return <BootScreen onStart={(tape) => setView({ kind: 'desk', tape })} />;
+      return <BootScreen onStart={(tape) => dispatch({ type: 'start', tape })} />;
     case 'rewind':
       return <Rewind from={view.from} to={view.to} mood={mood} frozenAt={view.frozen} onDone={finishRewind} />;
     case 'desk': {
-      const swap = () => setView({ kind: 'rewind', from: view.tape, to: view.tape === 'A' ? 'B' : 'A' });
+      const swap = () => dispatch({ type: 'swap' });
       return view.tape === 'A' ? (
-        <HauntedDesktop screen={desktopScreen(screen)} mood={mood} onMood={setMood} onSwitchTape={swap} />
+        <HauntedDesktop screen={desktopScreen(screen)} mood={mood} onMood={setMood} onSwitchTape={swap} page={page} onPage={setPage} />
       ) : (
-        <PhantomDesktop screen={screen} mood={mood} onMood={setMood} onSwitchTape={swap} />
+        <PhantomDesktop screen={screen} mood={mood} onMood={setMood} onSwitchTape={swap} page={page} onPage={setPage} />
       );
     }
   }

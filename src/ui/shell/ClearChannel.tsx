@@ -3,14 +3,16 @@
 // high-contrast labelled fields. No effects, no animation, and the app behind it is inert.
 // Only a page signed by a non-demo key and not marked demo counts as a real alert; real alerts use
 // role="alert" (assertive). Demo alerts keep the permanent DEMO label and are a polite dialog.
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { toScript } from '../../core/carriers/onair.ts';
 import { clearChannel } from '../../core/page/clearchannel.ts';
 import type { ClearChannelView } from '../../core/page/clearchannel.ts';
-import { isEmergency } from '../../core/page/model.ts';
-import { dayMonth, hhmm } from '../clock.ts';
+import { dayMonth, hhmm, tapeNow } from '../clock.ts';
+import { currentEdition, subscribeArrivals } from '../data/edition.ts';
+import { getSettings } from '../data/settings.ts';
 import { useEdition } from '../data/useEdition.ts';
+import { alertsReducer, NO_ALERTS, shownAlert } from './alerts.ts';
 import './clearchannel.css';
 
 interface ClearChannelApi {
@@ -25,23 +27,26 @@ export function useClearChannel(): ClearChannelApi {
 }
 
 export function ClearChannelProvider({ initial = null, children }: { initial?: number | null; children: ReactNode }) {
-  const [page, setPage] = useState<number | null>(initial);
+  const [alerts, dispatch] = useReducer(alertsReducer, initial, (n) => (n === null ? NO_ALERTS : alertsReducer(NO_ALERTS, { type: 'open', page: n })));
   const app = useRef<HTMLDivElement>(null);
-  const api = useMemo<ClearChannelApi>(
-    () => ({
-      show: (n) => {
-        if (isEmergency(n)) setPage(n);
-      },
-    }),
+  const api = useMemo<ClearChannelApi>(() => ({ show: (n) => dispatch({ type: 'open', page: n }) }), []);
+  // An emergency page for this area that arrives by QR, sound or swap takes over by itself.
+  useEffect(
+    () =>
+      subscribeArrivals((headers) => {
+        const edition = currentEdition();
+        dispatch({ type: 'arrived', pages: headers.map((header) => ({ header, genuine: true })), area: getSettings().area, now: tapeNow(edition?.issued ?? 0) });
+      }),
     [],
   );
-  const close = useCallback(() => setPage(null), []);
+  const close = useCallback(() => dispatch({ type: 'close' }), []);
+  const page = shownAlert(alerts);
   return (
     <Ctx.Provider value={api}>
       <div className="cc-app" ref={app}>
         {children}
       </div>
-      {page !== null ? <Takeover page={page} app={app} onClose={close} /> : null}
+      {page !== null ? <Takeover key={page} page={page} app={app} onClose={close} /> : null}
     </Ctx.Provider>
   );
 }

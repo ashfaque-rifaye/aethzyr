@@ -541,3 +541,41 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
 - `docs/kiro-usage.md`: the test, property and bug counts, hook firings from `docs/hook-log.md` (hook 1: 99 firings, 14 FAIL), and the screenshot and check scripts.
 - Deleted `.kiro/steering/local-environment.md`, as asked. Commands in this session still keep npm caches and temp files on D:, because C: is still short of space.
 - Results: `npm test` → 34 files, 118 tests passed. `npm run build` passes, with both typechecks. `verify:pages`, `check:pages` and `check:dist` pass: first load 117.8 KB of the 150 KB budget, offline cache 863.3 KB. `offline-check.mjs` passes with the server stopped.
+## 2026-12-04 · 06-retro-os-shell and 05-editor-and-operator · The last four property tests (06 P3, P4, P5 and 05 P6)
+- **Caught (05 P6):** `05-editor-and-operator, Property 6 (writer): every proposal I'm Safe makes from a person's words is accepted unchanged`.
+  - Counterexample: `["", ["(!!"], []]`: no words, one shelter named "(!!", no quick-adds. Found after 3 runs and shrunk 12 times. Seed `681690675`, path `2:3:1:4:3:5:6:8:7:7:7:7:8`.
+  - `shorten()` threw `SyntaxError: Invalid regular expression: /\b(!!\b/: Unterminated group`.
+  - **Bug:** `shorten()` (src/ui/apps/safe/model.ts) builds a regular expression from each word of each shelter name on the signed P310 page, without escaping it. A shelter name with a bracket, "+" or "*" in it (for example "Hall (annex" or "C++ Club") would crash the I'm Safe screen while it renders, and a "." in a name would match any character.
+  - Fix: match the person's words against the shelter-name words as plain words, with no regular expression built from page text.
+- The writer property passed after that fix, which I didn't trust: a probe of `shorten('we are fine at the hall', ["St. Mary's Hall"])` returned `ALL SAFE X AT ST. MARY'S HALL`, which is not radiogram style. The generator rarely put a shelter's name in the person's words, so the shelter branch almost never ran. The writer property now names a shelter in half of its messages.
+- **Caught (05 P6, again):** the same writer property.
+  - Counterexample: `[{"names":["𐊀ꓐ"],"words":" we are at 𐊀ꓐ"},[]]`. Found on the first run and shrunk 24 times. Seed `-1061085053`, path `0:0:2:5:4:4:3:3:3:3:3:5:7:8:6:6:6:6:6:6:6:8:6:7:5`.
+  - The proposal was `AT 𐊀ꓐ`, but `acceptRadiogram` turns it into `AT`, so the person would check one text and a different one would be sealed.
+  - **Bug:** `shorten()` copies the shelter's name from the page into the radiogram with only `toUpperCase()`. Full stops, apostrophes and letters outside A–Z stay in the text ("ST. MARY'S HALL"). A radiogram carries only letters, digits, "/" and "-", and a full stop there means X.
+  - Fix: put the name in radiogram style before using it (abbreviation stops and apostrophes dropped, so "St. Mary's Hall" becomes ST MARYS HALL), and leave the place out if nothing is left. The Seal button now also takes only the accepted text.
+- 06 P4's coverage guard failed ("expected 145 to be greater than 300"). The property held in every run, so this was not a bug in the alert queue; the runs were too thin.
+  - My first guess was the clock: arrivals were stamped relative to the start time while the test clock moved on, so later ones had expired. Stamping arrivals at the time they arrive (and capping clock steps at an hour) only moved it from 145 to 143.
+  - The real cause was run length. fast-check's default "small" array size gave a run only a few steps, so few arrivals reached a queue that already held other alerts. Runs now have 4 to 40 steps at "medium" size.
+- Found while writing 06 P3 (no failing run, because the property needed the change first): the page open in the Receiver lived inside each desktop, so every tape swap reset it to P100. The rewind card says "Your pages, mailbag and keys come with you".
+  - Fix: `src/ui/shell/session.ts` holds the shell state: tape, rewind, mood and the open page. `App.tsx` keeps it above both desktops, and both desktops read the page from there.
+  - The Mailbag and the issuer keys were already safe: they live in the edition store, outside every desktop. Family keys are never stored, so the Numbers Station asks again after a swap.
+- Found while writing 06 P4: Clear Channel opened only when someone opened an emergency page. Requirement 6.1 and the design's AlertOverlay want it to take over when one arrives.
+  - `src/ui/shell/alerts.ts` is the pure queue. An arrival takes over when it passed the seal check, is P300–P399, is for this receiver's area, is fresh, and that copy has not been closed before. Opening an emergency page puts it first. "Back to the tape" closes the alert on screen, and a newer copy raises it again.
+  - `receivePages` now tells subscribers which pages it kept, and the Clear Channel provider listens. The edition loaded at start and pages read back from IndexedDB are not arrivals, so a reload never opens three takeovers in a row.
+- Found while writing 06 P5: the shell checked only the Plain mood. With reduced motion on and the Haunted mood chosen in the menu, the rewind still ran for 1.8 s with a moving progress bar. The scanlines and the Signal Lost static were still drawn, hidden only by CSS.
+  - `src/ui/shell/motion.ts` defines calm as the Plain mood or reduced motion. When calm, `VhsFrame`, `Rewind` and Signal Lost leave the effects out of the page entirely. A calm swap is a still card for 0.5 s with nothing moving and no progress bar.
+- I'm Safe now seals only text that `acceptRadiogram` (src/core/relay/radiogram.ts) accepts: radiogram style, at least one word, and 140 bytes or less. The Seal button stays disabled otherwise.
+- Tests:
+  - `tests/shell/session.property.test.ts`: `06 Property 3` (1,000 runs: any reachable shell state, a switch to either tape keeps the page and the mood, and the rewind lands on that tape) and `Property 3 (Swap Tape button)` (500 runs).
+  - `tests/shell/alerts.property.test.ts`: `06 Property 4` (500 runs). It mixes arrivals of any page, area, age and seal verdict with opens, closes, area changes, time passing, window actions, tape swaps and mood changes, and checks every step against a plain model of the alerts waiting.
+  - `src/ui/shell/motion.test.tsx`: `06 Property 5` (60 runs rendering the real `VhsFrame`, `Rewind` and Signal Lost in every calm combination), plus a control test that the effects do render in the Haunted mood. `Property 5 (CSS)` reads every stylesheet in `src/ui` and checks that the only animations longer than 200 ms are on effects a calm shell never renders (the rewind bands and noise).
+  - `tests/relay/radiogram.property.test.ts`: `05 Property 6` (1,000 runs of any text through `acceptRadiogram`) and `Property 6 (writer)` (1,000 runs of `shorten` with any words, shelter names and quick-adds).
+  - 06 P3, 06 P4 and 05 P6 (writer) also count the cases they actually covered and fail if those get too thin: tape switches, alerts raised and closed, proposals, and proposals that name a shelter.
+  - `ClearChannel.test.tsx`: a page signed with the demo key that arrives through the real `receivePages` takes over for this area's emergency page, but not for another area's emergency page or for a weather page.
+- Ticked: 06 tasks 6, 7 and 11, and 05 task 10.
+- `tsc` caught a name clash: `HauntedDesktop` already had a `page` (the signed P300 for the city), and the new `page` prop collided with it. It is now `bulletin`.
+- Results:
+  - `npm test` → 38 files, 127 tests passed. `npm run build` passes, with both typechecks.
+  - `verify:pages`, `check:pages` and `check:dist` pass; the first load is 118.7 KB of the 150 KB budget.
+  - In headless Chrome, `offline-check.mjs` and `mailbag-check.ts` pass with the server stopped.
+- This is the last feature work before the deadline.

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { hhmm } from '../../clock.ts';
 import { useOnline } from '../../data/online.ts';
 import { genuinePages } from '../../data/useEdition.ts';
+import { useCalm } from '../../shell/VhsFrame.tsx';
 import { GHOST } from '../../skins/os98/icons.tsx';
 import type { AppCtx } from '../types.ts';
 import { closesOnKey, offlineSummary } from './model.ts';
@@ -15,6 +16,8 @@ export function SignalLostApp({ ctx }: { ctx: AppCtx }) {
   const pages = useMemo(() => genuinePages(ctx.edition), [ctx.edition]);
   const summary = offlineSummary(pages, ctx.now);
   const takeover = ctx.variant !== 'pilot';
+  // The Plain mood and reduced motion: no static and no tracking bands at all.
+  const calm = useCalm();
   const close = useRef(ctx.close);
   close.current = ctx.close;
   const primary = useRef<HTMLButtonElement>(null);
@@ -79,15 +82,19 @@ export function SignalLostApp({ ctx }: { ctx: AppCtx }) {
   }
   return (
     <div className="signallost" role="dialog" aria-modal="true" aria-labelledby="signallost-title" aria-describedby="signallost-body">
-      <svg className="signallost-noise" aria-hidden="true">
-        <filter id="signallost-static">
-          <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" stitchTiles="stitch" />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#signallost-static)" />
-      </svg>
-      <div className="signallost-band signallost-band--a" aria-hidden="true" />
-      <div className="signallost-band signallost-band--b" aria-hidden="true" />
+      {!calm ? (
+        <>
+          <svg className="signallost-noise" aria-hidden="true">
+            <filter id="signallost-static">
+              <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" stitchTiles="stitch" />
+              <feColorMatrix type="saturate" values="0" />
+            </filter>
+            <rect width="100%" height="100%" filter="url(#signallost-static)" />
+          </svg>
+          <div className="signallost-band signallost-band--a" aria-hidden="true" />
+          <div className="signallost-band signallost-band--b" aria-hidden="true" />
+        </>
+      ) : null}
       <div className="signallost-osd" aria-hidden="true">
         {online ? 'SIGNAL CHECK · CH 03' : 'NO SIGNAL · CH 03'}
       </div>

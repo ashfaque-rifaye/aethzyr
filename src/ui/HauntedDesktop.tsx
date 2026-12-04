@@ -44,17 +44,22 @@ export function HauntedDesktop({
   mood,
   onMood,
   onSwitchTape,
+  page,
+  onPage,
 }: {
   screen: DesktopScreen;
   mood: Mood;
   onMood: (m: Mood) => void;
   onSwitchTape?: () => void;
+  /** The page open in the Receiver, kept by the shell so it survives a tape swap. */
+  page: number;
+  onPage: (page: number) => void;
 }) {
   const edition = useEdition();
   const [result, setResult] = useState<ChallengeResult | null>(() => (screen === 'OS98Challenge' ? challengeFixture() : null));
   const [runKey, setRunKey] = useState(0);
   const p300 = edition?.pages.get(300)?.received;
-  const page = p300?.kind === 'genuine' ? p300.signed : null;
+  const bulletin = p300?.kind === 'genuine' ? p300.signed : null;
   const verdicts = useMemo(() => (edition ? { genuine: seal(p300), forged: seal(edition.forgedPage) } : null), [edition, p300]);
 
   const apps: ExtraApp[] = [
@@ -66,7 +71,7 @@ export function HauntedDesktop({
       render: (ctx) => (
         <CityApp
           key={runKey}
-          page={page}
+          page={bulletin}
           verdicts={verdicts}
           glow={mood === 'haunted'}
           preset={screen === 'OS98' && runKey === 0 ? OS98_PRESET : undefined}
@@ -96,5 +101,5 @@ export function HauntedDesktop({
     },
   ];
 
-  return <Desktop screen={screen} mood={mood} onMood={onMood} extraApps={apps} onSwitchTape={onSwitchTape} />;
+  return <Desktop screen={screen} mood={mood} onMood={onMood} extraApps={apps} onSwitchTape={onSwitchTape} page={page} onPage={onPage} />;
 }

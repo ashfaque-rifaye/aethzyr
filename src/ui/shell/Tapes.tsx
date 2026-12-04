@@ -3,8 +3,9 @@
 // rewind is a still card, with no moving bands.
 import { useEffect, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { CALM_SWAP_MS, isCalm } from './motion.ts';
 import type { Mood } from './VhsFrame.tsx';
-import { useTapeCounter } from './VhsFrame.tsx';
+import { prefersReducedMotion, useTapeCounter } from './VhsFrame.tsx';
 import './tapes.css';
 
 export type TapeId = 'A' | 'B';
@@ -101,10 +102,15 @@ export const REWIND_MS = 1800;
 export function Rewind({ from, to, mood, frozenAt, onDone }: RewindProps) {
   const [progress, setProgress] = useState(frozenAt ?? 0);
   const counter = useTapeCounter(12 * 60 + 48);
-  const plain = mood === 'plain';
+  // Calm (Plain mood or reduced motion): a still card with nothing moving on it, then the new tape.
+  const plain = isCalm(mood, prefersReducedMotion());
   useEffect(() => {
     if (frozenAt !== undefined) return;
-    const total = plain ? 500 : REWIND_MS;
+    if (plain) {
+      const id = window.setTimeout(onDone, CALM_SWAP_MS);
+      return () => window.clearTimeout(id);
+    }
+    const total = REWIND_MS;
     const started = performance.now();
     let frame = 0;
     const tick = (now: number) => {
@@ -153,9 +159,11 @@ export function Rewind({ from, to, mood, frozenAt, onDone }: RewindProps) {
                 <span className="rewind-state rewind-state--to">LOADING {to}</span>
               </span>
             </div>
-            <div className="rewind-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label="Switching tapes">
-              <div style={{ width: `${Math.round(progress * 100)}%` }} />
-            </div>
+            {!plain ? (
+              <div className="rewind-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label="Switching tapes">
+                <div style={{ width: `${Math.round(progress * 100)}%` }} />
+              </div>
+            ) : null}
             <span className="rewind-note">Your pages, mailbag and keys come with you.</span>
           </div>
           <div className="rewind-osd rewind-osd--bottom">CH 03 · TRACKING ▒▒▒░</div>

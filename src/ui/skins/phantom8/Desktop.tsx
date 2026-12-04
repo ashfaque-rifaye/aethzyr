@@ -82,13 +82,13 @@ export interface PhantomDesktopProps {
   readonly mood: Mood;
   readonly onMood: (mood: Mood) => void;
   readonly onSwitchTape: () => void;
+  /** The page open in the Receiver, kept by the shell so it survives a tape swap. */
+  readonly page: number;
+  readonly onPage: (page: number) => void;
 }
 
-export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDesktopProps) {
+export function PhantomDesktop({ screen, mood, onMood, onSwitchTape, page, onPage: setPage }: PhantomDesktopProps) {
   const [desk, dispatch] = useReducer(deskReducer, undefined, () => initial(screen));
-  // Emergency pages open in Clear Channel, so normal use starts on the index. Only the design deep
-  // link shows P300 in the Receiver, as the reference screen does.
-  const [page, setPage] = useState(screen === 'OSPhantom' ? 300 : 100);
   const [tab, setTab] = useState<Tab>(screen === 'OSPhantomMore' ? 'listen' : 'send');
   const [menuOpen, setMenuOpen] = useState(false);
   const [bounds, setBounds] = useState({ w: 1412, h: 872 });

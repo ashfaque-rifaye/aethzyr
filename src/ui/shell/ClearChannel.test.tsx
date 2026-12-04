@@ -1,9 +1,15 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { clearChannel } from '../../core/page/clearchannel.ts';
 import { DEMO_LABEL } from '../../core/page/model.ts';
 import type { Page } from '../../core/page/model.ts';
-import { ClearChannelCard } from './ClearChannel.tsx';
+import { importPrivateKey } from '../../core/seal/keys.ts';
+import { publish } from '../../core/seal/sign.ts';
+import { DEMO_ISSUER_KID, DEMO_ISSUER_PRIVATE_JWK } from '../../demo/demo-keys.ts';
+import { testPage } from '../apps/test-edition.ts';
+import { receivePages } from '../data/edition.ts';
+import type { Arrival } from '../data/edition.ts';
+import { ClearChannelCard, ClearChannelProvider } from './ClearChannel.tsx';
 
 afterEach(cleanup);
 
@@ -41,6 +47,35 @@ describe('Clear Channel', () => {
     render(<ClearChannelCard view={view} issuer="CIVPROT" demoKey={false} area="RIVERSIDE" issued={1_793_455_320} speech="idle" onRead={noop} onClose={noop} />);
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(screen.queryByText('DEMO / FICTION · NOT A REAL ALERT')).toBeNull();
+  });
+
+  it('takes over by itself when an emergency page for this area arrives, and not for other areas or other pages', async () => {
+    const key = await importPrivateKey(DEMO_ISSUER_PRIVATE_JWK);
+    async function arrival(page: number, area: string): Promise<Arrival> {
+      const p = testPage(page, DEMO_ISSUER_KID, 'Flood warning', [`^w P${page} CIVPROT`, '^y DO THIS  ^wMove uphill now.']);
+      const signed = await publish({ ...p, header: { ...p.header, area } }, key);
+      if (!signed.ok) throw new Error(JSON.stringify(signed.error));
+      return { bytes: signed.value.bytes, carrier: 'qr' };
+    }
+    render(
+      <ClearChannelProvider>
+        <p>desktop</p>
+      </ClearChannelProvider>,
+    );
+    // Another area's emergency page and this area's weather page: no takeover.
+    const quiet = [await arrival(350, 'NORTH'), await arrival(101, 'RIVERSIDE')];
+    await act(async () => {
+      await receivePages(quiet);
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // This area's emergency page, arriving by sound: Clear Channel takes over.
+    const alert = await arrival(301, 'RIVERSIDE');
+    await act(async () => {
+      await receivePages([{ ...alert, carrier: 'sound' }]);
+    });
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    expect(screen.getByText('P301 · EMERGENCY · RIVERSIDE')).toBeTruthy();
+    expect(screen.getByText('DEMO / FICTION · NOT A REAL ALERT')).toBeTruthy();
   });
 
   it('a demo page signed with a real key, or a real page signed with the demo key, is still treated as a demo', () => {

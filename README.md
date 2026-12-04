@@ -5,7 +5,7 @@
 Ghost Signal is a serverless emergency-information network built from revived broadcast technology. Every bulletin is a signed Teletext-style page (40×24 characters, at most 2 KB) that can travel by sound between phones, by printed QR code, by Morse beacon or read aloud over radio, so it still reaches people when the internet and cell towers fail. Receivers check each page's ECDSA P-256 seal and reject forgeries.
 
 ## Status
-Everything in the hackathon build order is built and tested: the page format, relay protocol and carriers, the two-phone sound demo with the seal check, the Haunted City with forged-page rejection, GhostOS 98, Phantom System 8 and GhostPilot. All 23 reference designs in `designs/retro-os/` have a matching screen. There are 118 Vitest tests in 34 files, and 50 of them are fast-check property tests. A few spec tasks are still open (see "Not built yet"). The build log is `docs/kiro-log.md`.
+Everything in the hackathon build order is built and tested: the page format, relay protocol and carriers, the two-phone sound demo with the seal check, the Haunted City with forged-page rejection, GhostOS 98, Phantom System 8 and GhostPilot. All 23 reference designs in `designs/retro-os/` have a matching screen. There are 127 Vitest tests in 38 files, and 56 of them are fast-check property tests. A few spec tasks are still open (see "Not built yet"). The build log is `docs/kiro-log.md`.
 
 ## Quick start
 ```bash
@@ -36,7 +36,7 @@ node scripts/dev/poster-print.mjs 300                         # prints the P300 
 
 ## Features
 - **Signed Teletext pages:** 40×24 characters, at most 2 KB, ECDSA P-256 seal, canonical encoding, freshness.
-- **Clear Channel:** emergency pages (P300–P399) open as a plain, high-contrast takeover with WHAT / WHERE / DO THIS / FROM / VALID TO fields and no effects. Demo alerts keep the DEMO label. Only a page signed by a real (non-demo) key would be announced as an alert.
+- **Clear Channel:** emergency pages (P300–P399) open as a plain, high-contrast takeover with WHAT / WHERE / DO THIS / FROM / VALID TO fields and no effects. It also takes over by itself when a genuine, fresh emergency page for your area arrives by QR, sound or swap, and stays until you close it, whatever the windows are doing. Demo alerts keep the DEMO label. Only a page signed by a real (non-demo) key would be announced as an alert.
 - **Mailbag (store and forward):** up to 6 hops, newest edition wins, merges give the same result in any order, and forged pages are never stored or relayed. Pages are kept in IndexedDB and seal-checked again on every load, so they survive an offline reload.
 - **Mailbag swap:** two devices trade page lists by QR code or sound, and each sends only the fresh pages the other lacks, one hop on, with the hop count and relay chain kept.
 - **Carriers:**
@@ -47,11 +47,11 @@ node scripts/dev/poster-print.mjs 300                         # prints the P300 
 - **Two-phone demo:** SEND plays the P300 flood warning by sound. LISTEN decodes it from the microphone and shows **SEAL OK** or **FORGED – REJECTED**.
 - **Family-sealed pages** (PBKDF2-SHA256 → AES-GCM-256): the Numbers Station shows P712 as number groups and opens it with the demo family key `RAVEN-0417`.
 - **Ghost Editor** (build time, offline): turns a bulletin into a page and a 140-byte telegram, traces every fact to a source sentence, and rejects facts with no source or with numbers their sentence lacks. A draft is signed only after a person approves that exact draft. **The Station** shows the drafts, their checks and which sentence each fact came from. Signing never happens in the browser.
-- **Offline first:** a build-time service worker caches the whole app (about 860 KB), so it keeps working in airplane mode, even after a reload. The first load is 118 KB gzipped.
+- **Offline first:** a build-time service worker caches the whole app (about 860 KB), so it keeps working in airplane mode, even after a reload. The first load is about 119 KB gzipped.
 - **GhostOS 98 desktop** (original skin): VHS frame, draggable windows, taskbar and Haunt menu, with My Receiver, the Operator (answers offline, only from signed pages, and cites them), Telegram Office, I'm Safe (welfare radiogram), Pass It On (relay chain and expiry candle), Morse Beacon, Poster Maker, QR Scanner, Mailbag, The Station, Setup (area, language, test card, practice drill), the Haunted City and Dial-Up "NO CARRIER".
 - **Phantom System 8** (the second original skin): menu bar and ghost menu, with Numbers Station, Read On Air, Shelters, the Newsflash seal inspector and every other app except the Haunted City, which stays on GhostOS 98. Signal Lost fills the screen when the connection drops and lists what still works offline.
 - **Haunted City:** a seeded blackout simulator on the real street layout of Bakewell, Derbyshire (OpenStreetMap), with fictional places and events. 2,000 residents pass the signed P300 by sound and QR posters, and forged pages are rejected by the same seal check the app uses. The 90-second challenge has stars and a debrief. The shipped poster spots reach 90.4% of residents, passing 90% at 1:23.
-- **VHS dual boot:** choose tape A (GhostOS 98) or tape B (Phantom System 8). Swapping tapes plays a rewind. The Plain mood and reduced motion turn the effects off.
+- **VHS dual boot:** choose tape A (GhostOS 98) or tape B (Phantom System 8). Swapping tapes plays a rewind, and the page you had open comes with you. The Plain mood and reduced motion turn the effects off: no scanlines, no static, and a still card instead of the rewind.
 - **GhostPilot** (phones): a launcher for every app except the Haunted City, with Listen/Send, the Receiver, the Operator, the Mailbag swap and the QR tools laid out for a small screen.
 
 The demo issuer key is in `src/demo/demo-keys.ts` on purpose, so anyone can rebuild the edition. Pages it signs are always treated as demo pages, never as real alerts. A real issuer would keep its private key out of the repo.
@@ -102,8 +102,6 @@ These spec tasks are still open in `.kiro/specs/*/tasks.md`:
 - **04 task 9:** the city has a seal-check toggle, a relay slider and a speed menu, but no Nixie counters or oscilloscope chart.
 - **05 task 4:** translation drafts with a "needs review" state. The editor only warns that translations are missing.
 - **05 task 9:** the Operator answers in all three skins, but the switchboard and the Phantom card stack from the designs are not built.
-- **05 task 10:** I'm Safe turns typed and tapped words into a radiogram with an offline shortener. There is no speech input, and the radiogram-bound property test (05 Property 6) is not written.
-- **06 tasks 6, 7 and 11:** tape switching, the Clear Channel takeover and the Plain mood work, but their property tests (06 Properties 3, 4 and 5) are not written.
 - **06 task 12:** every screen was compared with its design using headless Chrome, not the Chrome DevTools MCP, which is not configured.
 
 ## Screenshots

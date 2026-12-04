@@ -17,3 +17,15 @@ What changed in each spec after it was copied from `kiro-seeds/` into `.kiro/spe
 ## 05-editor-and-operator
 - **2026-12-04 · Step 2 runs offline.** The design calls an LLM to extract facts. The build uses a rule-based extractor instead, so the editor runs with no network and no API key. It sorts sentences into the Clear Channel fields and only deletes words. The validator (step 3) is unchanged and still checks every fact, so model output can be added later through the same gate: the `suggest:` lines in a bulletin show how.
 - **2026-12-04 · Approval made concrete.** Requirement 1.5 says signing needs a person's approval. A person runs `npm run editor -- --approve <CALLSIGN> <page>`, which stores the SHA-256 of the exact draft page and telegram. `sign-pages.ts` signs a draft only while that hash still matches and every blocking check passes.
+- **2026-12-04 · Property 6: "accepted" defined.** A radiogram text is accepted when `acceptRadiogram` (src/core/relay/radiogram.ts) passes it: radiogram style (letters, digits, "/" and "-", single spaces, "X" for a full stop), at least one word, and 140 bytes or less. I'm Safe seals nothing else.
+  - The writer is I'm Safe's offline shortener. Its proposals must be accepted unchanged, so the person checks exactly the text that gets sealed.
+  - Requirement 3.2 (edit the proposal) is met by editing the words and the quick-adds, which redraws the proposal. The proposal itself is not edited in place. Speech input is not built; requirement 3.1 allows text.
+
+## 06-retro-os-shell
+- **2026-12-04 · Property 3: the state that survives a switch.** The shell state is the tape, the rewind, the mood and the page open in the Receiver (`src/ui/shell/session.ts`). `switchOS(shell, tape)` changes only the view. The Mailbag and the issuer keys live in the edition store, outside the shell and every desktop. Family keys are never stored, so they cannot be carried over: the Numbers Station asks for the key again.
+- **2026-12-04 · Property 4: "present" and "unacknowledged" defined.**
+  - Present: the page arrived on this device by QR, sound or swap, or the person opened it. It must have passed the seal check, be P300–P399, be for this receiver's area and be fresh when it arrives.
+  - The edition loaded at start, and pages read back from storage, are the baseline the person browses, not arrivals. Otherwise every load would open a takeover for P300, P310 and P320 in turn.
+  - Unacknowledged: not yet closed with "Back to the tape". A closed copy never comes back; a newer copy (a later edition, or the same edition issued later) does.
+  - Alerts wait in arrival order. A page the person opens goes first.
+- **2026-12-04 · Property 5: "calm" defined.** Calm means the Plain mood or the system's reduce-motion setting, either one. When calm, the scanlines, vignette, rewind bands and noise, rewind progress bar and Signal Lost static are not rendered at all, not just hidden by CSS. A calm tape swap is a still card for 0.5 s, which satisfies requirement 2.3's "simple fade" with no motion at all. The only CSS animations longer than 200 ms are on those effects, which the test checks against the stylesheets.

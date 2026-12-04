@@ -10,19 +10,22 @@ export const SAMPLE_WORDS =
 
 const WITH_RE = /\bwith (?:the |our |my )?(dog|cat|pets?|kids|children|baby|gran|grandma|grandad|neighbours?)\b/i;
 
+/** Lower-case words: runs of letters and digits. */
+function wordsOf(text: string): string[] {
+  return text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+}
+
 /** Radiogram-style text from free words, using the shelter names on the signed P310 page. */
 export function shorten(words: string, shelterNames: readonly string[], quick: readonly string[] = []): string {
   const parts: string[] = [];
   if (/\b(fine|ok|okay|safe|alright|all right)\b/i.test(words)) parts.push('ALL SAFE');
-  const lower = words.toLowerCase();
-  const shelter = shelterNames.find((name) =>
-    name
-      .toLowerCase()
-      .split(/\s+/)
-      .filter((w) => w.length > 2 && !['the', 'north', 'south', 'east', 'west'].includes(w))
-      .some((w) => new RegExp(`\\b${w}\\b`).test(lower)),
-  );
-  if (shelter) parts.push(`AT ${shelter.toUpperCase()}`);
+  // Plain word matching: shelter names come from page text, so no pattern is ever built from them.
+  const spoken = new Set(wordsOf(words));
+  const shelter = shelterNames.find((name) => wordsOf(name).some((w) => w.length > 2 && !['the', 'north', 'south', 'east', 'west'].includes(w) && spoken.has(w)));
+  // The name comes from page text: radiogram style only, with abbreviation stops and apostrophes
+  // dropped ("St. Mary's Hall" becomes ST MARYS HALL), and no place at all if nothing is left.
+  const place = shelter ? radiogramText(shelter.replace(/['’.]/g, '')) : '';
+  if (place) parts.push(`AT ${place}`);
   const company = WITH_RE.exec(words);
   if (company) parts.push(`WITH ${company[1]!.toUpperCase()}`);
   if (/\b(phone|battery)\b[^.]*\b(dead|dying|low|flat)\b/i.test(words)) parts.push('BATTERY LOW');

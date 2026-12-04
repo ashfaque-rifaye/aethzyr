@@ -1,5 +1,7 @@
 // ARRL-style welfare radiograms ("I'm safe"). CHECK is the word count of the text.
 import { utf8 } from '../bytes.ts';
+import { err, ok } from '../result.ts';
+import type { Result } from '../result.ts';
 
 export const PRECEDENCES = ['EMERGENCY', 'PRIORITY', 'WELFARE'] as const;
 export type Precedence = (typeof PRECEDENCES)[number];
@@ -35,6 +37,19 @@ export function check(text: string): number {
 
 export function fitsOneFrame(text: string): boolean {
   return utf8(text).length <= MAX_TEXT_BYTES;
+}
+
+/**
+ * Accept radiogram text for sealing (spec 05, requirement 3 and Property 6). The text is put in
+ * radiogram style (upper case, "X" for a full stop, letters, digits, "/" and "-", single spaces),
+ * and refused if nothing is left or it would not fit one 140-byte sound frame.
+ */
+export function acceptRadiogram(text: string): Result<string> {
+  const body = radiogramText(text);
+  if (body === '') return err('nothing to send yet');
+  const bytes = utf8(body).length;
+  if (bytes > MAX_TEXT_BYTES) return err(`${bytes} bytes: shorten it to ${MAX_TEXT_BYTES}`);
+  return ok(body);
 }
 
 /** The message preamble and text in the traditional order. */

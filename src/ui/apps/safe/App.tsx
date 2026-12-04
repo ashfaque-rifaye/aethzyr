@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { utf8 } from '../../../core/bytes.ts';
 import type { SealedBody } from '../../../core/page/model.ts';
-import { check, fitsOneFrame, formatRadiogram, PRECEDENCES } from '../../../core/relay/radiogram.ts';
+import { acceptRadiogram, check, formatRadiogram, PRECEDENCES } from '../../../core/relay/radiogram.ts';
 import type { Precedence } from '../../../core/relay/radiogram.ts';
 import { numberGroups, sealRows } from '../../../core/seal/family.ts';
 import { hhmm } from '../../clock.ts';
@@ -25,6 +25,8 @@ export function SafeApp({ ctx }: { ctx: AppCtx }) {
   const p310 = ctx.edition?.pages.get(310)?.received;
   const names = useMemo(() => shelters(p310?.kind === 'genuine' ? p310.signed.page : null).map((s) => s.name), [p310]);
   const text = useMemo(() => shorten(words, names, quick), [words, names, quick]);
+  // Only accepted text is sealed: radiogram style, at least one word, one 140-byte frame.
+  const accepted = useMemo(() => acceptRadiogram(text), [text]);
   const bytes = utf8(text).length;
   const lines = formatRadiogram({
     nr: 7,
@@ -33,12 +35,12 @@ export function SafeApp({ ctx }: { ctx: AppCtx }) {
     place: area,
     time: ctx.now ? hhmm(ctx.now).replace(':', '') : '0000',
     to: `${family.toUpperCase() || 'FAMILY'} FAMILY`,
-    text,
+    text: accepted.ok ? accepted.value : text,
   });
   const pilot = ctx.variant === 'pilot';
 
   async function seal() {
-    if (!key.trim()) return;
+    if (!key.trim() || !accepted.ok) return;
     setBusy(true);
     try {
       setSealed(await sealRows(lines, key, { page: 712 }));
@@ -68,8 +70,9 @@ export function SafeApp({ ctx }: { ctx: AppCtx }) {
         <p className="gs-mono" style={{ margin: '6px 0', fontWeight: 700 }}>
           {text}
         </p>
-        <p className={fitsOneFrame(text) ? 'gs-note' : 'gs-note gs-bad'}>
+        <p className={accepted.ok ? 'gs-note' : 'gs-note gs-bad'}>
           {check(text)} words · {bytes} of 140 bytes · about {soundSeconds(bytes)} s of sound
+          {accepted.ok ? '' : ` · ${accepted.error}`}
         </p>
       </section>
       <div className="gs-row" role="group" aria-label="Quick add">
@@ -120,7 +123,7 @@ export function SafeApp({ ctx }: { ctx: AppCtx }) {
         </section>
       </div>
       <div className="gs-row">
-        <button type="button" className="gs-btn gs-btn--primary" onClick={() => void seal()} disabled={!key.trim() || busy}>
+        <button type="button" className="gs-btn gs-btn--primary" onClick={() => void seal()} disabled={!key.trim() || busy || !accepted.ok}>
           {busy ? 'Sealing…' : 'Seal radiogram'}
         </button>
         <button type="button" className="gs-btn" onClick={() => ctx.openApp('sealed')}>

@@ -9,4 +9,4 @@
 - [x] 7. Operator index plus intents over the Mailbag
 - [x] 8. Answer templates with citations, with citation-always, no-invented-numbers and stale-excluded property tests
 - [ ] 9. Operator UI: switchboard (GhostOS 98 chat window, Phantom 8 card stack, GhostPilot LCD)
-- [ ] 10. Radiogram writer, with a radiogram-bound property test
+- [x] 10. Radiogram writer, with a radiogram-bound property test
