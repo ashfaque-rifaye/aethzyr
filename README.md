@@ -68,7 +68,7 @@ Screens with no reference design: `OS98Mailbag`, `OS98Poster`, `OS98Scanner`, `O
 Carrier links: `/#p=…` (what a phone camera opens from a poster) goes to the QR Scanner and checks the page, and `/#inv=…` (a page list) goes to the Mailbag's Give pages panel.
 
 ## Try the two-phone sound demo
-1. Open the app on both phones once while online (a deployed https copy, or `npm run dev -- --host` on your network) and wait a few seconds so the offline cache fills.
+1. Open https://aethzyr.vercel.app on both phones once while online, and wait a few seconds so the offline cache fills. (Testing on your own network? `npm run dev -- --host` serves plain http, which blocks the microphone on most phones.)
 2. Switch both phones to airplane mode.
 3. Phone 2: `/?screen=PDAListen`, tap **LISTEN NOW** and allow the microphone.
 4. Phone 1: `/?screen=PDATelegram`, tap **▶ SEND P300 BY SOUND**. Hold the phones about 30 cm apart. One frame takes about 9 seconds.
@@ -82,14 +82,31 @@ One device only? Tap **One-phone test (loopback)**, or open `/?screen=PDAListen&
 3. Phone 1: open the Mailbag, tap **Give pages**, then **Scan their list** or **Listen for their list**. It lists the pages phone 2 lacks, each at hop 1 of 6.
 4. Phone 1: tap **Show as QR codes** or **Send by sound**. Phone 2 scans the codes (**Scan their codes**) or taps **Listen for their pages**. Each page is seal-checked before it is kept.
 
-## Deploy (static site, no server)
-The build is a plain static site in `dist/`. The microphone and camera need https, which both hosts provide.
+## Deploy
+**Live:** https://aethzyr.vercel.app (Vercel). Deep links work there too, for example https://aethzyr.vercel.app/?screen=PDAListen.
 
-**Netlify:** `netlify.toml` is included (build command `npm run build`, publish directory `dist`, Node 22). Either connect the Git repo in the Netlify UI, which reads those settings, or use the CLI: `npx netlify-cli login`, then `npx netlify-cli deploy --prod --site-name <unique-name>`. The CLI runs the build first.
+The build is a plain static site in `dist/`, with no server code. The microphone and camera need https, which the host provides.
 
-**Vercel:** `vercel.json` is included. Import the Git repo in the Vercel dashboard (Framework preset: Vite, build command `npm run build`, output directory `dist`), or run `npx vercel --prod`. The Node version comes from `engines` in `package.json` (22).
+**Vercel** (how the live copy is deployed):
+```bash
+npx vercel login              # once
+npx vercel link --yes --project aethzyr
+npx vercel --prod --yes       # uploads the source; Vercel runs npm run build and serves dist/
+node scripts/dev/live-check.mjs https://aethzyr.vercel.app
+```
+- `vercel.json` sets the Vite preset, the build command `npm run build` and the output directory `dist`. It also serves `/sw.js` with `Cache-Control: no-cache`, so a new deployment's service worker is picked up on the next visit.
+- Node 22 comes from `engines` in `package.json`, which overrides the project's Node setting.
+- `.vercelignore` keeps `node_modules/`, `.cache/` (over 1 GB of npm cache) and the private notes out of the upload. The Vercel CLI does not read `.gitignore`.
+- Deep links need no rewrites: `/?screen=…` is a query on `/`, and `#p=` and `#inv=` links are read in the browser.
+- `live-check.mjs` checks the live site in headless Chrome:
+  - the `sw.js` header;
+  - OSBoot, OS98, Broadcast and PDAListen load with no console errors;
+  - the sound modem decodes a signed P300.
+  Then it restarts Chrome with no hostname resolving and checks that the demo still works from the cache. Screenshots go to `docs/screenshots/live/`.
 
-After deploying, open the site once online on each phone before the demo, so the service worker can cache it.
+**Netlify** works too: `netlify.toml` sets the same build (build command `npm run build`, publish directory `dist`, Node 22). Connect the Git repo in the Netlify UI, or run `npx netlify-cli deploy --prod --site-name <unique-name>`.
+
+Before a demo, open the site once online on each phone, so the service worker can cache it.
 
 ## Not built yet
 These spec tasks are still open in `.kiro/specs/*/tasks.md`:

@@ -23,11 +23,15 @@ export async function waitFor(probe, ms, step = 200) {
   }
 }
 
-/** Run `fn(browser)` against the built app; `origin` may point at a live site instead of a preview. */
-export async function withChrome({ port, debug, name, origin: liveOrigin, chromeArgs = [] }, fn) {
+/**
+ * Run `fn(browser)` against the built app; `origin` may point at a live site instead of a preview.
+ * The Chrome profile starts empty and is deleted afterwards, unless `fresh: false` (reuse the last
+ * one, with its service worker and caches) or `keep: true` (leave it for the next run).
+ */
+export async function withChrome({ port, debug, name, origin: liveOrigin, chromeArgs = [], fresh = true, keep = false }, fn) {
   const origin = liveOrigin ?? `http://localhost:${port}`;
   const profile = join(ROOT, '.cache', `chrome-${name}`);
-  rmSync(profile, { recursive: true, force: true });
+  if (fresh) rmSync(profile, { recursive: true, force: true });
   mkdirSync(profile, { recursive: true });
   const server = liveOrigin
     ? null
@@ -124,9 +128,9 @@ export async function withChrome({ port, debug, name, origin: liveOrigin, chrome
     socket?.close();
     server?.kill();
     chrome.kill();
-    await sleep(500);
+    await sleep(keep ? 1500 : 500);
     try {
-      rmSync(profile, { recursive: true, force: true });
+      if (!keep) rmSync(profile, { recursive: true, force: true });
     } catch {
       // Chrome may still hold a file for a moment; .cache/ is git-ignored.
     }

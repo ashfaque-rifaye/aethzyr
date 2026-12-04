@@ -18,3 +18,5 @@ npm-debug.log*
 Thumbs.db
 
 # Note: .kiro/ (steering, specs, hooks) is part of the project and must never be ignored.
+
+.vercel

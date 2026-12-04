@@ -1,0 +1,22 @@
+# Files the Vercel CLI must not upload. The CLI does not read .gitignore, so everything that
+# should stay off Vercel is listed here. Vercel builds from source (npm run build into dist/).
+# Dependencies, build output and caches (.cache holds the repo-local npm cache, over 1 GB)
+node_modules/
+dist/
+coverage/
+.cache/
+*.log
+# Local env files: keys never leave this machine
+.env
+.env.*
+# Private planning notes and transcripts: never committed, never uploaded
+/BUILD_PLAN.md
+/CHAT_HISTORY.md
+/HACKATHON_ANALYSIS.md
+/IDEAS.md
+/INSPIRATION.md
+/KIRO_MASTER_PROMPT.md
+/transcripts/
+# Not needed to build the site
+/docs/screenshots/
+/netlify.toml

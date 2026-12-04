@@ -728,3 +728,15 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
   - The final QA run passes all 83 checks: 35 screens and 1,895 button presses with no console errors, plus 48 flow checks.
   - Every other check also passes: `offline-check.mjs`, `drill-check.mjs` (23), `intro-check.mjs` (18), `broadcast-check.mjs` (12) and `mailbag-check.ts`.
   - `npm test` (131 tests, 39 files), `npm run build`, `verify:pages`, `check:pages` and `check:dist` all pass. The first load is 126.1 KB of the 150 KB budget.
+## 2026-12-04 · Deploy · Vercel
+- Live at **https://aethzyr.vercel.app** (project `aethzyr`, deployed with `npx vercel --prod --yes` from this machine; the CLI was already logged in).
+- `vercel.json` already had the Vite preset, `npm run build`, `dist` and `Cache-Control: no-cache` on `/sw.js`. Node 22 comes from `engines` in `package.json`. Vercel's documentation says that field overrides the project's Node setting, which shows the account default, 26.x.
+- **Problem found before the first upload:** the Vercel CLI uploads the working folder and does not read `.gitignore`. With no `.vercelignore` it would have sent `.cache/` (1.8 GB of npm cache) and the private planning notes. The new `.vercelignore` lists them, and the upload was 1.4 MB (320 files).
+- `vercel link` added `.vercel` to `.gitignore`. Vercel's build produced the same asset hashes as the local build.
+- `scripts/dev/live-check.mjs` (new) passes all 14 checks against the live site:
+  - `/sw.js` is served with `no-cache`, and `/?screen=OS98` gets the app page;
+  - OSBoot, OS98, Broadcast (1440 × 900) and PDAListen (390 × 844) load with no console errors;
+  - the service worker installs and caches 28 files;
+  - the WASM sound modem decodes the signed P300 (SEAL OK).
+  Then Chrome restarts with the same profile and `--host-resolver-rules=MAP * ~NOTFOUND`, so no hostname resolves, the service worker's included (the test confirms example.com fails). In that state the P300 telegram loads from the cache, the loopback still gives SEAL OK, the forged copy is rejected, and OSAlert opens Clear Channel.
+  Screenshots are in `docs/screenshots/live/`. `withChrome()` gained `fresh` and `keep`, so one profile can carry across two runs.
