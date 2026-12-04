@@ -1,7 +1,5 @@
 # Designs: Ghost Signal
 
-Live canvas (private, share from its Share menu): https://claude.ai/artifact/RTvjDkT34DNvbqoJ1aeSiL
-
 Each `.dc.html` file **opens directly in any browser** (double-click it). The `support.js` reference is only used by the canvas editor and can be ignored.
 
 ## `retro-os/`: Retro OS · VHS dual boot

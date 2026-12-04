@@ -2,7 +2,7 @@
 
 These are **draft** steering docs and specs, written outside Kiro to plan the build.
 
-> **Important (Kiroween rule):** work done by another agent harness, such as Claude Code, does not count as using Kiro. Use these drafts as **input**. Load them into Kiro and let Kiro's own agent refine them into the real `.kiro/` specs, then build from those. The Kiro lead confirmed that drafting requirements outside Kiro and then refining them inside Kiro is fine.
+> **Important (Kiroween rule):** work done by another agent harness does not count as using Kiro. Use these drafts as **input**. Load them into Kiro and let Kiro's own agent refine them into the real `.kiro/` specs, then build from those. The Kiro lead confirmed that drafting requirements outside Kiro and then refining them inside Kiro is fine.
 
 ## How to use them
 1. Create the GitHub repo (MIT licence). **Do not gitignore `.kiro/`.**
