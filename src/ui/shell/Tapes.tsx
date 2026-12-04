@@ -15,6 +15,13 @@ export const TAPES: Readonly<Record<TapeId, { title: string; label: string; subt
   B: { title: 'Phantom System 8', label: 'PHANTOM SYSTEM 8', subtitle: 'menu bar · silver windows', color: '#ff9398' },
 };
 
+/**
+ * The only place the inspirations are named (safety.md allows exactly these lines, as plain text on
+ * the boot screen): descriptive credit for original tribute skins, with no logos, fonts or sounds.
+ */
+export const INSPIRED_BY: Readonly<Record<TapeId, string>> = { A: 'inspired by Windows 98', B: 'inspired by Mac OS 8' };
+export const TRIBUTE_NOTE = 'Original tribute skins. Not affiliated with Microsoft or Apple.';
+
 function Cassette({ tape, selected, onSelect }: { tape: TapeId; selected: boolean; onSelect: () => void }) {
   const t = TAPES[tape];
   return (
@@ -56,14 +63,17 @@ export function BootScreen({ onStart }: { onStart: (tape: TapeId) => void }) {
             SP 00:00:00
           </div>
           <h1 className="boot-title">
+            <span className="boot-brand">AETHZYR</span>
             <span className="boot-logo">GHOST SIGNAL</span>
-            <span className="boot-script" aria-hidden="true">
-              dual boot
-            </span>
+            <span className="boot-script">dual boot</span>
           </h1>
           <div className="boot-tapes" role="group" aria-label="Choose a tape">
-            <Cassette tape="A" selected={tape === 'A'} onSelect={() => setTape('A')} />
-            <Cassette tape="B" selected={tape === 'B'} onSelect={() => setTape('B')} />
+            {(['A', 'B'] as const).map((id) => (
+              <div key={id} className="boot-tape-col">
+                <Cassette tape={id} selected={tape === id} onSelect={() => setTape(id)} />
+                <p className="boot-inspired">{INSPIRED_BY[id]}</p>
+              </div>
+            ))}
           </div>
           <button type="button" className="boot-start" onClick={() => onStart(tape)} autoFocus>
             PRESS START
@@ -84,6 +94,7 @@ export function BootScreen({ onStart }: { onStart: (tape: TapeId) => void }) {
         </span>
       </div>
       <p className="boot-note">Each OS lives on its own tape. Swap tapes any time to switch the OS. DEMO / FICTION · NOT A REAL ALERT</p>
+      <p className="boot-note boot-tribute">{TRIBUTE_NOTE}</p>
     </div>
   );
 }

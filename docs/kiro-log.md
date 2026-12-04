@@ -602,3 +602,9 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
   - Every desktop deep link passes at 1366 × 768, and every GhostPilot deep link at 390 × 844.
   - The poster still prints at 190 × 277 mm with a 60 mm QR code.
   - `npm test` (127), the build, `verify:pages`, `check:pages`, `check:dist` (first load 119.0 KB) and `offline-check.mjs` pass.
+## 2026-12-04 · 06-retro-os-shell · Boot screen title, tape captions and the tribute note
+- Title: "AETHZYR" is a smaller line above "GHOST SIGNAL" (30 px, wide letter spacing, #9cc8ff, 10:1). "dual boot" was absolutely positioned over the last letters of SIGNAL. It now sits on its own line under the title, right-aligned, 46 px, with a softer glow so it reads cleanly.
+- Tapes: each tape has a caption under it, "inspired by Windows 98" (Tape A) and "inspired by Mac OS 8" (Tape B), and a new footer line reads "Original tribute skins. Not affiliated with Microsoft or Apple." The OS names stay GhostOS 98 and Phantom System 8. No logo, icon, font or sound from either company is used.
+- `safety.md` changed at the owner's request. The trademark rule now has one exception: exactly those three lines, as plain text on the boot screen and nowhere else. The text lives in one place (`INSPIRED_BY` and `TRIBUTE_NOTE` in `src/ui/shell/Tapes.tsx`).
+- The page title is "Aethzyr · Ghost Signal", and so is the README heading and the page description.
+- Layout: the boot screen's content is centred with tighter gaps (the title is 108 px, was 128 px; the tapes are 176 px tall, were 190 px), so the extra lines fit. The fit check passes at 1366 × 768 and 1440 × 900.

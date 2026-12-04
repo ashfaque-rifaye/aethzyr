@@ -1,4 +1,4 @@
-# Ghost Signal
+# Aethzyr · Ghost Signal
 
 > **DEMO / FICTION · NOT A REAL ALERT.** Every alert, page and town in this project is fiction, made for the Kiroween 2026 hackathon.
 

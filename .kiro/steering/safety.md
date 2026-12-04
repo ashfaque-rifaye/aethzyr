@@ -12,6 +12,7 @@ inclusion: always
 
 ## Trademarks and copyright
 - The two OS skins are **original**. Never use Microsoft, Windows, Apple, Macintosh, Mac OS or Palm names, logos or system sounds.
+- **The one exception:** the boot screen may show exactly these three descriptive lines, as plain text and nowhere else: "inspired by Windows 98" under Tape A, "inspired by Mac OS 8" under Tape B, and the footer "Original tribute skins. Not affiliated with Microsoft or Apple." The skins keep their own names (GhostOS 98, Phantom System 8), and still no logos, icons, fonts, sounds or UI copied from either company.
 - No BBC Test Card F and no RCA Indian-head pattern. The test card is our own design.
 - No film names, quotes or music: Twilight Zone, Poltergeist, The Ring and similar. No Conet Project recordings.
 
