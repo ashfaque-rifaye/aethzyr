@@ -5,7 +5,16 @@
 Ghost Signal is a serverless emergency-information network built from revived broadcast technology. Every bulletin is a signed Teletext-style page (40×24 characters, at most 2 KB) that can travel by sound between phones, by printed QR code, by Morse beacon or read aloud over radio, so it still reaches people when the internet and cell towers fail. Receivers check each page's ECDSA P-256 seal and reject forgeries.
 
 ## Status
-Everything in the hackathon build order is built and tested: the page format, relay protocol and carriers, the two-phone sound demo with the seal check, the Haunted City with forged-page rejection, GhostOS 98, Phantom System 8 and GhostPilot. All 23 reference designs in `designs/retro-os/` have a matching screen. There are 127 Vitest tests in 38 files, and 56 of them are fast-check property tests. A few spec tasks are still open (see "Not built yet"). The build log is `docs/kiro-log.md`.
+Live at **https://aethzyr.vercel.app**.
+
+Everything in the hackathon build order is built and tested: the page format, the relay protocol and carriers, the two-phone sound demo with the seal check, the Haunted City with forged-page rejection, GhostOS 98, Phantom System 8 and GhostPilot. All 23 reference designs in `designs/retro-os/` have a matching screen. Since then the project has gained:
+- an opening intro;
+- a stage that fits any screen;
+- the "Light Up the Town" drill;
+- Ghost Broadcast;
+- a full QA pass.
+
+There are 131 Vitest tests in 39 files, including 57 fast-check properties that generate 28,412 cases per run. The QA check presses every button on all 35 deep links (1,895 presses) with no console errors. 53 of the 63 spec tasks are done; the open ones are listed under "Not built yet". The build log is `docs/kiro-log.md`.
 
 ## Quick start
 ```bash
@@ -29,10 +38,17 @@ npm run verify:pages
 
 Browser checks, after a build (they expect Chrome at `C:\Program Files\Google\Chrome\Application\chrome.exe`):
 ```bash
+node scripts/dev/qa-check.mjs                                 # every button on all 35 deep links, plus 48 flow checks
 node scripts/dev/offline-check.mjs                            # the demo works with the server stopped
+node scripts/dev/fit-check.mjs                                # boot and both desktops fit 1366×768 to 1920×1080 and phones
+node scripts/dev/drill-check.mjs                              # the Light Up the Town drill, every control, to the results
+node scripts/dev/intro-check.mjs                              # the intro plays, skips, shortens, and is still with reduced motion
+node scripts/dev/broadcast-check.mjs                          # Ghost Broadcast's three channels and menus
 node --experimental-strip-types scripts/dev/mailbag-check.ts  # IndexedDB, #p= links, forged page refused, offline reload
 node scripts/dev/poster-print.mjs 300                         # prints the P300 poster to an A4 PDF
+node scripts/dev/live-check.mjs https://aethzyr.vercel.app    # the deployed site, online and with no network
 ```
+`qa-check.mjs` takes `--screens OS98,PDAHome`, `--only sweep|flows`, `--verbose` and `--origin <url>`.
 
 ## Features
 - **Signed Teletext pages:** 40×24 characters, at most 2 KB, ECDSA P-256 seal, canonical encoding, freshness.
@@ -47,14 +63,47 @@ node scripts/dev/poster-print.mjs 300                         # prints the P300 
 - **Two-phone demo:** SEND plays the P300 flood warning by sound. LISTEN decodes it from the microphone and shows **SEAL OK** or **FORGED – REJECTED**.
 - **Family-sealed pages** (PBKDF2-SHA256 → AES-GCM-256): the Numbers Station shows P712 as number groups and opens it with the demo family key `RAVEN-0417`.
 - **Ghost Editor** (build time, offline): turns a bulletin into a page and a 140-byte telegram, traces every fact to a source sentence, and rejects facts with no source or with numbers their sentence lacks. A draft is signed only after a person approves that exact draft. **The Station** shows the drafts, their checks and which sentence each fact came from. Signing never happens in the browser.
-- **Offline first:** a build-time service worker caches the whole app (about 860 KB), so it keeps working in airplane mode, even after a reload. The first load is about 119 KB gzipped.
-- **GhostOS 98 desktop** (original skin): VHS frame, draggable windows, taskbar and Haunt menu, with My Receiver, the Operator (answers offline, only from signed pages, and cites them), Telegram Office, I'm Safe (welfare radiogram), Pass It On (relay chain and expiry candle), Morse Beacon, Poster Maker, QR Scanner, Mailbag, The Station, Setup (area, language, test card, practice drill), the Haunted City and Dial-Up "NO CARRIER".
-- **Phantom System 8** (the second original skin): menu bar and ghost menu, with Numbers Station, Read On Air, Shelters, the Newsflash seal inspector and every other app except the Haunted City, which stays on GhostOS 98. Signal Lost fills the screen when the connection drops and lists what still works offline.
-- **Haunted City:** a seeded blackout simulator on the real street layout of Bakewell, Derbyshire (OpenStreetMap), with fictional places and events. 2,000 residents pass the signed P300 by sound and QR posters, and forged pages are rejected by the same seal check the app uses. The 90-second challenge has stars and a debrief. The shipped poster spots reach 90.4% of residents, passing 90% at 1:23.
-- **VHS dual boot:** choose tape A (GhostOS 98) or tape B (Phantom System 8). Swapping tapes plays a rewind, and the page you had open comes with you. The Plain mood and reduced motion turn the effects off: no scanlines, no static, and a still card instead of the rewind.
-- **GhostPilot** (phones): a launcher for every app except the Haunted City, with Listen/Send, the Receiver, the Operator, the Mailbag swap and the QR tools laid out for a small screen.
+- **Offline first:** a build-time service worker caches the whole app (about 890 KB), so it keeps working in airplane mode, even after a reload. The first load is 126 KB gzipped, within the 150 KB budget.
+- **Opening intro** (a plain visit to `/`; deep links skip it): VHS tracking noise, the AETHZYR / GHOST SIGNAL title flickering in at 2 dips a second (safety.md allows 3), static fading to our own test card, then "Searching for a signal..." and "SIGNAL FOUND". Any key or tap skips it. It plays in full on the first visit and for 2 seconds after that, and it is a still card with reduced motion or the Plain mood. It never plays sound by itself; the "♪ Sound" button turns on a soft hum. Meanwhile the edition, the sound modem and the fonts load, so the boot screen doesn't wait. `?screen=OSIntro` shows it on purpose.
+- **VHS dual boot:** AETHZYR above GHOST SIGNAL. Choose tape A (GhostOS 98) or tape B (Phantom System 8). Each tape has a plain-text "inspired by" caption, and a tribute note says both skins are original and not affiliated with either company. `safety.md` allows exactly those three lines, on the boot screen and nowhere else, so the skins themselves use no vendor names, logos, fonts or sounds. Swapping tapes plays a rewind, and the page you had open comes with you. **Sign Off Air…** (Haunt menu or ghost menu) ejects the tape back to the boot screen. The Plain mood and reduced motion turn the effects off: no scanlines and no static, and a still card replaces the rewind.
+- **Fits any screen:** the desktops, boot screen and rewind sit on a 1440 px stage scaled evenly to the window (16:10 to 16:9, letterboxed beyond that), so nothing is cut off and the page never scrolls. Windows stay on the desktop and scroll inside when tall. Readable text is at least 15 px (14.2 px on screen at 1366 × 768). Screens narrower than 768 px get GhostPilot.
+- **GhostOS 98 desktop** (original skin): VHS frame, draggable windows, taskbar and Haunt menu. It has:
+  - My Receiver;
+  - the Operator, which answers offline, only from signed pages, and cites them;
+  - the Telegram Office, I'm Safe (welfare radiogram) and Pass It On (relay chain and expiry candle);
+  - the Morse Beacon, Poster Maker, QR Scanner, Mailbag and The Station;
+  - Ghost Broadcast;
+  - Setup (area, language, test card, practice drill);
+  - the Haunted City and Dial-Up "NO CARRIER".
+  The Haunt menu's **Run Drill…** starts a fresh Light Up the Town drill. The **Graveyard** icon opens the Mailbag, where expired pages rest under Stale.
+- **Phantom System 8** (the second original skin): menu bar and ghost menu, with Numbers Station, Read On Air, Shelters, the Newsflash seal inspector, Ghost Broadcast and every other app except the Haunted City, which stays on GhostOS 98. Signal Lost fills the screen when the connection drops and lists what still works offline.
+- **Haunted City:** a seeded blackout simulator on the real street layout of Bakewell, Derbyshire (OpenStreetMap), with fictional places and events. 2,000 residents pass the signed P300 by sound and QR posters, and forged pages are rejected by the same seal check the app uses. Its game is the Light Up the Town drill (below). The shipped poster spots reach 90.4% of residents, passing 90% at 1:23.
+- **Ghost Broadcast:** an original old television that shows the signed pages. Details are below.
+- **GhostPilot** (phones): a launcher for every app except the Haunted City, with Listen/Send, the Receiver, the Operator, the Mailbag swap, the QR tools and Ghost Broadcast, laid out for a small screen.
 
 The demo issuer key is in `src/demo/demo-keys.ts` on purpose, so anyone can rebuild the edition. Pages it signs are always treated as demo pages, never as real alerts. A real issuer would keep its private key out of the repo.
+
+## Light Up the Town: the 90-second drill
+**The goal:** the town is dark. Place 3 QR posters so the signed flood warning (P300) reaches 90% of the 2,000 residents in 90 seconds. Forged pages will try to spread.
+
+**How to play:**
+1. Press **▦ Place QR poster**, then click the map. You have 3, and each one lights up the streets around it.
+2. Press **▶ Run** to start the 90-second clock. **Pause** stops it and **Reset** starts the town again.
+3. Watch the reach. The counter shows how many residents hold the signed warning.
+
+**How it works:** residents pass the warning phone to phone by sound, and anyone who walks past a poster scans it. The town's 14 cell towers all fail within the first 30 seconds, so after that only phones and posters carry the warning. Use **⚠ Inject forged page** to drop a fake P300 into a district: every phone checks the seal, so the fake is rejected and never passed on.
+
+**The score:** the percentage is the share of residents holding the genuine, signed warning when the 90 seconds run out. Stars come from how fast the town reached 90%: ★★★ within 60 s, ★★ within 75 s, ★ within 90 s, otherwise none. Forged copies stopped by the seal check never count. The Operator's debrief comes from that run's numbers, offline. It names the biggest group still waiting and the landmark where the next poster would help most.
+
+**Where to find it:** the chip under PRESS START on the boot screen describes it. Haunt menu → **Run Drill…** starts a fresh one, and so does `?screen=OS98Drill`. The first time, a 3-step how-to explains the controls. `?screen=OS98Challenge` shows a finished run's results. It is a simulation, labelled SIMULATION · FICTION, on a real street layout with fictional places and people.
+
+## Ghost Broadcast: old TV, new news
+An original CRT television (wooden cabinet, GHOSTVISION plate, channel knob) that shows only the project's own signed pages. It has no real news, broadcasters, logos or footage.
+- **Channel 1, Teletext:** the readable signed pages P100–P399 as a carousel, a new page every 8 s, with the seal line under the set. **Hold this page** pauses it, and **Open P… in the Receiver** jumps there.
+- **Channel 2, News:** an original title card, then a newsreader reading the Read On Air script for P300, with ICAO spelling, line by line through the browser's speech. A ticker runs every page's title and what to do, ending with the DEMO label.
+- **Channel 3, Test card:** our own test card, with the tone off. **♪ Tone** plays a soft 440 Hz sine, checked by the alert-tone guard.
+- **Safety:** the picture rolls only on a channel change, and never while an emergency page is on screen. The roll, scanlines and ticker are off in the Plain mood and with reduced motion. Leaving a channel stops its speech or tone.
+- It is in the Haunt menu, the ghost menu and the GhostPilot launcher, and at `?screen=Broadcast`, `P8Broadcast`, `OS98Broadcast` and `PDABroadcast`.
 
 ## Deep links
 Every reference design in `designs/retro-os/` opens at `/?screen=<name>` with demo data:
@@ -63,7 +112,13 @@ Every reference design in `designs/retro-os/` opens at `/?screen=<name>` with de
 - Phantom System 8: `OSPhantom`, `OSPhantomMore`, `P8Sealed`, `P8OnAir`, `P8Shelters`, `P8Newsflash`, `P8SignalLost`
 - GhostPilot: `PDAHome`, `PDAListen`, `PDATelegram`, `PDAOperator`, `PDASafe`, `PDAMailbag`
 
-Screens with no reference design: `OS98Mailbag`, `OS98Poster`, `OS98Scanner`, `OS98Station`, `PDAPoster`, `PDAScanner`, `PDAStation`. Add `&loopback=forged` to `PDAListen` to see a forged telegram rejected.
+These screens have no reference design:
+- `OSIntro` (the intro) and `OS98Drill` (a fresh drill);
+- `Broadcast`, `OS98Broadcast`, `P8Broadcast` and `PDABroadcast`;
+- `OS98Mailbag`, `OS98Poster`, `OS98Scanner` and `OS98Station`;
+- `PDAPoster`, `PDAScanner` and `PDAStation`.
+
+Add `&loopback=forged` to `PDAListen` to see a forged telegram rejected.
 
 Carrier links: `/#p=…` (what a phone camera opens from a poster) goes to the QR Scanner and checks the page, and `/#inv=…` (a page list) goes to the Mailbag's Give pages panel.
 
@@ -74,7 +129,7 @@ Carrier links: `/#p=…` (what a phone camera opens from a poster) goes to the Q
 4. Phone 1: `/?screen=PDATelegram`, tap **▶ SEND P300 BY SOUND**. Hold the phones about 30 cm apart. One frame takes about 9 seconds.
 5. Phone 2 shows the telegram and **SEAL OK**. Tap **⚠ SEND A FORGED COPY** on phone 1: phone 2 shows **FORGED – REJECTED**.
 
-One device only? Tap **One-phone test (loopback)**, or open `/?screen=PDAListen&loopback=forged`.
+One device only? On the Send tab, tap **One-phone test (loopback)** for SEAL OK, or **One-phone test (forged copy)** for FORGED – REJECTED. The deep link `/?screen=PDAListen&loopback=forged` does the same.
 
 ## Try a Mailbag swap
 1. Phone 2: open the Mailbag, tap **Forget pages on this device**, then **Forget them**, so it starts empty. Don't reload, or the edition comes back from the offline copy.
@@ -121,12 +176,17 @@ These spec tasks are still open in `.kiro/specs/*/tasks.md`:
 - **05 task 9:** the Operator answers in all three skins, but the switchboard and the Phantom card stack from the designs are not built.
 - **06 task 12:** every screen was compared with its design using headless Chrome, not the Chrome DevTools MCP, which is not configured.
 
+Also not built: Ghost Broadcast's optional channel 4 (live Open-Meteo weather and USGS earthquake data). The torch fix from the QA pass, which makes Stop release the camera, has also not been tried on a phone.
+
 ## Screenshots
-Built screens are in `docs/screenshots/built/` and their reference designs, under the same file names, in `docs/screenshots/design/`. All 23 designs have a pair, and `docs/kiro-log.md` lists the differences for each one. Extra built shots:
-- `PDAListen-forged.png`: a forged P300 rejected · `OSAlert-narrow.png`: Clear Channel on a narrow screen · `P8SignalLost-plain.png`: Signal Lost with reduced motion
-- `OS98MailbagGive.png`, `PDAMailbagGive.png`: what a swap would send
-- `OS98Poster.png`, `PDAPoster.png`, `OS98Scanner.png`, `PDAScanner.png`, `OS98Station.png`, `PDAStation.png`, `OS98Mailbag.png`: screens with no design
-- `OS98Poster-P300.pdf` and `OS98Poster-P300-print.png`: the printed A4 poster
+Built screens are in `docs/screenshots/built/` and their reference designs, under the same file names, in `docs/screenshots/design/`. All 23 designs have a pair, and `docs/kiro-log.md` lists the differences for each one. Other screenshots:
+- **The live site** (`docs/screenshots/live/`): `OSBoot.png`, `OS98.png`, `Broadcast.png` and `PDAListen.png`, taken from https://aethzyr.vercel.app.
+- **Fit** (`docs/screenshots/fit/`): the boot screen, GhostOS 98 and Phantom System 8 at 1366 × 768, 1440 × 900, 1920 × 1080 and 390 × 844.
+- **Ghost Broadcast:** `Broadcast-ch1.png`, `Broadcast-ch2.png`, `Broadcast-ch3.png` and `PDABroadcast.png`.
+- **Rejection and calm screens:** `PDAListen-forged.png` (a forged P300 rejected), `OSAlert-narrow.png` (Clear Channel on a narrow screen) and `P8SignalLost-plain.png` (Signal Lost with reduced motion).
+- **What a swap would send:** `OS98MailbagGive.png` and `PDAMailbagGive.png`.
+- **Screens with no design:** `OS98Poster.png`, `PDAPoster.png`, `OS98Scanner.png`, `PDAScanner.png`, `OS98Station.png`, `PDAStation.png` and `OS98Mailbag.png`.
+- **The printed A4 poster:** `OS98Poster-P300.pdf` and `OS98Poster-P300-print.png`.
 
 ## Built with Kiro
 - Steering: `.kiro/steering/`
@@ -142,3 +202,6 @@ MIT, see `LICENSE`.
 - Fonts: VT323, Silkscreen, Pixelify Sans, Big Shoulders Display, Mr Dafoe, IBM Plex Mono (SIL Open Font License 1.1), Permanent Marker and Special Elite (Apache 2.0). Self-hosted; see `public/fonts/README.md`.
 - Data over sound: [ggwave](https://github.com/ggerganov/ggwave) (MIT).
 - QR codes: [qrcode](https://github.com/soldair/node-qrcode) (MIT) draws them, and [jsQR](https://github.com/cozmo/jsQR) (Apache 2.0) reads them.
+- Sound: every tone is synthesised in the browser and is our own. This covers the sign-on chime, the Morse beep, the intro hum (98 and 147 Hz) and the test-card tone (440 Hz). There are no recordings, and every tone passes the guard that blocks the EAS, WEA and weather-radio alert tones.
+- Pictures: the two desktop skins, the test card, the Ghost Broadcast set and its title card, the icons and the cassettes are all original drawings made for this project.
+- Built with [Kiro](https://kiro.dev) and hosted on [Vercel](https://vercel.com).

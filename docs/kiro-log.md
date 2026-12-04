@@ -740,3 +740,24 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
   - the WASM sound modem decodes the signed P300 (SEAL OK).
   Then Chrome restarts with the same profile and `--host-resolver-rules=MAP * ~NOTFOUND`, so no hostname resolves, the service worker's included (the test confirms example.com fails). In that state the P300 telegram loads from the cache, the loopback still gives SEAL OK, the forged copy is rejected, and OSAlert opens Clear Channel.
   Screenshots are in `docs/screenshots/live/`. `withChrome()` gained `fresh` and `keep`, so one profile can carry across two runs.
+## 2026-12-04 · Finish · README, kiro-usage, specs
+- **README.md:**
+  - The live URL.
+  - New features: the opening intro, the boot screen's captions, the stage that fits any screen, Run Drill, Sign Off Air and the Graveyard.
+  - A section that explains the Light Up the Town drill: the goal, how to play, how the score and stars work, and where to open it.
+  - A Ghost Broadcast section.
+  - The new deep links and browser checks, and the one-phone forged test.
+  - The screenshot folders (`fit/`, `live/`, Broadcast).
+  - The Deploy section.
+  - Credits for the synthesised tones and the original drawings.
+  - "Not built yet" now also lists channel 4 and the torch fix that hasn't been tried on a phone.
+  The README does not repeat the vendor names; `safety.md` allows them only on the boot screen.
+- **docs/kiro-usage.md:**
+  - 131 tests in 39 files, and 57 properties generating 28,412 cases, with 06 P6 added to the table.
+  - 53 of 63 tasks.
+  - The QA pass, the Vercel finding, and the fit, drill, intro, Broadcast and live checks.
+  - Hook counts: related-tests 103 firings with 15 FAIL, and the reminder 21.
+  - `safety.md`'s one change.
+- **docs/spec-refinement.md:** Sign Off Air as a shell action.
+- **Spec tasks:** none to tick. Task 06-13 was ticked with Ghost Broadcast. The 10 open tasks are still open, and none of this finish work completes one.
+- The fit screenshots were refreshed from the final build; the fit check passes all 12.

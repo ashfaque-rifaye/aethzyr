@@ -1,17 +1,19 @@
 # How Kiro was used to build Ghost Signal
 
-Everything here was built in Kiro between 3 and 4 December 2026. The full, dated build log is `docs/kiro-log.md`, and every command-hook firing is in `docs/hook-log.md` (times in UTC; the build machine was on UTC+5:30).
+Everything here was built in Kiro between 3 and 4 December 2026, and deployed to https://aethzyr.vercel.app. The full, dated build log is `docs/kiro-log.md`, and every command-hook firing is in `docs/hook-log.md` (times in UTC; the build machine was on UTC+5:30).
 
 ## At a glance
 | Measure | Value |
 |---|---|
 | Steering files | 4 in `.kiro/steering/` (a fifth, temporary one was deleted at the finish) |
-| Specs | 6 in `.kiro/specs/`, with 52 of 62 tasks done |
+| Specs | 6 in `.kiro/specs/`, with 53 of 63 tasks done |
 | Agent hooks | 7 in `.kiro/hooks/` |
-| Tests | 127 in 38 files, all passing |
-| Property-based tests (fast-check) | 56, generating 27,412 cases per full run; every draft property has one |
+| Tests | 131 in 39 files, all passing |
+| Property-based tests (fast-check) | 57, generating 28,412 cases per full run; every draft property has one |
 | Bugs caught by property tests | 7 (below), each logged with its counterexample before the fix |
 | Reference screens with a built match | 23 of 23, each with a screenshot pair |
+| Headless-Chrome checks | 10 scripts in `scripts/dev/`; the QA pass presses every button on all 35 deep links (1,895 presses, no console errors) and runs 48 flow checks |
+| Live site | https://aethzyr.vercel.app, checked online and with no network (14 of 14) |
 
 ## Steering
 | File | Role | What changed from the draft |
@@ -19,7 +21,7 @@ Everything here was built in Kiro between 3 and 4 December 2026. The full, dated
 | `product.md` | What we build and why | Outage figures corrected against FCC reports (over 95% for Maria; 74% for the affected North Carolina counties after Helene). Added the build priority order, a glossary (seal check vs sealed page), human approval before signing, and "safety.md wins". |
 | `tech.md` | Stack, budgets, rules | ECDSA P-256 only (Ed25519 removed so every receiver can check every page). Approved dev dependencies listed. The 150 KB first-load budget is compressed. Core code never reads the clock. The Operator's optional LLM call never sends location or keys. The build-process rules: log counterexamples before fixing. |
 | `structure.md` | Folders and conventions | Added `/scripts/` (hook scripts) and `/docs/`. Property tests are named `<spec>, Property N`. `/?screen=<design>` deep links. |
-| `safety.md` | Rules that are never broken | Copied byte for byte (same SHA-256 as the draft). |
+| `safety.md` | Rules that are never broken | Copied byte for byte from the draft. One change at the finish, at your request: the boot screen may show exactly three plain-text lines (an "inspired by" caption under each tape and the tribute note) and they may appear nowhere else. |
 | `local-environment.md` | Temporary, now deleted | Drive C: was full, so npm caches and temp files went to `.cache/` on D:. Deleted at the finish, at your request. |
 
 ## Specs, and what changed while building
@@ -32,7 +34,7 @@ The plan was to refine each draft with Kiro's spec workflow (EARS requirements, 
 | 03-relay-protocol | Mailbag rules, merge, eviction, family sealing, radiograms, IndexedDB storage, the swap (page list and sound bundle) | Merge keeps the maximum under a total order, so it is idempotent, commutative and associative. Sealing binds the page number. Rows are compressed before encryption. The swap got its own properties (9 and 10, now in the design), and the two properties added earlier became 11 and 12. The Mailbag groups are defined. A swapped page keeps its hop count and relay chain. | 8 of 8, plus 4 added |
 | 04-haunted-city | Seeded 2,000-agent simulator on real OpenStreetMap streets, canvas, challenge, debrief | The street layout of Bakewell, Derbyshire, bundled as a 5 KB module (not raw GeoJSON), credited on the map. Fictional place names are pinned to real junctions, and the districts follow the river. Phones alone reach about 81% in 90 s, so the posters decide the game, and the pins were moved so the challenge can be won (90.4%, 90% at 1:23). The sim uses the app's relay rule and the real seal-check results, and posters obey the seal check. | 7 of 7, plus 1 added |
 | 05-editor-and-operator | The Operator (offline, extractive, cited). The Ghost Editor: sentence IDs, extraction, the traceability gate, page and telegram composer, approval, and The Station screen. The radiogram writer (I'm Safe) and the check that guards sealing. | The editor runs offline: a rule-based extractor replaces the LLM call, and the validator still gates every fact. A person approves a draft with a command that stores the SHA-256 of the exact page and telegram; the signer refuses anything unapproved or changed. Answers copy sentences from signed pages rather than generating them, and skip expired pages (found by a property test). Only accepted radiogram text is sealed. | 6 of 6, plus 1 added, a second (adversarial) test of P1 and a writer test of P6 |
-| 06-retro-os-shell | Window manager, VHS frame, VCR boot, rewind, GhostOS 98, Phantom System 8, GhostPilot, Clear Channel takeover, Signal Lost, Setup | One app registry feeds the Haunt menu, the ghost menu, the GhostPilot launcher and the deep links. Each app gets its chrome from one `Window` component. Signal Lost is a full-screen takeover, always below Clear Channel. Deep links for all 23 designs. Only pages signed by a non-demo key count as real alerts. The open page lives in the shell, so it survives a tape swap. Clear Channel takes over when an emergency page for this area arrives. The Plain mood or reduced motion renders no effects at all. | 5 of 5 |
+| 06-retro-os-shell | Window manager, VHS frame, VCR boot, rewind, GhostOS 98, Phantom System 8, GhostPilot, Clear Channel takeover, Signal Lost, Setup, the opening intro, Ghost Broadcast | One app registry feeds the Haunt menu, the ghost menu, the GhostPilot launcher and the deep links. Each app gets its chrome from one `Window` component. Signal Lost is a full-screen takeover, always below Clear Channel. Deep links for all 23 designs. Only pages signed by a non-demo key count as real alerts. The open page lives in the shell, so it survives a tape swap. Clear Channel takes over when an emergency page for this area arrives. The Plain mood or reduced motion renders no effects at all. At the finish: a 1440 px stage scaled to any window, the intro, Ghost Broadcast (task 13, with Property 6), and Sign Off Air (a shell `eject`, covered by P3 and P4). | 5 of 5, plus 1 added |
 
 ## Every property test
 Names match `<spec>, Property N` so each result traces back to its spec. "Runs" is fast-check's `numRuns`: the number of generated cases each time the suite runs.
@@ -96,6 +98,7 @@ Names match `<spec>, Property N` so each result traces back to its spec. "Runs" 
 | 06 | P4 a genuine, fresh emergency page for this area that arrived, or a page that was opened, shows until closed, whatever the windows, tape and rewind do | 500 | – |
 | 06 | P5 with the Plain mood or reduced motion, no scanlines, static or moving rewind is rendered | 60 | – |
 | 06 | P5 (CSS, not fast-check) the only CSS animations over 200 ms are on effects a calm shell never renders | every stylesheet | – |
+| 06 | P6 (added) the Teletext carousel shows every page in order, wraps from the last to the first, and never skips one | 1,000 | – |
 
 ### Bugs the property tests caught
 1. **Radiogram text lost a real word** (03 P7). Counterexample `[["X"], " "]`, seed `1425545486`. `radiogramText()` removed every trailing "X" token, not just the one made from a final full stop.
@@ -130,22 +133,46 @@ Some property failures were test problems, not bugs:
 - **`publish()`** refused a P310 edit whose row reached 42 characters, so the page budget works.
 - **Vitest with 15 workers** ran out of memory on the build machine. It is capped at 4.
 - **A test run before the Step G commit** failed once and never reproduced (three clean runs after). Since then test output is saved and commits check the exit code first.
+- **The QA pass** (`scripts/dev/qa-check.mjs`) presses every button on all 35 deep links and runs 48 flow checks. The full list is in `docs/kiro-log.md`. It found:
+  - four controls that did nothing: Run Drill… and Sign Off Air… in the Haunt menu, and the Graveyard icon on both tapes;
+  - no way to show FORGED – REJECTED on one phone except a deep link;
+  - Copy link failing silently when the clipboard is blocked;
+  - an uncaught "Cannot close a closed AudioContext" in Read On Air's level meter, which could also open a second microphone.
+  Reading every other place that closes audio then found more:
+  - the Morse Beacon opened a new audio context every 30 s and never closed the old ones;
+  - Stop left the torch's camera on;
+  - the sound listener could free its decoder twice;
+  - a microphone granted after its window had closed stayed on.
+  All of these are fixed.
+- **The Vercel deploy** found, before the first upload, that the CLI ignores `.gitignore`. It would have sent the 1.8 GB `.cache/` and the private notes. `.vercelignore` cut the upload to 1.4 MB. `scripts/dev/live-check.mjs` then checked the live site online, and again with no hostname resolving at all.
+- **The fit check** (`scripts/dev/fit-check.mjs`) screenshots the boot screen and both desktops at 1366 × 768, 1440 × 900, 1920 × 1080 and 390 × 844. It fails if anything is cut off or readable text is under 14 px on screen. **The drill, intro and Ghost Broadcast checks** press every control of those screens. The first phone screenshot of Ghost Broadcast showed its CH 1 label over the Teletext header.
+- **06 P3's coverage guard** failed once during the intro work: 249 tapes swapped, against a floor of 250 out of 1,000 runs. The property held, but the floor sat right at its expected value, so it is now 150. Adding Sign Off Air kept it safe: eject has weight 1 of 21, so most runs still end on a desk.
 
 ## Hooks, and when they fired
 | # | Trigger | Action | Fired | What happened |
 |---|---|---|---|---|
-| 1 | File saved in `src/core/**` | `vitest related --run <file>` | 101 times, 14 FAIL | 57 firings found no test importing the file yet, mostly because the source was saved before its tests were written. The first FAIL exposed a bug in the hook itself: Kiro starts hooks from `d:\`, Vite records paths as `D:\`, and `vitest related` matches paths case-sensitively. Fixed in `scripts/hooks/hook.mjs`. Five FAILs came while fixing the ggwave modem (17:43–17:47 UTC on 3 Dec), and one on `operator.ts` mid-fix (18:53:14), with a pass 4 s later. Two on `mailbag.ts` (20:33 UTC) had no failing test: Vitest exited with an error, and one run got through only 9 of 19 tests. Three on `inventory.ts` and `bundle.ts` (03:34 UTC on 4 Dec) had 2 of the 3 swap tests failing while those codecs were being edited, and all 3 passed at 03:38. The build log has no counterexample for that run, so which property failed is not recorded. Two on `sim.ts` (04:00:53–54 UTC) came during a burst of edits and passed 1.4 s later. |
+| 1 | File saved in `src/core/**` | `vitest related --run <file>` | 103 times, 15 FAIL | 57 firings found no test importing the file yet, mostly because the source was saved before its tests were written. The first FAIL exposed a bug in the hook itself: Kiro starts hooks from `d:\`, Vite records paths as `D:\`, and `vitest related` matches paths case-sensitively. Fixed in `scripts/hooks/hook.mjs`. Five FAILs came while fixing the ggwave modem (17:43–17:47 UTC on 3 Dec), and one on `operator.ts` mid-fix (18:53:14), with a pass 4 s later. Two on `mailbag.ts` (20:33 UTC) had no failing test: Vitest exited with an error, and one run got through only 9 of 19 tests. Three on `inventory.ts` and `bundle.ts` (03:34 UTC on 4 Dec) had 2 of the 3 swap tests failing while those codecs were being edited, and all 3 passed at 03:38. The build log has no counterexample for that run, so which property failed is not recorded. Two on `sim.ts` (04:00:53–54 UTC) came during a burst of edits and passed 1.4 s later. One on `tones.ts` (08:25 UTC) came while Ghost Broadcast's tests were being written: 1 of 31 related tests failed. The full run before that commit passed, and the hook log does not record which test it was. |
 | 2 | File saved in `public/pages/**` or `src/core/page/**` | `scripts/check-pages.ts` | 6 times | 5 skipped before the script existed, then 1 pass (all 6 pages within budget). No later edit touched `src/core/page/`, and `sign:pages` writes `public/pages/` outside the editor, which fires no save hook. `npm run check:pages` was run by hand instead. |
-| 3 | File saved in `src/ui/**` | Agent prompt: check the file against `safety.md` | On every UI save (prompt hooks aren't written to the hook log) | Caught: the vendor names "Finder", "Control strip" and "platinum"; the vendor font "Courier New" and `system-ui` stacks; `role="alert"` on error messages; too-fast live-region updates; Morse loops that could overlap and double the flash rate; contrast failures (dimmed Teletext, the status pill, disabled icons, Phantom stripes, the speed menu, the rewind OSD, shelter status words on the GhostPilot LCD at 2.8:1, placeholder text at about 3:1); 22 px rocker targets; a non-inert background behind Clear Channel; missing DEMO labels on the forged-page dialog, Operator answers and the Shelters window. All fixed. |
-| 4 | Prompt submitted | Adds the core-constraints reminder | 18 times | Once per message. |
+| 3 | File saved in `src/ui/**` | Agent prompt: check the file against `safety.md` | On every UI save (prompt hooks aren't written to the hook log) | Caught: the vendor names "Finder", "Control strip" and "platinum"; the vendor font "Courier New" and `system-ui` stacks; `role="alert"` on error messages; too-fast live-region updates; Morse loops that could overlap and double the flash rate; contrast failures (dimmed Teletext, the status pill, disabled icons, Phantom stripes, the speed menu, the rewind OSD, shelter status words on the GhostPilot LCD at 2.8:1, placeholder text at about 3:1); 22 px rocker targets; a non-inert background behind Clear Channel; missing DEMO labels on the forged-page dialog, Operator answers and the Shelters window. All fixed. During the finish it was checked after every save: the stage, boot screen, intro, drill, Ghost Broadcast and QA fixes. It found nothing more to fix: the intro flicker (2 a second) and the Broadcast roll had been designed to the rule first. |
+| 4 | Prompt submitted | Adds the core-constraints reminder | 21 times | Once per message. |
 | 5 | Spec task completed | Agent prompt: update the README | 0 | Tasks were ticked with `scripts/dev/tick-tasks.mjs`, not through Kiro's task status, so the hook never fired. The README was updated by hand. |
 | 6 | Before a Chrome DevTools MCP call | Names the matching design | 0 | The MCP server isn't configured (below). |
 | 7 | Prompt starting "sign edition" | Ghost Editor, then signer, then verifier | 0 | The prompt is a person's approval, so only you can send it, and nobody did. With the Ghost Editor built, the same three steps were run by hand and work end to end, including refusing a draft changed after approval. |
 
 ## MCP
 The Chrome DevTools MCP server was **not** configured: writes to `.kiro/settings/` were blocked by the permission rules, and the config was handed over for you to add. Instead:
-- `scripts/dev/screens.ps1` takes headless Chrome screenshots of each built screen and its reference design at the design's own size. 36 built and 23 design screenshots, plus the printed poster as a PDF, are in `docs/screenshots/`, and every comparison and list of differences is in `docs/kiro-log.md`.
-- `scripts/dev/offline-check.mjs`, `scripts/dev/mailbag-check.ts` and `scripts/dev/poster-print.mjs` drive Chrome over the DevTools protocol directly: the airplane-mode demo with no network, IndexedDB storage and forged-page refusal, and the A4 poster print.
+- `scripts/dev/screens.ps1` takes headless Chrome screenshots of each built screen and its reference design at the design's own size. They are in `docs/screenshots/`, and every comparison and list of differences is in `docs/kiro-log.md`:
+  - 41 built and 23 design screenshots, plus the printed poster as a PDF;
+  - 12 fit screenshots;
+  - 4 of the live site.
+- Nine scripts drive Chrome over the DevTools protocol directly, sharing `scripts/dev/lib/chrome.mjs`:
+  - `offline-check.mjs`: the airplane-mode demo with no network;
+  - `mailbag-check.ts`: IndexedDB storage and forged-page refusal;
+  - `poster-print.mjs`: the A4 poster print;
+  - `fit-check.mjs`: the screen fit;
+  - `drill-check.mjs`, `intro-check.mjs` and `broadcast-check.mjs`: those screens;
+  - `qa-check.mjs`: the QA pass;
+  - `live-check.mjs`: the deployed site.
 
 Once the MCP server is added to `.kiro/settings/mcp.json`, hook 6 will start supplying the matching design before each screenshot.
 
@@ -154,6 +181,6 @@ Two Kiro workflows ran first: spec refinement with toolchain setup in parallel, 
 
 ## Still to do
 - Fold the build decisions in `docs/spec-refinement.md` and `docs/kiro-log.md` back into `.kiro/specs/*`, and rewrite the criteria in EARS form.
-- The 10 open spec tasks listed under "Not built yet" in `README.md`.
+- The 10 open spec tasks listed under "Not built yet" in `README.md`, plus Ghost Broadcast's optional channel 4 (live weather and earthquake data).
 - Add the Chrome DevTools MCP server, so hook 6 runs.
 - P301, the evening update, is ready for a person to approve and sign.
