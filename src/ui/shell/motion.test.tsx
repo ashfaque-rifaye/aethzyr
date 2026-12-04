@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { SignalLostApp } from '../apps/signallost/App.tsx';
 import type { AppCtx } from '../apps/types.ts';
+import { Intro } from './Intro.tsx';
 import { CALM_MAX_MS, EFFECT_CLASSES, isCalm } from './motion.ts';
 import { Rewind } from './Tapes.tsx';
 import type { TapeId } from './Tapes.tsx';
@@ -43,6 +44,8 @@ function Screen({ mood, tape, from, frozen, lost, osd }: { mood: Mood; tape: str
         {lost ? <SignalLostApp ctx={ctx} /> : <p>desktop</p>}
       </VhsFrame>
       <Rewind from={from} to={from === 'A' ? 'B' : 'A'} mood={mood} frozenAt={frozen} onDone={() => undefined} />
+      {/* The intro's first, full version: the one with the most effects. */}
+      <Intro mood={mood} seen={false} onDone={() => undefined} />
     </>
   );
 }
@@ -100,7 +103,7 @@ describe('06-retro-os-shell · reduced motion', () => {
     expect(effectsIn(container)).toEqual([...EFFECT_CLASSES]);
   });
 
-  it('06-retro-os-shell, Property 5: with the Plain mood or reduced motion, no scanlines, static or moving rewind is rendered, and nothing is animated inline', () => {
+  it('06-retro-os-shell, Property 5: with the Plain mood or reduced motion, no scanlines, static, flicker or moving rewind is rendered (frame, rewind, Signal Lost, intro), and nothing is animated inline', () => {
     fc.assert(
       fc.property(
         fc.oneof(
@@ -126,6 +129,17 @@ describe('06-retro-os-shell · reduced motion', () => {
       ),
       { numRuns: 60 },
     );
+  });
+
+  it('the intro title flickers at most 3 times a second (safety.md)', () => {
+    const css = readFileSync(join(process.cwd(), 'src', 'ui', 'shell', 'intro.css'), 'utf8');
+    const rule = /\.intro-flicker\s*\{[^}]*animation:\s*intro-flicker\s+([\d.]+)s/.exec(css);
+    const frames = /@keyframes intro-flicker\s*\{([\s\S]*?)\n\}/.exec(css);
+    expect(rule && frames).toBeTruthy();
+    const seconds = Number(rule?.[1]);
+    const dips = (frames?.[1]?.match(/opacity:\s*0\.\d+/g) ?? []).length;
+    expect(dips).toBeGreaterThan(0);
+    expect(dips / seconds).toBeLessThanOrEqual(3);
   });
 
   it(`06-retro-os-shell, Property 5 (CSS): every animation or transition longer than ${CALM_MAX_MS} ms belongs to an effect a calm shell never renders`, () => {

@@ -10,6 +10,7 @@ import { tabForScreen } from './apps/sound/model.ts';
 import type { Tab } from './apps/sound/model.ts';
 import { HauntedDesktop } from './HauntedDesktop.tsx';
 import { ClearChannelProvider, useClearChannel } from './shell/ClearChannel.tsx';
+import { Intro, introSeen } from './shell/Intro.tsx';
 import { initialShell, shellReducer } from './shell/session.ts';
 import { isPhoneWidth } from './shell/stage.ts';
 import { Stage } from './shell/Stage.tsx';
@@ -172,11 +173,19 @@ function Screens() {
   const { screen, loopback } = readParams();
   // Tape, rewind, mood and the open page live here, above both desktops, so they survive a swap.
   const [shell, dispatch] = useReducer(shellReducer, screen, (s) => initialShell(s, defaultMood()));
+  // The intro plays before the boot screen on a plain visit (deep links go straight to their screen).
+  const [intro, setIntro] = useState(() => !screen || screen === 'OSIntro');
+  const [seen] = useState(introSeen);
+  const endIntro = useCallback(() => setIntro(false), []);
   const finishRewind = useCallback(() => dispatch({ type: 'rewound' }), []);
   const setMood = useCallback((mood: Mood) => dispatch({ type: 'mood', mood }), []);
   const setPage = useCallback((page: number) => dispatch({ type: 'page', page }), []);
   // Phones and narrow windows get GhostPilot: the desktop tapes would be too small to read there.
   const phone = screen?.startsWith('PDA') || isPhoneWidth(window.innerWidth);
+  if (intro) {
+    const opening = <Intro mood={shell.mood} seen={seen} phone={phone} onDone={endIntro} />;
+    return phone ? opening : <Stage>{opening}</Stage>;
+  }
   if (phone) return <PilotSound screen={screen} loopback={loopback} />;
   return <Stage>{desktopView()}</Stage>;
 

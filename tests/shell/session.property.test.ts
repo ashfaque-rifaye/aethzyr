@@ -45,8 +45,8 @@ describe('06-retro-os-shell · switching tapes', () => {
       }),
       { numRuns: 1000 },
     );
-    // Not vacuous: most runs really swap tapes.
-    expect(switched).toBeGreaterThan(250);
+    // Not vacuous: about a quarter of runs really swap tapes (on a desk, switching to the other tape).
+    expect(switched).toBeGreaterThan(150);
   });
 
   it('06-retro-os-shell, Property 3 (Swap Tape button): any run of swaps and rewinds keeps the open page and the mood, and each finished rewind flips the tape', () => {

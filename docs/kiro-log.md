@@ -622,3 +622,33 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
   - a full run at 60× opens the results with the explanation;
   - no console errors.
   All 23 steps pass, and the fit check passes for `OSBoot`, `OS98Drill` and `OS98Challenge` at 1366 × 768 and 1440 × 900.
+## 2026-12-04 · 06-retro-os-shell · The opening intro
+- `src/ui/shell/Intro.tsx` and `intro.css` run before the boot screen on a plain visit to `/`; deep links skip it, and `?screen=OSIntro` shows it on purpose. The full intro takes 10 s:
+  - a dark screen with VHS tracking noise (three soft bands) over static;
+  - the AETHZYR / GHOST SIGNAL title flickering in;
+  - from 4 s to 7.5 s, a slow fade from the static to our own test card (the Setup test card);
+  - a typed "Searching for a signal..." and then "SIGNAL FOUND".
+- Rules:
+  - Any key, click or tap skips it, and it says "press any key to skip". Tab, modifiers, and Enter or Space on its one button do not skip, so keyboard users can reach the button.
+  - It plays in full on the first visit only; after that it is a 2-second version.
+  - With reduced motion or the Plain mood it is a still title card for 2 seconds.
+  - The DEMO / FICTION label is always on screen.
+- Flash safety:
+  - The title dips 6 times in 3 s, only to 45% opacity, which is 2 a second. A new test reads `intro.css` and fails if the flicker goes over 3 a second.
+  - Each tracking band crosses the screen every 3 s, offset by 1 s, so a band passes any point once a second.
+  - The static fades out once.
+  - All of these effects are in `EFFECT_CLASSES`, so 06 Property 5 now also checks that a calm intro renders none of them, and its CSS check covers `intro.css`.
+- The hum is two low sines, 98 and 147 Hz (G2 and D3), through a 400 Hz low-pass, faded in and out. They live in `HUM_HZ` in `src/core/carriers/sound/tones.ts` and go through `assertSafeTones`; 02 Property 9 now checks them too.
+  - Browsers block sound before the first gesture, and the first gesture skips the intro. So the intro has a "♪ Sound off / on" button that turns the hum on without skipping. The hum never starts by itself, which also keeps autoplay warnings out of the console.
+- While the intro plays, `src/ui/preload.ts` loads and seal-checks the edition, and fetches the sound-modem and QR chunks and the fonts, so the boot screen and the first app don't wait.
+- `scripts/dev/intro-check.mjs` checks all 18 steps in headless Chrome:
+  - the first visit plays in full, with the DEMO label and the skip line;
+  - "Searching for a signal..." then "SIGNAL FOUND", and the boot screen after about 10 s;
+  - the edition, the sound modem and the QR chunk were fetched during the intro;
+  - the second visit gets the 2-second version;
+  - a key or a click skips it, and the sound button does not;
+  - with reduced motion it is the still card, with no static, bands or flicker;
+  - deep links skip it, and a phone gets a full-screen version that leads to GhostPilot;
+  - no console errors.
+  `scripts/dev/lib/chrome.mjs` is the shared headless-Chrome helper for the newer checks.
+- During the item-4 test run, 06 P3's coverage guard failed once: "expected 249 to be greater than 250". The property itself held in every run. A run switches tapes only when the state it reaches is on a desk and the target is the other tape, which is about 25–30% of runs, so a floor of 250 out of 1,000 sat right at the edge. The floor is now 150, which still proves the property is not vacuous.
