@@ -89,7 +89,7 @@ export function StationApp({ ctx }: { ctx: AppCtx }) {
         </section>
         <section className="station-crt" aria-label="CRT: the draft page">
           <p className="station-unsigned">UNSIGNED DRAFT · receivers reject it until it is signed</p>
-          <TeletextPage page={d.page} size={ctx.variant === 'pilot' ? 12 : 13} />
+          <TeletextPage page={d.page} size={ctx.variant === 'pilot' ? 14 : 15} />
         </section>
         <section className="gs-panel station-lamps" aria-label="Check lamps">
           <div className="gs-label">Check lamps</div>

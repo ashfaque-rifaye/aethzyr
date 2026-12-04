@@ -13,7 +13,7 @@ export function DialUpApp({ onListen }: { onListen: () => void }) {
 
   return (
     <div>
-      <div style={{ display: 'flex', gap: 12, padding: '10px 8px', fontSize: 14, alignItems: 'center' }}>
+      <div style={{ display: 'flex', gap: 12, padding: '10px 8px', fontSize: 15, alignItems: 'center' }}>
         <ModemIcon />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }} aria-live="polite">
           <span>Dialing INTERNET…</span>

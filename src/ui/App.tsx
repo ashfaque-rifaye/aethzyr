@@ -11,6 +11,8 @@ import type { Tab } from './apps/sound/model.ts';
 import { HauntedDesktop } from './HauntedDesktop.tsx';
 import { ClearChannelProvider, useClearChannel } from './shell/ClearChannel.tsx';
 import { initialShell, shellReducer } from './shell/session.ts';
+import { isPhoneWidth } from './shell/stage.ts';
+import { Stage } from './shell/Stage.tsx';
 import { BootScreen, Rewind } from './shell/Tapes.tsx';
 import { defaultMood } from './shell/VhsFrame.tsx';
 import type { Mood } from './shell/VhsFrame.tsx';
@@ -29,7 +31,7 @@ function readParams() {
   const loopback: 'genuine' | 'forged' | null = loop === 'genuine' ? 'genuine' : loop === 'forged' ? 'forged' : null;
   // A poster's QR code opens /#p=<page>: go straight to the scanner, which reads and checks it.
   // Another receiver's page-list code opens /#inv=<list>: go to the Mailbag to swap.
-  const phone = window.innerWidth < 760;
+  const phone = isPhoneWidth(window.innerWidth);
   const linked = hasPageLink(window.location.hash)
     ? phone
       ? 'PDAScanner'
@@ -46,7 +48,11 @@ export function PilotSound({ screen, loopback }: { screen: string | null; loopba
   const [tab, setTab] = useState<Tab>(tabForScreen(screen));
   const [viewer, setViewer] = useState<number | null>(null);
   const [listening, setListening] = useState(false);
-  const [home, setHome] = useState(screen === 'PDAHome' || screen === 'PDAOperator' || !screen);
+  // A desktop deep link opened on a phone (?screen=OS98, OSBoot…) lands on the launcher, unless an
+  // app matches it (OS98Safe opens I'm Safe).
+  const [home, setHome] = useState(
+    screen === 'PDAHome' || screen === 'PDAOperator' || !screen || (!screen.startsWith('PDA') && !appForScreen(screen) && screen !== 'OSAlert'),
+  );
   const [app, setApp] = useState<string | null>(appForScreen(screen)?.id ?? null);
   const clear = useClearChannel();
   // Emergency pages (P300–P399) open in Clear Channel; the viewer keeps the page underneath.
@@ -169,22 +175,26 @@ function Screens() {
   const finishRewind = useCallback(() => dispatch({ type: 'rewound' }), []);
   const setMood = useCallback((mood: Mood) => dispatch({ type: 'mood', mood }), []);
   const setPage = useCallback((page: number) => dispatch({ type: 'page', page }), []);
-  const phone = screen?.startsWith('PDA') || (!screen && window.innerWidth < 760);
+  // Phones and narrow windows get GhostPilot: the desktop tapes would be too small to read there.
+  const phone = screen?.startsWith('PDA') || isPhoneWidth(window.innerWidth);
   if (phone) return <PilotSound screen={screen} loopback={loopback} />;
+  return <Stage>{desktopView()}</Stage>;
 
-  const { view, mood, page } = shell;
-  switch (view.kind) {
-    case 'boot':
-      return <BootScreen onStart={(tape) => dispatch({ type: 'start', tape })} />;
-    case 'rewind':
-      return <Rewind from={view.from} to={view.to} mood={mood} frozenAt={view.frozen} onDone={finishRewind} />;
-    case 'desk': {
-      const swap = () => dispatch({ type: 'swap' });
-      return view.tape === 'A' ? (
-        <HauntedDesktop screen={desktopScreen(screen)} mood={mood} onMood={setMood} onSwitchTape={swap} page={page} onPage={setPage} />
-      ) : (
-        <PhantomDesktop screen={screen} mood={mood} onMood={setMood} onSwitchTape={swap} page={page} onPage={setPage} />
-      );
+  function desktopView() {
+    const { view, mood, page } = shell;
+    switch (view.kind) {
+      case 'boot':
+        return <BootScreen onStart={(tape) => dispatch({ type: 'start', tape })} />;
+      case 'rewind':
+        return <Rewind from={view.from} to={view.to} mood={mood} frozenAt={view.frozen} onDone={finishRewind} />;
+      case 'desk': {
+        const swap = () => dispatch({ type: 'swap' });
+        return view.tape === 'A' ? (
+          <HauntedDesktop screen={desktopScreen(screen)} mood={mood} onMood={setMood} onSwitchTape={swap} page={page} onPage={setPage} />
+        ) : (
+          <PhantomDesktop screen={screen} mood={mood} onMood={setMood} onSwitchTape={swap} page={page} onPage={setPage} />
+        );
+      }
     }
   }
 }

@@ -1,9 +1,8 @@
 /* VHS CRT frame, after designs/retro-os/OS98.dc.html. The scanlines are static (no flicker). */
+/* Fills the scaled stage (stage.ts), never the raw window, so nothing is cropped at any size. */
 .vhs-stage {
-  width: 100vw;
-  height: 100dvh;
-  min-width: 1024px;
-  min-height: 680px;
+  width: 100%;
+  height: 100%;
   padding: 10px;
   background: #07060a;
 }

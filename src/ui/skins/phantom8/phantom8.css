@@ -8,7 +8,7 @@
   inset: 0;
   font-family: var(--font-pixel);
   color: #1a1a1a;
-  font-size: 14px;
+  font-size: 15px;
   color-scheme: light;
 }
 
@@ -93,7 +93,7 @@
   align-items: center;
   gap: 4px;
   color: #ffffff;
-  font-size: 13px;
+  font-size: 15px;
   background: none;
   border: 0;
   min-height: 44px;
@@ -110,11 +110,18 @@
   bottom: 40px;
 }
 
+/* A window never runs past the desktop: past its max height (set inline) the body scrolls. */
 .p8-window {
   position: absolute;
   background: #dedede;
   border: 1px solid #1a1a1a;
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+}
+
+.p8-window > .p8-title {
+  flex: none;
 }
 
 .p8-title {
@@ -138,7 +145,7 @@
   background: #dedede;
   padding: 0 10px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .p8-box {
@@ -162,18 +169,21 @@
 
 .p8-body {
   padding: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
 }
 
 .p8-sub {
   padding: 4px 2px 6px;
-  font-size: 12px;
+  font-size: 15px;
   border-bottom: 1px solid #8a8a8a;
 }
 
 .p8-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 15px;
   background: #ffffff;
 }
 
@@ -217,7 +227,7 @@
   background: #cfcfcf;
   border: 1px solid #1a1a1a;
   border-radius: 0 10px 10px 0;
-  font-size: 12px;
+  font-size: 15px;
   z-index: 810;
 }
 
@@ -262,7 +272,7 @@
   border-radius: 5px;
   background: linear-gradient(180deg, #ffffff, #cfcfcf);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   color: #1a1a1a;
 }
 
@@ -318,7 +328,7 @@
   border-radius: 5px;
   background: linear-gradient(180deg, #ffffff, #cfcfcf);
   font-family: var(--font-pixel);
-  font-size: 14px;
+  font-size: 15px;
   color: #1a1a1a;
 }
 
@@ -337,7 +347,7 @@
 
 .p8 .sound-app .lcd-note,
 .p8 .sound-app .lcd-progress {
-  font-size: 13px;
+  font-size: 15px;
 }
 
 @media (any-pointer: coarse) {

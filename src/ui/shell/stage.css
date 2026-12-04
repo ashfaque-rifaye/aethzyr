@@ -1,0 +1,24 @@
+/* The scaled stage (stage.ts): it always fits the window, so the page itself never scrolls. */
+.stage-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #07060a;
+}
+
+.stage {
+  position: absolute;
+  transform-origin: 0 0;
+}
+
+/* Printing (the QR poster): no scaling, so the sheet prints at its own A4 size. */
+@media print {
+  .stage-viewport {
+    position: static;
+    overflow: visible;
+  }
+  .stage {
+    position: static;
+    transform: none !important;
+  }
+}

@@ -16,7 +16,7 @@ import type { AppCtx } from '../../apps/types.ts';
 import { useClearChannel } from '../../shell/ClearChannel.tsx';
 import { VhsFrame } from '../../shell/VhsFrame.tsx';
 import type { Mood } from '../../shell/VhsFrame.tsx';
-import { useTitleBar } from '../../shell/Window.tsx';
+import { useTitleBar, windowBox } from '../../shell/Window.tsx';
 import type { WindowProps } from '../../shell/Window.tsx';
 import { deskReducer, EMPTY_DESK } from '../../shell/windows.ts';
 import type { AppId, Desk } from '../../shell/windows.ts';
@@ -40,13 +40,17 @@ function metaOf(id: P8App): { title: string; width: number; x: number; y: number
   return app ? { title: app.title, width: app.width, x: app.x, y: app.y + 16 } : { title: id, width: 480, x: 200, y: 72 };
 }
 
+/** The status strip sits 30 px above the bottom edge: windows stop above it. */
+const P8_RESERVE = 70;
+
 function P8Window(props: WindowProps) {
   const bar = useTitleBar(props);
+  const box = windowBox(props.x, props.y, props.width, props.bounds, P8_RESERVE);
   const titleId = `p8-title-${props.id}`;
   return (
     <section
       className={`p8-window${props.focused ? ' is-focused' : ''}`}
-      style={{ left: props.x, top: props.y, width: props.width, zIndex: 10 + props.z }}
+      style={{ left: box.left, top: box.top, width: props.width, maxHeight: box.maxHeight, zIndex: 10 + props.z }}
       role="region"
       aria-labelledby={titleId}
       onPointerDownCapture={() => !props.focused && props.onFocus()}

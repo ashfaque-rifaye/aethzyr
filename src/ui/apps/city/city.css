@@ -27,7 +27,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .city-knobs label {
@@ -89,7 +89,7 @@
 .city-label--bl {
   right: 8px;
   top: 6px;
-  font-size: 14px;
+  font-size: 15px;
   pointer-events: auto;
 }
 .city-label--bl a {
@@ -208,7 +208,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .challenge-run strong {
@@ -234,13 +234,13 @@
 .challenge-debrief-head {
   font-family: var(--font-pixel);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 15px;
   border-bottom: 1px solid #1a1410;
   margin-bottom: 6px;
 }
 
 .challenge-note {
-  font-size: 12px;
+  font-size: 15px;
   color: #222222;
 }
 

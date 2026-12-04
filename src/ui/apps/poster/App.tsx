@@ -111,7 +111,9 @@ export function PosterApp({ ctx }: { ctx: AppCtx }) {
           <div className="poster-tabs" aria-label="Tear-off tabs">
             {Array.from({ length: TABS }, (_, i) => (
               <span key={i} className="poster-tab">
-                {text.tab} · GHOST SIGNAL
+                {/* On screen the tab shows the page number at a readable size; the print shows it all. */}
+                <span className="poster-tab-short">{text.tab.split(' ')[0]}</span>
+                <span className="poster-tab-long">{text.tab} · GHOST SIGNAL</span>
               </span>
             ))}
           </div>

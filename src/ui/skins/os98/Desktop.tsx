@@ -204,7 +204,7 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape, pa
       case 'integrity':
         return (
           <div>
-            <div style={{ display: 'flex', gap: 12, padding: '12px 10px', fontSize: 14, lineHeight: 1.4 }}>
+            <div style={{ display: 'flex', gap: 12, padding: '12px 10px', fontSize: 15, lineHeight: 1.4 }}>
               <WarningIcon />
               <span>
                 A forged P300 arrived from {forgedFrom}. Its seal does not match CIVPROT, so it was rejected and will not be relayed.

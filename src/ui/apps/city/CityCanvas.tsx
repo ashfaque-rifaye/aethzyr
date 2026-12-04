@@ -5,6 +5,7 @@ import type { MouseEvent } from 'react';
 import type { SimState, Transfer } from '../../../core/sim/sim.ts';
 import { MAP_H, MAP_W } from '../../../core/sim/world.ts';
 import type { World } from '../../../core/sim/world.ts';
+import { useStageScale } from '../../shell/Stage.tsx';
 
 export interface CityCanvasProps {
   readonly world: World;
@@ -142,6 +143,8 @@ export function CityCanvas({ world, state, glow, placing, label, onMapClick }: C
   const lastTick = useRef(-1);
   latest.current = state;
 
+  // Draw at the size it appears on screen, so the map stays sharp when the stage is scaled up.
+  const scale = useStageScale();
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
@@ -149,7 +152,7 @@ export function CityCanvas({ world, state, glow, placing, label, onMapClick }: C
     if (!ctx) return;
     let frame = 0;
     const render = (time: number) => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(3, Math.max(1, (window.devicePixelRatio || 1) * scale));
       const width = el.clientWidth;
       const height = (width * MAP_H) / MAP_W;
       if (el.width !== Math.round(width * dpr)) {
@@ -167,7 +170,7 @@ export function CityCanvas({ world, state, glow, placing, label, onMapClick }: C
     };
     frame = requestAnimationFrame(render);
     return () => cancelAnimationFrame(frame);
-  }, [world, glow]);
+  }, [world, glow, scale]);
 
   function click(event: MouseEvent<HTMLCanvasElement>) {
     const rect = event.currentTarget.getBoundingClientRect();

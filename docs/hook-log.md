@@ -129,3 +129,4 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-04T05:23:26.902Z | 4 reminder | prompt submitted | reminder added to context |
 | 2026-12-04T05:42:14.605Z | 1 related-tests | src/core/relay/radiogram.ts | pass · Tests 12 passed (12) |
 | 2026-12-04T05:42:15.520Z | 1 related-tests | src/core/relay/radiogram.ts | pass · Tests 12 passed (12) |
+| 2026-12-04T07:26:45.824Z | 4 reminder | prompt submitted | reminder added to context |

@@ -55,7 +55,7 @@ export function RelayApp({ ctx }: { ctx: AppCtx }) {
         {points.map((p, i) => (
           <g key={i}>
             <circle cx={p.x} cy={p.y} r={i === points.length - 1 ? 12 : 8} fill={i === 0 ? '#c9a24d' : i === points.length - 1 ? '#155d2c' : '#0a1f6e'} />
-            <text x={p.x} y={p.y + 30} textAnchor="middle" fontSize="14" fill="#000000">
+            <text x={p.x} y={p.y + 30} textAnchor="middle" fontSize="15" fill="#000000">
               {chain[i]!.name}
             </text>
           </g>

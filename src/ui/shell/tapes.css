@@ -1,23 +1,22 @@
 /* VCR boot and rewind. The rewind bands slide smoothly; nothing changes brightness, so nothing
    flashes. Reduced motion and the Plain mood remove the bands entirely. */
 .boot {
-  width: 100vw;
-  min-height: 100dvh;
-  min-width: 1024px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   background: radial-gradient(ellipse at 50% 100%, #2a1030 0%, #07060a 60%);
   color: #ffffff;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
-  padding: 16px 0;
+  gap: 14px;
+  padding: 14px 0;
   font-family: var(--font-mono);
 }
 
 .boot-bezel {
   width: 1120px;
-  max-width: calc(100vw - 40px);
   padding: 4px;
   border-radius: 64px / 54px;
   background: linear-gradient(90deg, #ff9398, #ffd36e, #49c5b6, #6f8bff, #c86bff);
@@ -26,8 +25,8 @@
 
 .boot-screen {
   position: relative;
-  height: min(700px, calc(100dvh - 180px));
-  min-height: 560px;
+  /* The stage is 810–900 px tall; the deck and the note take about 150 px of it. */
+  height: calc(var(--stage-h, 900px) - 150px);
   border-radius: 60px / 50px;
   background: radial-gradient(ellipse at 50% 40%, #141026 0%, #000000 75%);
   overflow: hidden;
@@ -130,7 +129,7 @@
 
 .boot-tape-sub {
   font-family: var(--font-pixel);
-  font-size: 12px;
+  font-size: 15px;
   color: #3a3a3a;
 }
 
@@ -258,7 +257,7 @@
 .boot-note {
   margin: 0;
   font-family: var(--font-pixel);
-  font-size: 13px;
+  font-size: 15px;
   color: #b0b0c0;
 }
 
@@ -409,7 +408,7 @@
   background: #f4f1e6;
   border-top: 6px solid var(--tape);
   font-family: var(--font-marker);
-  font-size: 12px;
+  font-size: 15px;
   color: #1a1a1a;
   text-align: center;
   line-height: 24px;

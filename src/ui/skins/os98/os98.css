@@ -8,7 +8,7 @@
   inset: 0;
   font-family: var(--font-pixel);
   color: #000000;
-  font-size: 14px;
+  font-size: 15px;
   /* Native controls (select, range, checkbox) must use dark text on the grey skin. */
   color-scheme: light;
 }
@@ -31,7 +31,7 @@
   border: 0;
   height: 30px;
   padding: 0 10px;
-  font-size: 13px;
+  font-size: 15px;
   color: #000000;
   font-family: inherit;
 }
@@ -90,7 +90,7 @@
   border: 0;
   padding: 2px;
   color: #ffffff;
-  font-size: 13px;
+  font-size: 15px;
   text-align: center;
   min-height: 44px;
 }
@@ -113,9 +113,12 @@
 }
 
 /* App windows */
+/* A window never runs past the desktop: past its max height (set inline) the body scrolls. */
 .os98-window {
   position: absolute;
   padding: 3px;
+  display: flex;
+  flex-direction: column;
 }
 
 .os98-title {
@@ -127,7 +130,7 @@
   background: linear-gradient(90deg, #0a1f6e, #1f6f7a);
   color: #ffffff;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -174,11 +177,19 @@
   display: flex;
   gap: 14px;
   padding: 4px 6px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .os98-window-body {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.os98-title,
+.os98-menubar {
+  flex: none;
 }
 
 .os98-pad {
@@ -191,7 +202,7 @@
   height: 30px;
   padding: 0 6px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   color: #000000;
 }
 
@@ -199,7 +210,7 @@
   display: flex;
   gap: 3px;
   padding: 4px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .os98-status-row > span {
@@ -239,7 +250,7 @@
   height: 32px;
   width: 160px;
   padding: 0 10px;
-  font-size: 13px;
+  font-size: 15px;
   text-align: left;
   overflow: hidden;
   white-space: nowrap;
@@ -258,7 +269,7 @@
   align-items: center;
   gap: 10px;
   padding: 0 10px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .os98-lamp {
@@ -336,7 +347,7 @@
 
 .os98-mi-soon {
   margin-left: auto;
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .os98-menu-sep {
@@ -392,7 +403,7 @@
   border-radius: 0;
   min-height: 34px;
   font-family: var(--font-pixel);
-  font-size: 14px;
+  font-size: 15px;
   color: #000000;
   background: #c3c3c3;
   box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #e4e4e4;
@@ -428,7 +439,7 @@
 
 .os98 .sound-app .lcd-note,
 .os98 .sound-app .lcd-progress {
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .os98 .sound-app .lcd-actions {

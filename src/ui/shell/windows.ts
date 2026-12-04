@@ -70,10 +70,10 @@ export function deskReducer(desk: Desk, action: DeskAction): Desk {
   }
 }
 
-/** Keep a window's title bar reachable inside the desktop. */
+/** Keep a window on the desktop: fully on screen across, and its title bar always reachable. */
 export function clampPosition(x: number, y: number, width: number, bounds: { w: number; h: number }): { x: number; y: number } {
   return {
-    x: Math.round(Math.min(Math.max(x, 60 - width), bounds.w - 60)),
+    x: Math.round(Math.min(Math.max(x, 0), Math.max(0, bounds.w - width))),
     y: Math.round(Math.min(Math.max(y, 0), bounds.h - 70)),
   };
 }

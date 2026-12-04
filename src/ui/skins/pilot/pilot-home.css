@@ -1,4 +1,4 @@
-/* GhostPilot launcher. #1c2414 on #a9b98f is 7.6:1 and #a9b98f on #1c2414 is 7.6:1. App buttons are 76 px tall. */
+/* GhostPilot launcher. #1c2414 on #a9b98f is 7.6:1 and #a9b98f on #1c2414 is 7.6:1. App buttons are 64 px tall. */
 .pilot-home {
   display: flex;
   flex-direction: column;
@@ -34,13 +34,14 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 76px;
+  /* 64 px (at least 44 px for touch) keeps all 17 apps and the DEMO label on a 390 × 844 screen. */
+  min-height: 64px;
   background: none;
   border: 2px solid transparent;
   border-radius: 6px;
   color: #1c2414;
   font-family: var(--font-label);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .pilot-app:not(:disabled):hover,

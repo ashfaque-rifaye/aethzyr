@@ -579,3 +579,26 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
   - `verify:pages`, `check:pages` and `check:dist` pass; the first load is 118.7 KB of the 150 KB budget.
   - In headless Chrome, `offline-check.mjs` and `mailbag-check.ts` pass with the server stopped.
 - This is the last feature work before the deadline.
+## 2026-12-04 · 06-retro-os-shell · The frame fits every window
+- The problem, at 100% browser zoom: the VHS frame had a minimum size of 1024 × 680, and the boot screen a 560 px minimum height plus its deck and note. On a 1366 × 768 laptop, whose browser leaves about 650 px for the page, the top OSD and the bottom of the boot screen were cut off and the page scrolled. Windows were placed for a 1412 × 872 desktop, so some ran off the right or bottom edge.
+- Fix: a scaled stage (`src/ui/shell/stage.ts`, `Stage.tsx`).
+  - The desktops, the boot screen and the rewind are laid out on a stage 1440 px wide, the width of the reference designs, and drawn with one uniform `transform: scale()`, centred, so nothing is stretched or cropped and the page never scrolls.
+  - The stage's height follows the window's shape between 16:10 (900 px, the designs) and 16:9 (810 px), so a 16:9 laptop is filled edge to edge and 1440 × 900 matches the designs exactly. Anything wider or taller is letterboxed.
+  - The scale is a plain 2D transform with no `will-change`, so the browser paints the text at its final size and it stays sharp. The Haunted City canvas draws at its on-screen size.
+  - Window drags divide pointer moves by the scale. A window always sits fully on the desktop, and a window taller than the room below it scrolls inside instead of running off the screen.
+  - Phones and windows narrower than 768 px get GhostPilot, as spec 06 requirement 8.1 says, even from a desktop deep link (`?screen=OS98` on a phone opens the launcher). The handheld now fits the window, and only its LCD scrolls.
+- Text size: at 1366 × 768 the scale is 0.948. Every readable text below 15 px (55 rules, plus three inline sizes) is now 15 px, which is 14.2 px on screen. GhostPilot is never scaled, so its smallest text is 14 px.
+  - The Station's draft page grew from 13 px to 15 px.
+  - Poster Maker's on-screen tear-off tabs show just the page number at 15 px; the printed tabs keep the full line. On a phone the sheet grows taller instead of cutting off its tabs.
+- Caught by the new check: an Operator answer, the dial-up text, the forged-page dialog and the relay labels were 14 px inline; the Phantom Mailbag ran past the screen bottom at 1366 × 768; GhostPilot's 17 app buttons pushed the DEMO label off a 390 × 844 screen; and a 404 for `favicon.ico` showed in the console on every page (an original ghost icon is now `public/favicon.svg`).
+- `scripts/dev/fit-check.mjs` loads each screen in headless Chrome at each window size and checks four things:
+  - whether the page scrolls;
+  - whether any text is cut off by a clipping box or the window edge (text inside a box that scrolls counts as reachable);
+  - the smallest on-screen text size;
+  - console errors.
+  It also saves a screenshot.
+- Results:
+  - `OSBoot`, `OS98` and `OSPhantom` at 1366 × 768, 1440 × 900, 1920 × 1080 and 390 × 844 all pass; the screenshots are in `docs/screenshots/fit/`.
+  - Every desktop deep link passes at 1366 × 768, and every GhostPilot deep link at 390 × 844.
+  - The poster still prints at 190 × 277 mm with a 60 mm QR code.
+  - `npm test` (127), the build, `verify:pages`, `check:pages`, `check:dist` (first load 119.0 KB) and `offline-check.mjs` pass.

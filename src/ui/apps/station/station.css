@@ -9,7 +9,7 @@
 }
 /* The whole desk fits the GhostOS 98 screen; on a smaller screen it scrolls inside the window. */
 .gs.station {
-  max-height: calc(100dvh - 150px);
+  max-height: calc(var(--stage-h, 900px) - 150px);
   overflow: auto;
 }
 .station-lower {
@@ -23,7 +23,7 @@
   padding: 0;
   list-style: none;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.25;
   max-height: 320px;
   overflow: auto;
@@ -52,7 +52,7 @@
   background: #000000;
   color: #ffffff;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 15px;
   text-align: center;
   border: 2px dashed #ffffff;
 }
@@ -111,7 +111,7 @@
   color: inherit;
   font: inherit;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 15px;
   text-align: left;
   cursor: pointer;
 }

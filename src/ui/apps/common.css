@@ -7,7 +7,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px;
-  font-size: 14px;
+  font-size: 15px;
 }
 .gs-row {
   display: flex;
@@ -39,14 +39,14 @@
   line-height: 1;
 }
 .gs-label {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .gs-note {
   margin: 0;
-  font-size: 12px;
+  font-size: 15px;
   color: #404040;
 }
 .gs-good {
@@ -142,7 +142,7 @@ textarea.gs-field {
   place-items: center;
   box-sizing: border-box;
   color: #000000;
-  font-size: 12px;
+  font-size: 15px;
 }
 /* A registry app that fills the screen (Signal Lost): above the windows, menus and the tape OSD,
    below the scanlines. */

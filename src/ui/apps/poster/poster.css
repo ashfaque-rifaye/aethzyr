@@ -21,7 +21,12 @@
   border: 1px solid #1a1a1a;
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
   font-family: var(--font-mono);
-  overflow: hidden;
+}
+/* On a phone the A4 shape is too short for readable text: the sheet grows instead of cutting off
+   the tear-off tabs. Printing keeps A4. */
+.pilot-lcd .poster-sheet {
+  aspect-ratio: auto;
+  min-height: 0;
 }
 .poster-demo {
   margin: 0;
@@ -34,7 +39,7 @@
 }
 .poster-kicker {
   margin: 0;
-  font-size: 13px;
+  font-size: 15px;
   letter-spacing: 0.08em;
 }
 .poster-headline {
@@ -59,23 +64,23 @@
   display: grid;
   place-items: center;
   border: 1px dashed #000000;
-  font-size: 12px;
+  font-size: 15px;
 }
 .poster-scan {
   margin: 0;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.3;
 }
 .poster-lines {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.3;
 }
 .poster-seal {
   margin: 0;
-  font-size: 11px;
+  font-size: 15px;
 }
 .poster-tabs {
   margin-top: auto;
@@ -89,9 +94,14 @@
   transform: rotate(180deg);
   border-left: 1px dashed #000000;
   padding: 4px 0;
-  font-size: 10px;
+  font-size: 15px;
   text-align: center;
   overflow: hidden;
+}
+/* On screen a tab is too narrow for the whole line at a readable size, so it shows the page
+   number; the printed tabs carry the full line. */
+.poster-tab-long {
+  display: none;
 }
 .poster-info {
   flex: 1;
@@ -165,5 +175,11 @@
   }
   html.printing-poster .poster-tab {
     font-size: 13px;
+  }
+  html.printing-poster .poster-tab-short {
+    display: none;
+  }
+  html.printing-poster .poster-tab-long {
+    display: inline;
   }
 }
