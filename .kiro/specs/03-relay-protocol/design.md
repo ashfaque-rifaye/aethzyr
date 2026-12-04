@@ -28,6 +28,8 @@ interface Envelope { sealed: SealedPage; hops: number; maxHops: number; via: str
 8. **Eviction order:** no fresh emergency page is evicted while any stale page remains.
 9. **Swap sends only what is missing:** for any two mailbags A and B, `wanted(A, inventoryOf(B))` holds no page that B already has at the same or a newer version (edition, then issue time), and nothing stale or out of hops. After B merges it, B holds every fresh, relayable page of A at the same or a newer version.
 10. **Swap codecs round-trip:** `decodeInventory(encodeInventory(list))` equals `list`, and `unpackBundle(packBundle(pages))` equals `pages`. Both decoders refuse any other bytes without throwing.
+11. **Merge associative:** merging three batches gives the same mailbag however the meetings are grouped, so any meeting order ends the same.
+12. **Inflate fallback:** the pure-TS inflater reads back exactly what the platform's `deflate-raw` wrote, and stored (uncompressed) blocks too.
 
 ## Swap handshake
 - Page list (inventory): `[0x49][version 1][count 1]` then `[kid 4][page 2][edition 2][issued 4]` per page, so 3 + 12 × N bytes. Up to 11 pages fit one 140-byte sound frame. By QR it travels as a `#inv=` link.

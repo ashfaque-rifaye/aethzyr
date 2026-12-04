@@ -191,7 +191,7 @@ describe('03-relay-protocol', () => {
     );
   });
 
-  it('03-relay-protocol, Property 9 (added): merge is associative, so any meeting order gives the same Mailbag', () => {
+  it('03-relay-protocol, Property 11 (added): merge is associative, so any meeting order gives the same Mailbag', () => {
     fc.assert(
       fc.property(
         fc.array(slotEnvelopeArb, { maxLength: 5 }),
@@ -207,7 +207,7 @@ describe('03-relay-protocol', () => {
     );
   });
 
-  it('03-relay-protocol, Property 10 (added): the pure-TS inflate fallback reads both the platform deflate and stored blocks', async () => {
+  it('03-relay-protocol, Property 12 (added): the pure-TS inflate fallback reads both the platform deflate and stored blocks', async () => {
     await fc.assert(
       fc.asyncProperty(fc.oneof(fc.uint8Array({ maxLength: 3000 }), plainText(2000).map((s) => new TextEncoder().encode(s))), async (bytes) => {
         expect(inflateRawSync(await deflateRaw(bytes))).toEqual(bytes);

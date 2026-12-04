@@ -4,6 +4,7 @@ What changed in each spec after it was copied from `kiro-seeds/` into `.kiro/spe
 
 ## 03-relay-protocol
 - **2026-12-04 · Properties 9 and 10 added (swap handshake).** Task 7 asked for a swap that "sends only what's missing", but no correctness property covered it. Property 9 states it: the giver offers nothing the other device already holds at the same or a newer version, and afterwards nothing fresh is missing. Property 10 covers the two new codecs (the page list and the sound bundle). The design now also gives both byte layouts.
+- **2026-12-04 · Properties 11 and 12 numbered.** Two properties added earlier in the build, merge associativity and the pure-TS inflate fallback, had been tested as "Property 9 (added)" and "Property 10 (added)", which clashed with the new swap properties above. They are now Properties 11 and 12 in the design and in `tests/relay/relay.property.test.ts`, so each test name traces to one property.
 - **2026-12-04 · Mailbag groups defined.** Requirement 1.1 names the groups For you, Fresh and Stale but did not define them. "For you" now means fresh sealed family pages, like FidoNet netmail, as the PDAMailbag design shows. "Fresh" is every other fresh page, with this area first, and "Stale" is expired pages.
 
 ## 04-haunted-city

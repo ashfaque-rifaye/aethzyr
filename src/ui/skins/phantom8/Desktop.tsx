@@ -65,8 +65,14 @@ function P8Window(props: WindowProps) {
 
 function initial(screen: string | null): Desk {
   let desk = EMPTY_DESK;
+  if (screen === 'OSPhantomMore') {
+    // The design's layout: Listen on the right, and the Operator Stack in front on the left. With the
+    // default positions the Operator opened directly behind the Telegram Office and could not be seen.
+    desk = deskReducer(desk, { type: 'open', id: 'telegram', x: 910, y: 70 });
+    return deskReducer(desk, { type: 'open', id: 'operator', x: 330, y: 70 });
+  }
   const linked = appForScreen(screen);
-  const ids: P8App[] = linked ? [linked.id] : screen === 'OSPhantomMore' ? ['operator', 'telegram'] : ['receiver', 'telegram', 'dialup'];
+  const ids: P8App[] = linked ? [linked.id] : ['receiver', 'telegram', 'dialup'];
   for (const id of ids) desk = deskReducer(desk, { type: 'open', id, x: metaOf(id).x, y: metaOf(id).y });
   return desk;
 }
@@ -83,7 +89,7 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape }: PhantomDe
   // Emergency pages open in Clear Channel, so normal use starts on the index. Only the design deep
   // link shows P300 in the Receiver, as the reference screen does.
   const [page, setPage] = useState(screen === 'OSPhantom' ? 300 : 100);
-  const [tab, setTab] = useState<Tab>('send');
+  const [tab, setTab] = useState<Tab>(screen === 'OSPhantomMore' ? 'listen' : 'send');
   const [menuOpen, setMenuOpen] = useState(false);
   const [bounds, setBounds] = useState({ w: 1412, h: 872 });
   const surface = useRef<HTMLDivElement>(null);

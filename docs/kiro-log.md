@@ -519,3 +519,25 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
 - Screens: `OS98` (city), `OS98Challenge` (90%, 90% at 1:23) and `OS98Relay` (the tip now names a Bakewell-map district and landmark). The design shows a stylised grid; the build shows the real street pattern, with the river 10 units (about 15 m) wide.
 - Ticked: 04 tasks 1 (OpenStreetMap town and loader) and 11 (advice and debrief, now tested).
 - Tests: `npx vitest run` → 34 files, 118 tests.
+## 2026-12-04 · finish · Safety review, docs and the last screenshot pair
+- Safety review of the whole repo against `safety.md`, all clean:
+  - No vendor names. "windows" appears only for app windows ("grey windows", "silver windows", code comments).
+  - No film names, quotes or music.
+  - 853, 960 and 1050 Hz appear only in the tone guard (`tones.ts`) and its tests. The 960 in the app registry is a window width.
+  - `role="alert"` and `aria-live="assertive"` appear only on Clear Channel's real-alert path.
+  - The only animation is the rewind in `tapes.css`, which the Plain mood and reduced motion remove.
+  - No geolocation, and family keys are never stored.
+- Spec 03 property names: two tests both claimed `03-relay-protocol, Property 9` and `Property 10`. One pair was merge associativity and the inflate fallback, added earlier as "(added)". The other pair was the swap properties, which item 5 wrote into `design.md` as 9 and 10. The first pair is now Properties 11 and 12, in the design and in `tests/relay/relay.property.test.ts`, so each name traces to one property (also in `docs/spec-refinement.md`).
+- OSPhantomMore was the one design without a screenshot pair (`docs/screenshots/built/` vs `design/`).
+  - Caught: the deep link opened the Operator Stack at (700, 120), directly behind the Telegram Office at (680, 92), so the screen showed only the Telegram Office. Fix in `initial()` in `src/ui/skins/phantom8/Desktop.tsx`: the Operator opens in front at the design's (330, 70), and the Telegram Office opens at (910, 70) on its Listen tab, where the design has its Listen window.
+  - Hook 3 fired after each save of `Desktop.tsx`. Only window positions and the opening tab changed, so there was nothing to fix.
+  - Differences from the design:
+    - The ghost menu is closed.
+    - The Operator is a chat window answering "where is clean water?" from the signed P320, with the DEMO label and the source line. The design shows a card stack ("Card 3 of 12") answering a shelter question.
+    - The Listen tab is idle (0/140 B, "Press LISTEN NOW…"), where the design shows a reception in progress.
+    - There is no Control Panel window: the mood is in the ghost menu and the area is in Setup.
+    - The menus are File, Edit, View, Signal, Special (design: File, Edit, Go, Signal), and the clock shows tape time.
+- README: "Not built yet" now lists only the 14 open spec tasks, each with what exists and what is missing. Also updated: Status, Features, Quick start (editor, approval, signing, browser checks), deep links for all 23 designs plus the 7 screens without one and the `#p=`/`#inv=` links, a swap walkthrough, the screenshot index, the OpenStreetMap ODbL credit, and the qrcode (MIT) and jsQR (Apache 2.0) credits.
+- `docs/kiro-usage.md`: the test, property and bug counts, hook firings from `docs/hook-log.md` (hook 1: 99 firings, 14 FAIL), and the screenshot and check scripts.
+- Deleted `.kiro/steering/local-environment.md`, as asked. Commands in this session still keep npm caches and temp files on D:, because C: is still short of space.
+- Results: `npm test` → 34 files, 118 tests passed. `npm run build` passes, with both typechecks. `verify:pages`, `check:pages` and `check:dist` pass: first load 117.8 KB of the 150 KB budget, offline cache 863.3 KB. `offline-check.mjs` passes with the server stopped.
