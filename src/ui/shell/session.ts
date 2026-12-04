@@ -35,7 +35,7 @@ export function initialView(screen: string | null): View {
   if (screen === 'OSBoot') return { kind: 'boot' };
   if (screen === 'OSRewind') return { kind: 'rewind', from: 'A', to: 'B', frozen: 0.68 };
   if (screen === 'OSPhantom' || screen === 'OSPhantomMore' || screen?.startsWith('P8')) return { kind: 'desk', tape: 'B' };
-  if (screen?.startsWith('OS98') || screen === 'OSAlert') return { kind: 'desk', tape: 'A' };
+  if (screen?.startsWith('OS98') || screen === 'OSAlert' || screen === 'Broadcast') return { kind: 'desk', tape: 'A' };
   return { kind: 'boot' };
 }
 

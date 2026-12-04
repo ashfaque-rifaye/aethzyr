@@ -6,7 +6,7 @@ import { fromMorse, flashSchedule, isMorseText, maxFlashesPerSecond, MORSE_CHARS
 import { codesIn, spell, toScript } from '../../src/core/carriers/onair.ts';
 import { fromQR, QR_BYTE_CAPACITY_M, qrPayloadBytes, toQR } from '../../src/core/carriers/qr.ts';
 import { FRAME_MAX_BYTES, Reassembler, toFrames } from '../../src/core/carriers/sound/frames.ts';
-import { assertSafeTones, FORBIDDEN_TONES_HZ, HUM_HZ, isForbiddenTone, MORSE_TONE_HZ, SIGN_ON_CHIME, TONE_GUARD_HZ } from '../../src/core/carriers/sound/tones.ts';
+import { assertSafeTones, FORBIDDEN_TONES_HZ, HUM_HZ, isForbiddenTone, MORSE_TONE_HZ, SIGN_ON_CHIME, TEST_CARD_TONE_HZ, TONE_GUARD_HZ } from '../../src/core/carriers/sound/tones.ts';
 import { checkTelegram, packTelegram, TELEGRAM_MAX_BYTES } from '../../src/core/carriers/telegram.ts';
 import type { Telegram } from '../../src/core/carriers/telegram.ts';
 import { encodeSignedPage } from '../../src/core/page/codec.ts';
@@ -178,7 +178,7 @@ describe('02-carriers', () => {
   it('02-carriers, Property 9 (added): no tone we can play is within 40 Hz of the EAS/WEA (853, 960 Hz) or weather-radio (1050 Hz) tones', () => {
     expect(() => assertSafeTones(SIGN_ON_CHIME)).not.toThrow();
     expect(isForbiddenTone(MORSE_TONE_HZ)).toBe(false);
-    for (const hz of HUM_HZ) expect(isForbiddenTone(hz)).toBe(false);
+    for (const hz of [...HUM_HZ, TEST_CARD_TONE_HZ]) expect(isForbiddenTone(hz)).toBe(false);
     fc.assert(
       fc.property(fc.double({ min: 20, max: 20000, noNaN: true }), (hz) => {
         const near = FORBIDDEN_TONES_HZ.some((f) => Math.abs(hz - f) < TONE_GUARD_HZ);

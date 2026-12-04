@@ -12,3 +12,4 @@
 - [x] 10. Wire every app into the Programs, ghost menu and launcher lists
 - [x] 11. Plain mood check, with a reduced-motion property test
 - [ ] 12. Visual check of every screen with the Chrome DevTools MCP against `/designs/retro-os`
+- [x] 13. Ghost Broadcast app: an old TV with a Teletext carousel, a newsreader and the test card, with a carousel-order property test

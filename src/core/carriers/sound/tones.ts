@@ -28,6 +28,9 @@ export const MORSE_TONE_HZ = 600;
 /** The intro's soft hum: two low sines, G2 and D3, far below the alert tones. */
 export const HUM_HZ: readonly number[] = [98, 147];
 
+/** Ghost Broadcast's test-card tone (off until turned on): A4, far below the alert tones. */
+export const TEST_CARD_TONE_HZ = 440;
+
 /** Throws if a tone sequence would come near an alert frequency. Every synthesiser calls this first. */
 export function assertSafeTones(steps: readonly ToneStep[]): readonly ToneStep[] {
   const bad = steps.find((step) => isForbiddenTone(step.hz));

@@ -2,6 +2,7 @@
 // Phantom System 8 (ghost menu) and the GhostPilot launcher all read it, and so do the
 // /?screen=<design> deep links.
 import type { ReactNode } from 'react';
+import { BroadcastApp } from './broadcast/App.tsx';
 import { MailbagApp } from './mailbag/App.tsx';
 import { MorseApp } from './morse/App.tsx';
 import { NewsflashApp } from './newsflash/App.tsx';
@@ -50,6 +51,16 @@ export const REGISTRY: readonly RegistryApp[] = [
   { id: 'poster', title: 'Poster Maker · a page as one QR code', label: 'Poster Maker', width: 860, x: 200, y: 48, designs: ['OS98Poster', 'PDAPoster'], render: (ctx) => <PosterApp ctx={ctx} /> },
   { id: 'scanner', title: 'QR Scanner · read a poster', label: 'QR Scanner', width: 760, x: 260, y: 56, designs: ['OS98Scanner', 'PDAScanner'], render: (ctx) => <ScannerApp ctx={ctx} /> },
   { id: 'station', title: 'The Station · Ghost Editor drafts', label: 'The Station', width: 1200, x: 100, y: 40, designs: ['OS98Station', 'PDAStation'], render: (ctx) => <StationApp ctx={ctx} /> },
+  {
+    id: 'broadcast',
+    title: 'Ghost Broadcast · old TV, new news',
+    label: 'Ghost Broadcast',
+    width: 900,
+    x: 250,
+    y: 48,
+    designs: ['Broadcast', 'OS98Broadcast', 'P8Broadcast', 'PDABroadcast'],
+    render: (ctx) => <BroadcastApp ctx={ctx} />,
+  },
 ];
 
 export function registryApp(id: string): RegistryApp | undefined {

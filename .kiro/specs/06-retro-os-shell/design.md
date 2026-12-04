@@ -27,3 +27,4 @@ See `/designs/retro-os/*.dc.html`. Each opens directly in a browser. Screens 1â€
 3. **State survives switching:** for any app state S, `switchOS(S, os)` keeps the mailbag, keys and open pages unchanged.
 4. **Alert priority:** whenever a genuine emergency page for the user's area is present and unacknowledged, the overlay is visible, whatever the window state.
 5. **Reduced motion:** with Plain mood or reduced motion, no animation lasts longer than 200 ms and no static overlay is rendered.
+6. **Broadcast carousel:** for any set of pages on the Ghost Broadcast carousel and any current page, the next page is the next higher page number, or the lowest after the highest. So one full cycle shows every page exactly once and no page is ever skipped.

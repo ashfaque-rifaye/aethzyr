@@ -1,12 +1,14 @@
 // Spec 06-retro-os-shell, Property 5: reduced motion. With the Plain mood or prefers-reduced-motion,
 // the real shell components render no scanlines, no static and no moving rewind, and the only CSS
 // that moves for longer than 200 ms belongs to those effects.
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import fc from 'fast-check';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { BroadcastApp } from '../apps/broadcast/App.tsx';
 import { SignalLostApp } from '../apps/signallost/App.tsx';
+import { testEdition, testPage } from '../apps/test-edition.ts';
 import type { AppCtx } from '../apps/types.ts';
 import { Intro } from './Intro.tsx';
 import { CALM_MAX_MS, EFFECT_CLASSES, isCalm } from './motion.ts';
@@ -35,13 +37,20 @@ function reducedMotion(on: boolean): void {
   })) as typeof window.matchMedia;
 }
 
-const ctx: AppCtx = { edition: null, now: 1_793_457_000, variant: 'p8', openPage: () => undefined, openApp: () => undefined, close: () => undefined };
+let ctx: AppCtx = { edition: null, now: 1_793_457_000, variant: 'p8', openPage: () => undefined, openApp: () => undefined, close: () => undefined };
+beforeAll(async () => {
+  // A small signed edition, so Ghost Broadcast has pages for its carousel and ticker.
+  const { edition } = await testEdition((kid) => [testPage(100, kid, 'Index', ['^w P100', '^w Index']), testPage(300, kid, 'Flood warning', ['^w P300', '^R FLOOD WARNING'])]);
+  ctx = { ...ctx, edition };
+});
 
 function Screen({ mood, tape, from, frozen, lost, osd }: { mood: Mood; tape: string; from: TapeId; frozen: number | undefined; lost: boolean; osd: number }) {
   return (
     <>
       <VhsFrame tape={tape} mood={mood} osdLeft={osd} osdTop={osd}>
         {lost ? <SignalLostApp ctx={ctx} /> : <p>desktop</p>}
+        {/* Ghost Broadcast on the news channel, whose ticker scrolls when not calm. */}
+        <BroadcastApp ctx={ctx} initialChannel={2} />
       </VhsFrame>
       <Rewind from={from} to={from === 'A' ? 'B' : 'A'} mood={mood} frozenAt={frozen} onDone={() => undefined} />
       {/* The intro's first, full version: the one with the most effects. */}
@@ -100,7 +109,11 @@ describe('06-retro-os-shell · reduced motion', () => {
   it('the effects exist in the Haunted mood, so the checks below can see them', () => {
     reducedMotion(false);
     const { container } = render(<Screen mood="haunted" tape="GHOST OS 98" from="A" frozen={0.5} lost osd={20} />);
-    expect(effectsIn(container)).toEqual([...EFFECT_CLASSES]);
+    const before = effectsIn(container);
+    // Changing channel rolls the picture (and leaves the news channel's scrolling ticker behind).
+    fireEvent.click(within(container).getByRole('button', { name: '1 · Teletext' }));
+    const after = effectsIn(container);
+    expect(EFFECT_CLASSES.filter((name) => before.includes(name) || after.includes(name))).toEqual([...EFFECT_CLASSES]);
   });
 
   it('06-retro-os-shell, Property 5: with the Plain mood or reduced motion, no scanlines, static, flicker or moving rewind is rendered (frame, rewind, Signal Lost, intro), and nothing is animated inline', () => {
@@ -120,6 +133,9 @@ describe('06-retro-os-shell · reduced motion', () => {
           expect(isCalm(mood, reduced)).toBe(true);
           const { container, unmount } = render(<Screen mood={mood} tape={tape} from={from} frozen={frozen} lost={lost} osd={osd} />);
           try {
+            expect(effectsIn(container)).toEqual([]);
+            // A channel change on Ghost Broadcast must not roll the picture either.
+            fireEvent.click(within(container).getByRole('button', { name: '1 · Teletext' }));
             expect(effectsIn(container)).toEqual([]);
             for (const el of container.querySelectorAll<HTMLElement>('[style]')) expect(el.getAttribute('style') ?? '').not.toMatch(/animation|transition/);
           } finally {

@@ -27,6 +27,9 @@ export const EFFECT_CLASSES = [
   'intro-band',
   'intro-flicker',
   'intro-reveal',
+  'broadcast-scan',
+  'broadcast-roll',
+  'broadcast-ticker--scroll',
 ] as const;
 
 export function isCalm(mood: Mood, reducedMotion: boolean): boolean {

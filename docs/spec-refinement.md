@@ -22,6 +22,7 @@ What changed in each spec after it was copied from `kiro-seeds/` into `.kiro/spe
   - Requirement 3.2 (edit the proposal) is met by editing the words and the quick-adds, which redraws the proposal. The proposal itself is not edited in place. Speech input is not built; requirement 3.1 allows text.
 
 ## 06-retro-os-shell
+- **2026-12-04 · Task 13 and Property 6 added (Ghost Broadcast).** A new app, an old TV with three channels: the Teletext carousel, the newsreader and the test card. Property 6 states the carousel order: the next page is the next higher page number, or the lowest after the highest, so a full cycle shows every page once and none is skipped, even if a page leaves the carousel mid-cycle.
 - **2026-12-04 · Property 3: the state that survives a switch.** The shell state is the tape, the rewind, the mood and the page open in the Receiver (`src/ui/shell/session.ts`). `switchOS(shell, tape)` changes only the view. The Mailbag and the issuer keys live in the edition store, outside the shell and every desktop. Family keys are never stored, so they cannot be carried over: the Numbers Station asks for the key again.
 - **2026-12-04 · Property 4: "present" and "unacknowledged" defined.**
   - Present: the page arrived on this device by QR, sound or swap, or the person opened it. It must have passed the seal check, be P300–P399, be for this receiver's area and be fresh when it arrives.

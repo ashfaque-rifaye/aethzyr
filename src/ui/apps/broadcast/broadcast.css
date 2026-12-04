@@ -1,0 +1,333 @@
+/* Ghost Broadcast: an original wooden-cabinet CRT. Contrast: #f4f1e6 on #000/#141414 is 18:1;
+   #ffd84a on black 14:1; #1a1205 on the #c9a56a brass plate 9:1; ticker black on #ffd84a 15:1.
+   The roll (0.6 s, on a channel change only), the scanlines and the scrolling ticker are calm-hidden
+   effects (shell/motion.ts): the Plain mood and reduced motion render none of them. */
+.broadcast {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  font-size: 15px;
+}
+
+.broadcast-tv {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #6b4423 0%, #8a5a2e 40%, #5a381c 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), inset 0 -4px 10px rgba(0, 0, 0, 0.5), 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+.broadcast-glass {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 440px;
+  border-radius: 46px / 38px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #141414 0%, #000000 80%);
+  box-shadow: inset 0 0 0 6px #2a2015, inset 0 0 40px rgba(0, 0, 0, 0.9);
+}
+
+/* The glass bulge: a soft highlight, not static. */
+.broadcast-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 30% 18%, rgba(255, 255, 255, 0.12) 0%, transparent 45%);
+  pointer-events: none;
+}
+
+.broadcast-picture {
+  position: absolute;
+  inset: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f4f1e6;
+}
+
+.broadcast-roll {
+  animation: broadcast-roll 0.6s ease-out;
+}
+
+@keyframes broadcast-roll {
+  0% {
+    transform: translateY(-55%);
+  }
+  70% {
+    transform: translateY(6%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.broadcast-scan {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+.broadcast-osd {
+  position: absolute;
+  right: 34px;
+  top: 22px;
+  font-family: var(--font-mono);
+  font-size: 26px;
+  color: #7dffd8;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+}
+
+.broadcast-teletext {
+  background: #000000;
+}
+
+.broadcast-nosignal {
+  font-family: var(--font-mono);
+  font-size: 26px;
+}
+
+.broadcast-titlecard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.broadcast-mast {
+  width: 140px;
+  height: 94px;
+}
+
+.broadcast-titlecard-name {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 54px;
+  letter-spacing: 0.08em;
+  color: #f4f1e6;
+}
+
+.broadcast-titlecard-sub {
+  font-family: var(--font-type);
+  font-size: 20px;
+  color: #f4f1e6;
+}
+
+.broadcast-news {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  padding: 0 18px 60px;
+}
+
+.broadcast-news-kicker {
+  align-self: flex-start;
+  padding: 2px 10px;
+  background: #b3130a;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 24px;
+}
+
+.broadcast-news-line {
+  margin: 0;
+  font-family: var(--font-type);
+  font-size: 26px;
+  line-height: 1.3;
+  color: #f4f1e6;
+}
+
+.broadcast-ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  background: #ffd84a;
+  color: #000000;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  padding: 2px 0;
+}
+
+.broadcast-ticker-text {
+  display: inline-block;
+  padding-left: 8px;
+}
+
+.broadcast-ticker--scroll {
+  padding-left: 100%;
+  animation: broadcast-ticker 38s linear infinite;
+}
+
+@keyframes broadcast-ticker {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.broadcast-testcard {
+  width: 92%;
+}
+
+.broadcast-testcard .setup-card {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.broadcast-panel {
+  flex: none;
+  width: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #3a2a18, #2a1e10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.broadcast-brand {
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e2c58a, #c9a56a);
+  color: #1a1205;
+  font-family: var(--font-label);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+
+.broadcast-knob {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  border: 3px solid #1a1205;
+  background: radial-gradient(circle at 35% 30%, #d9cfbf, #7d7262 70%);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
+  transform: rotate(var(--turn, 0deg));
+}
+
+.broadcast-knob-mark {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 6px;
+  height: 22px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: #1a1205;
+}
+
+.broadcast-panel-label {
+  font-family: var(--font-label);
+  font-size: 15px;
+  color: #f4f1e6;
+}
+
+.broadcast-channels {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.broadcast-channels .gs-btn {
+  min-height: 44px;
+  width: 100%;
+}
+
+.broadcast-grille {
+  flex: 1;
+  width: 100%;
+  min-height: 40px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(to bottom, #1a1205 0 3px, #4a3520 3px 6px);
+}
+
+.broadcast-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.broadcast-seal {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: #0b4a22;
+}
+
+/* GhostPilot: the set stands on its end; the glass follows the page so the text stays 15 px. */
+.broadcast--pilot .broadcast-tv {
+  flex-direction: column;
+  padding: 10px;
+}
+
+.broadcast--pilot .broadcast-glass {
+  height: auto;
+  min-height: 300px;
+  border-radius: 26px / 22px;
+}
+
+.broadcast--pilot .broadcast-picture {
+  position: relative;
+  inset: auto;
+  padding: 16px 10px 40px;
+}
+
+.broadcast--pilot .broadcast-panel {
+  width: auto;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* On the phone the page fills the glass, so the channel number sits in the bottom margin. */
+.broadcast--pilot .broadcast-osd {
+  top: auto;
+  bottom: 8px;
+  right: 18px;
+  font-size: 20px;
+}
+
+.broadcast--pilot .broadcast-knob {
+  width: 56px;
+  height: 56px;
+}
+
+.broadcast--pilot .broadcast-channels {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.broadcast--pilot .broadcast-channels .gs-btn {
+  width: auto;
+  flex: 1;
+}
+
+.broadcast--pilot .broadcast-grille {
+  display: none;
+}
+
+.broadcast--pilot .broadcast-titlecard-name {
+  font-size: 30px;
+}
+
+.broadcast--pilot .broadcast-news-line {
+  font-size: 20px;
+}
+
+.broadcast--pilot .broadcast-seal {
+  color: #0b3a1a;
+}

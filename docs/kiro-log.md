@@ -652,3 +652,28 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
   - no console errors.
   `scripts/dev/lib/chrome.mjs` is the shared headless-Chrome helper for the newer checks.
 - During the item-4 test run, 06 P3's coverage guard failed once: "expected 249 to be greater than 250". The property itself held in every run. A run switches tapes only when the state it reaches is on a desk and the target is the other tape, which is about 25–30% of runs, so a floor of 250 out of 1,000 sat right at the edge. The floor is now 150, which still proves the property is not vacuous.
+## 2026-12-04 · 06-retro-os-shell · Ghost Broadcast: old TV, new news
+- `src/ui/apps/broadcast/` (App.tsx, model.ts, App.test.tsx, broadcast.css): an original CRT television with a wooden cabinet, rounded glass with a soft highlight, scanlines, a GHOSTVISION brass plate, a channel knob that turns with the channel, three channel buttons and a speaker grille. It shows only the project's own signed pages and drawings: no real news, broadcasters, logos or footage, so `public/media/CREDITS.md` was not needed.
+  - **Channel 1, Teletext:** the signed pages P100–P320 (genuine, readable, P100–P399) as a carousel, a new page every 8 s, with the seal line under the set. There is "Hold this page" (moving content can be paused) and "Open P… in the Receiver".
+  - **Channel 2, News:** an original title card (an antenna mast and GHOST SIGNAL NEWS) for 2.5 s, then the newsreader. It shows the Read On Air script for the lowest emergency page, P300, with ICAO spelling, line by line as the browser's speech reads it ("▶ Read the news aloud"). A ticker of every page's title and what to do ends with the DEMO label.
+  - **Channel 3, Test card:** our own test card, tone off. "♪ Tone" plays a soft 440 Hz sine. It is `TEST_CARD_TONE_HZ` in the core tone module, goes through `assertSafeTones`, and 02 Property 9 checks it with the hum.
+  - Channel 4 (live Open-Meteo and USGS data) was optional and is not built.
+- Safety:
+  - The picture rolls (0.6 s) only on a channel change, and never while an emergency page is on screen. Each channel opens on something that is not safety content (P100, or the title card), so the warning never rolls or glitches.
+  - The roll, the scanlines and the scrolling ticker are in `EFFECT_CLASSES`, so the Plain mood and reduced motion render none of them. 06 Property 5 now renders Ghost Broadcast with a real signed test edition and clicks a channel, in both the calm and the Haunted runs.
+  - Leaving a channel stops its speech or tone.
+- Menus: it is a registry app, so it appears in the Haunt menu, the Phantom ghost menu and the GhostPilot launcher. Its deep links are `?screen=Broadcast` (GhostOS 98), `P8Broadcast`, `OS98Broadcast` and `PDABroadcast`.
+- Property test: `06-retro-os-shell, Property 6`, in `src/ui/apps/broadcast/App.test.tsx`, 1,000 runs. For any set of pages and any start, even off the carousel:
+  - every step goes to the next higher page, with none in between;
+  - going down only happens from the last page, and lands on the first;
+  - a full cycle shows each page exactly once.
+  The property is in the 06 design as Property 6, and task 13 is ticked.
+- `scripts/dev/broadcast-check.mjs` checks it in headless Chrome:
+  - the deep link and the seal line;
+  - the carousel moving from P100 to P101 after 8 s;
+  - the title card, then the newsreader and the ticker;
+  - the test card with the tone off;
+  - the app in the Haunt menu, the ghost menu and on the GhostPilot launcher, and `PDABroadcast`;
+  - no console errors.
+  Screenshots are in `docs/screenshots/built/` (`Broadcast-ch1/2/3.png`, `PDABroadcast.png`). The fit check passes at 1366 × 768, 1440 × 900 and 390 × 844.
+- Caught in the first phone screenshot: the CH 1 label sat on the Teletext header. On GhostPilot it now sits in the bottom margin.

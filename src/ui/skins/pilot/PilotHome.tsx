@@ -27,6 +27,7 @@ const APP_ICONS: Readonly<Record<string, string>> = {
   poster: 'Poster',
   scanner: 'QR',
   station: 'Station',
+  broadcast: 'Receiver',
 };
 
 const ICONS: Record<string, string> = {
