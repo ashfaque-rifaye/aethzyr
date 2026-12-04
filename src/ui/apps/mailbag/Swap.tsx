@@ -46,6 +46,7 @@ export function Swap({ ctx, mailbag }: { ctx: AppCtx; mailbag: Mailbag }) {
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const abort = useRef<AbortController | null>(null);
   const listener = useRef<Listener | null>(null);
+  const mounted = useRef(true);
 
   const mine = useMemo(() => inventoryOf(mailbag), [mailbag]);
   const send = useMemo(() => (theirs ? toSend(mailbag, theirs.items, ctx.now, MY_CALLSIGN) : []), [mailbag, theirs, ctx.now]);
@@ -66,13 +67,15 @@ export function Swap({ ctx, mailbag }: { ctx: AppCtx; mailbag: Mailbag }) {
   }, [sendKey]);
 
   // Stop the speaker and the microphone when the panel closes.
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       abort.current?.abort();
       listener.current?.stop();
-    },
-    [],
-  );
+      listener.current = null;
+    };
+  }, []);
 
   function readPasted(event: FormEvent) {
     event.preventDefault();
@@ -126,7 +129,7 @@ export function Swap({ ctx, mailbag }: { ctx: AppCtx; mailbag: Mailbag }) {
     setHeard(null);
     setNote('Listening… hold the phones close together.');
     try {
-      listener.current = await listen(
+      const started = await listen(
         (bytes) => {
           if (isInventory(bytes)) {
             const list = readInventoryFrame(bytes);
@@ -165,6 +168,12 @@ export function Swap({ ctx, mailbag }: { ctx: AppCtx; mailbag: Mailbag }) {
         // The level meter lives in the Telegram Office; here only arrivals matter.
         () => undefined,
       );
+      // The panel closed while the browser asked for the microphone: release it at once.
+      if (!mounted.current) {
+        started.stop();
+        return;
+      }
+      listener.current = started;
       setListening(true);
     } catch (error) {
       setNote(error instanceof Error ? error.message : 'The microphone is not available.');

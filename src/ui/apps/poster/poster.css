@@ -110,6 +110,15 @@
   flex-direction: column;
   gap: 8px;
 }
+.poster-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.poster-link input {
+  width: 100%;
+  box-sizing: border-box;
+}
 .pilot-lcd .poster-sheet {
   width: 100%;
 }

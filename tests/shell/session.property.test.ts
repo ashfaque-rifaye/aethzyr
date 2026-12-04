@@ -9,12 +9,14 @@ import type { Shell, ShellAction } from '../../src/ui/shell/session.ts';
 const tape = fc.constantFrom('A' as const, 'B' as const);
 const mood = fc.constantFrom('haunted' as const, 'plain' as const);
 const screen = fc.constantFrom(null, 'OSBoot', 'OSRewind', 'OS98', 'OS98Start', 'OS98Safe', 'OSAlert', 'OSPhantom', 'OSPhantomMore', 'P8Sealed', 'P8SignalLost');
+// Sign Off Air (eject) is rarer than the other presses, so most runs still end on a desk.
 const action: fc.Arbitrary<ShellAction> = fc.oneof(
-  fc.record({ type: fc.constant('start' as const), tape }),
-  fc.constant({ type: 'swap' as const }),
-  fc.constant({ type: 'rewound' as const }),
-  fc.record({ type: fc.constant('mood' as const), mood }),
-  fc.record({ type: fc.constant('page' as const), page: fc.integer({ min: 100, max: 899 }) }),
+  { weight: 4, arbitrary: fc.record({ type: fc.constant('start' as const), tape }) },
+  { weight: 4, arbitrary: fc.constant({ type: 'swap' as const }) },
+  { weight: 4, arbitrary: fc.constant({ type: 'rewound' as const }) },
+  { weight: 4, arbitrary: fc.record({ type: fc.constant('mood' as const), mood }) },
+  { weight: 4, arbitrary: fc.record({ type: fc.constant('page' as const), page: fc.integer({ min: 100, max: 899 }) }) },
+  { weight: 1, arbitrary: fc.constant({ type: 'eject' as const }) },
 );
 
 /** Any state the shell can reach: a deep link, then any presses of the shell's controls. */

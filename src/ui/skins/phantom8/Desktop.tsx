@@ -86,12 +86,14 @@ export interface PhantomDesktopProps {
   readonly mood: Mood;
   readonly onMood: (mood: Mood) => void;
   readonly onSwitchTape: () => void;
+  /** Sign Off Air…: eject the tape back to the boot screen. */
+  readonly onSignOff?: () => void;
   /** The page open in the Receiver, kept by the shell so it survives a tape swap. */
   readonly page: number;
   readonly onPage: (page: number) => void;
 }
 
-export function PhantomDesktop({ screen, mood, onMood, onSwitchTape, page, onPage: setPage }: PhantomDesktopProps) {
+export function PhantomDesktop({ screen, mood, onMood, onSwitchTape, onSignOff, page, onPage: setPage }: PhantomDesktopProps) {
   const [desk, dispatch] = useReducer(deskReducer, undefined, () => initial(screen));
   const [tab, setTab] = useState<Tab>(screen === 'OSPhantomMore' ? 'listen' : 'send');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -243,6 +245,7 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape, page, onPag
               Mood: {mood === 'haunted' ? 'Haunted → Plain' : 'Plain → Haunted'}
             </button>
             <button type="button" onClick={() => { setMenuOpen(false); onSwitchTape(); }}>Swap Tape…</button>
+            {onSignOff ? <button type="button" onClick={() => { setMenuOpen(false); onSignOff(); }}>Sign Off Air…</button> : null}
           </nav>
         ) : null}
 
@@ -268,10 +271,11 @@ export function PhantomDesktop({ screen, mood, onMood, onSwitchTape, page, onPag
             <span>Operator Stack</span>
           </button>
         </nav>
-        <span className="p8-icon p8-icon--graveyard" aria-hidden="true">
+        {/* Expired pages rest here: the Mailbag keeps them under Stale and never passes them on. */}
+        <button type="button" className="p8-icon p8-icon--graveyard" onClick={() => open(registryApp('mailbag') ? 'mailbag' : 'dialup')} title="Graveyard: expired pages, in the Mailbag under Stale">
           <GraveyardIcon />
           <span>Graveyard</span>
-        </span>
+        </button>
 
         {desk.wins
           .filter((w) => !w.minimized)

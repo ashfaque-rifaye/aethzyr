@@ -5,6 +5,15 @@ import { assertSafeTones, SIGN_ON_CHIME } from '../../core/carriers/sound/tones.
 
 type AudioContextCtor = typeof AudioContext;
 
+/**
+ * Close an audio context. Closing one twice rejects with InvalidStateError, which surfaced as an
+ * uncaught promise error when a stop ran twice (QA pass, 2026-12-04), so a second close is ignored.
+ */
+export function closeAudio(ctx: AudioContext): void {
+  if (ctx.state === 'closed') return;
+  ctx.close().catch(() => undefined);
+}
+
 export function audioContext(): AudioContext {
   const Ctor: AudioContextCtor | undefined =
     globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: AudioContextCtor }).webkitAudioContext;
@@ -174,7 +183,9 @@ export async function listen(onFrame: (bytes: Uint8Array) => void, onLevel: (lev
   let modem = modemFrom(gg, ctx.sampleRate);
   const source = ctx.createMediaStreamSource(stream);
   const processor = ctx.createScriptProcessor(1024, 1, 1);
+  let stopped = false;
   processor.onaudioprocess = (event) => {
+    if (stopped) return;
     const input = event.inputBuffer.getChannelData(0);
     let sum = 0;
     for (let i = 0; i < input.length; i++) sum += input[i]! * input[i]!;
@@ -182,6 +193,9 @@ export async function listen(onFrame: (bytes: Uint8Array) => void, onLevel: (lev
     const bytes = modem.decode(new Float32Array(input));
     if (bytes) {
       onFrame(bytes);
+      // onFrame may have stopped the listener (the Mailbag stops once it hears a page list): then the
+      // decoder is already freed, and a new one would never be.
+      if (stopped) return;
       // A fresh decoder after each message, so no state carries into the next one.
       modem.free();
       modem = modemFrom(gg, ctx.sampleRate);
@@ -190,13 +204,16 @@ export async function listen(onFrame: (bytes: Uint8Array) => void, onLevel: (lev
   source.connect(processor);
   processor.connect(ctx.destination);
   return {
+    // Safe to call more than once: the microphone, the decoder and the context are released once.
     stop() {
+      if (stopped) return;
+      stopped = true;
       processor.onaudioprocess = null;
       processor.disconnect();
       source.disconnect();
       stream.getTracks().forEach((track) => track.stop());
       modem.free();
-      void ctx.close();
+      closeAudio(ctx);
     },
   };
 }

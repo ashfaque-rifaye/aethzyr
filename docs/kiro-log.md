@@ -677,3 +677,54 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
   - no console errors.
   Screenshots are in `docs/screenshots/built/` (`Broadcast-ch1/2/3.png`, `PDABroadcast.png`). The fit check passes at 1366 × 768, 1440 × 900 and 390 × 844.
 - Caught in the first phone screenshot: the CH 1 label sat on the Teletext header. On GhostPilot it now sits in the bottom margin.
+## 2026-12-04 · 06-retro-os-shell · Full QA pass
+- `scripts/dev/qa-check.mjs` (new) runs the built app in headless Chrome with a fake microphone and camera, `print()` recorded instead of opened, and focus emulation on (headless pages are never focused, and the clipboard needs focus). It has two parts:
+  - **Sweep:** all 35 deep links, 25 desktop screens at 1440 × 900 and 10 phone screens at 390 × 844. On each screen it presses every enabled button once per window, up to 100 presses: first the buttons inside the apps, then the desktop icons, menus and taskbar, then the title-bar controls. A screen fails on any console error, uncaught exception or blank app.
+  - **Flows:** these press specific controls and check the result. They cover:
+    - windows: open, focus, drag, minimise, restore from the taskbar and close;
+    - every Programs item (19) and ghost menu item (18) opening its app;
+    - the tape swap both ways, Sign Off Air, Run Drill and the Graveyard;
+    - the Operator's three questions;
+    - the Telegram Office loopbacks;
+    - the Receiver's Fastext keys and the family key;
+    - the Poster Maker's print and link, and the Scanner opening a `#p=` link;
+    - the Mailbag swap, Morse, Read On Air, I'm Safe and Setup;
+    - Signal Lost and Clear Channel.
+  `--screens A,B` and `--verbose` sweep chosen screens and list every press; `--origin URL` runs against a live site.
+- **Problems found in the app, and the fixes:**
+  1. **Haunt menu, Run Drill…** was disabled with a "soon" label. It now resets the Haunted City to a fresh drill and opens it. A new key drops the cued T+00:47 tape and any earlier run.
+  2. **Haunt menu, Sign Off Air…** was disabled with "soon". A new shell action, `eject`, goes from a desk back to the boot screen and keeps the open page and the mood. Phantom System 8's ghost menu has it too. 06 Property 3's reachable states and 06 Property 4's shell steps now include it. In P3 it has weight 1 of 21, so most runs still end on a desk and the coverage floor still holds.
+  3. **Graveyard icon:** it did nothing on either tape (disabled on GhostOS 98, a picture with no button on Phantom System 8). It now opens the Mailbag, whose Stale list holds the expired pages.
+  4. **Telegram Office:** the one-phone loopback only sent the genuine P300, so FORGED – REJECTED could only be shown on one device through `?loopback=forged`. A new button, **One-phone test (forged copy)**, runs the forged telegram through the same modem loopback and seal check.
+  5. **Poster Maker, Copy link** did nothing when the browser blocked the clipboard (plain http on a LAN, an unfocused page, or permission refused). It now shows the `#p=` link in a read-only field to copy by hand.
+  6. **Read On Air, Check my level:** a console error, "InvalidStateError: Cannot close a closed AudioContext". Stop closed the audio context, and closing the window ran the same stop again. Two more faults in the same control:
+     - the button changed to "Stop" only after the first reading, so a quick second press opened a second microphone that was never released;
+     - closing the window while the browser asked for the microphone left it on.
+     The stop now runs once, the button follows a starting/on/off state, and a microphone granted after the window closed is released straight away.
+  7. **The same class of bug, found by reading every other `ctx.close()` after item 6:**
+     - **Morse Beacon:** it opened a new audio context on every 30-second loop and never closed the old ones. With the torch, Stop left the camera on, and with it the torch. It now opens one context per beacon, Stop releases the camera, and a Stop during the torch permission prompt ends that run.
+     - **The test-card tone (Ghost Broadcast) and the intro hum:** each stop now runs once.
+     - **The sound listener (`listen()` in `src/ui/audio/sound.ts`):** `stop()` is now safe to call twice. When the Mailbag stopped listening from inside a heard frame, the decoder was freed twice and a new one was created that was never freed; that no longer happens.
+     - **Telegram Office and the Mailbag swap:** each releases a microphone granted after its window closed.
+     A new helper, `closeAudio()`, closes a context once and ignores a second close.
+- **Problems in the check itself, not the app:**
+  - `click()` in `scripts/dev/lib/chrome.mjs` matched `innerText || aria-label`. So icon buttons whose text is `_` or `×`, and Fastext keys whose text is `101` with the label "Cyan key: page 101", never matched. It now matches the text and the label together.
+  - P100's Fastext order is red 300, green 310, yellow 320, cyan 101. The first draft of the check assumed yellow was 101.
+  - CSS sets some labels in capitals, and `innerText` follows `text-transform`, so "Sending" reads "SENDING". Those checks now compare in upper case.
+  - The first sweep stopped after a few presses. The second Clear Channel takeover's buttons had the same names as the first's, so they counted as done, and everything behind the takeover is inert. Takeovers are now keyed by their page, and "Back to the tape" is never used up. With that, OS98 goes from 13 presses to 85.
+  - Signal Lost's key check pressed Escape the moment the screen painted, before its key listener was attached in an effect. It failed once in three runs. The check now waits 300 ms, as a person would.
+- **Checked and working, with no change:**
+  - Windows: a 100 px drag moves the window exactly 100 px (160 → 260); focus, minimise, restore from the taskbar and close all work.
+  - Tape swap and rewind work both ways.
+  - The Operator answers "where is clean water?" citing P320, "where is the shelter?" citing P310, and "is there a flood?" citing P300.
+  - The loopback shows SEAL OK, and P712 unseals with RAVEN-0417.
+  - Print A4 poster turns on the poster print layout, and the `#p=` link opens the Scanner, which shows the page as genuine.
+  - The Mailbag swap refuses pasted text that is not a page list.
+  - Morse starts and stops, the Read On Air channel buttons change the script, and I'm Safe seals with the family key.
+  - Setup's Next and Finish work.
+  - Signal Lost opens on `offline` and closes on a key.
+  - OSAlert's Clear Channel shows the DEMO label, and Back to the tape closes it.
+- **Result:**
+  - The final QA run passes all 83 checks: 35 screens and 1,895 button presses with no console errors, plus 48 flow checks.
+  - Every other check also passes: `offline-check.mjs`, `drill-check.mjs` (23), `intro-check.mjs` (18), `broadcast-check.mjs` (12) and `mailbag-check.ts`.
+  - `npm test` (131 tests, 39 files), `npm run build`, `verify:pages`, `check:pages` and `check:dist` all pass. The first load is 126.1 KB of the 150 KB budget.

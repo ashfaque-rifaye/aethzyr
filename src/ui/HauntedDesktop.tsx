@@ -45,6 +45,7 @@ export function HauntedDesktop({
   mood,
   onMood,
   onSwitchTape,
+  onSignOff,
   page,
   onPage,
 }: {
@@ -52,6 +53,8 @@ export function HauntedDesktop({
   mood: Mood;
   onMood: (m: Mood) => void;
   onSwitchTape?: () => void;
+  /** Sign Off Air: back to the boot screen. */
+  onSignOff?: () => void;
   /** The page open in the Receiver, kept by the shell so it survives a tape swap. */
   page: number;
   onPage: (page: number) => void;
@@ -102,5 +105,18 @@ export function HauntedDesktop({
     },
   ];
 
-  return <Desktop screen={screen} mood={mood} onMood={onMood} extraApps={apps} onSwitchTape={onSwitchTape} page={page} onPage={onPage} />;
+  return (
+    <Desktop
+      screen={screen}
+      mood={mood}
+      onMood={onMood}
+      extraApps={apps}
+      onSwitchTape={onSwitchTape}
+      onSignOff={onSignOff}
+      // Run Drill…: a fresh city (a new key drops the cued tape and any earlier run).
+      onRunDrill={() => setRunKey((k) => k + 1)}
+      page={page}
+      onPage={onPage}
+    />
+  );
 }

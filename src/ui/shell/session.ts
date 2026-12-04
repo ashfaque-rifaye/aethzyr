@@ -24,6 +24,8 @@ export type ShellAction =
   | { readonly type: 'swap' }
   /** The rewind has finished. */
   | { readonly type: 'rewound' }
+  /** Sign Off Air: eject the tape and go back to the boot screen. The page and the mood stay. */
+  | { readonly type: 'eject' }
   | { readonly type: 'mood'; readonly mood: Mood }
   | { readonly type: 'page'; readonly page: number };
 
@@ -69,6 +71,8 @@ export function shellReducer(shell: Shell, action: ShellAction): Shell {
       return switchOS(shell);
     case 'rewound':
       return shell.view.kind === 'rewind' ? { ...shell, view: { kind: 'desk', tape: shell.view.to } } : shell;
+    case 'eject':
+      return shell.view.kind === 'desk' ? { ...shell, view: { kind: 'boot' } } : shell;
     case 'mood':
       return shell.mood === action.mood ? shell : { ...shell, mood: action.mood };
     case 'page':

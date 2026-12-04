@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { flashSchedule, flashWpm, LOOP_SECONDS, MAX_BEACON_CHARS, maxFlashesPerSecond, timing, toMorseString } from '../../../core/carriers/morse/morse.ts';
 import type { Segment } from '../../../core/carriers/morse/morse.ts';
 import { MORSE_TONE_HZ } from '../../../core/carriers/sound/tones.ts';
-import { audioContext, scheduleTone } from '../../audio/sound.ts';
+import { audioContext, closeAudio, scheduleTone } from '../../audio/sound.ts';
 import { prefersReducedMotion } from '../../shell/VhsFrame.tsx';
 import type { AppCtx } from '../types.ts';
 
@@ -16,17 +16,21 @@ export function loopDelayMs(schedule: readonly Segment[]): number {
   return Math.max(LOOP_SECONDS * 1000, duration + 2000);
 }
 
-/** Torch control behind feature detection (some Android phones). Returns null where unsupported. */
-async function openTorch(): Promise<((on: boolean) => void) | null> {
+/**
+ * Torch control behind feature detection (some Android phones). Returns null where unsupported.
+ * `release` stops the camera, which also turns the torch off: Stop used to leave both on.
+ */
+async function openTorch(): Promise<{ light: (on: boolean) => void; release: () => void } | null> {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
     const track = stream.getVideoTracks()[0];
     const caps = (track?.getCapabilities?.() ?? {}) as { torch?: boolean };
+    const release = () => stream.getTracks().forEach((t) => t.stop());
     if (!track || !caps.torch) {
-      stream.getTracks().forEach((t) => t.stop());
+      release();
       return null;
     }
-    return (on: boolean) => void track.applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] }).catch(() => undefined);
+    return { light: (on: boolean) => void track.applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] }).catch(() => undefined), release };
   } catch {
     return null;
   }
@@ -41,11 +45,15 @@ export function MorseApp(_props: { ctx: AppCtx }) {
   const [note, setNote] = useState('');
   const timers = useRef<number[]>([]);
   const stopRef = useRef<() => void>(() => undefined);
+  // Each Start is one run; a Stop (or closing the window) while the torch permission is pending
+  // ends that run, so it cannot start beaconing afterwards.
+  const runId = useRef(0);
   const wpm = flashWpm({ optIn });
   const schedule: Segment[] = output === 'beep' ? timing(text, 12) : flashSchedule(text, { optIn });
   const reduced = prefersReducedMotion();
 
   function stop() {
+    runId.current++;
     timers.current.forEach((id) => window.clearTimeout(id));
     timers.current = [];
     stopRef.current();
@@ -57,21 +65,33 @@ export function MorseApp(_props: { ctx: AppCtx }) {
 
   async function start() {
     stop();
+    const run = runId.current;
     setNote('');
     setRunning(true);
     let light: (on: boolean) => void = setLit;
     if (output === 'torch') {
       const torch = await openTorch();
+      if (run !== runId.current) {
+        torch?.release();
+        return;
+      }
       if (!torch) {
         setNote('No torch control on this device: using the screen flash panel instead.');
-      } else light = torch;
+      } else {
+        light = torch.light;
+        stopRef.current = torch.release;
+      }
+    }
+    // One audio context for the whole beacon, closed by Stop. A new context on every loop left the
+    // previous one open, one more every 30 seconds.
+    const audio = output === 'beep' ? audioContext() : null;
+    if (audio) {
+      void audio.resume();
+      stopRef.current = () => closeAudio(audio);
     }
     const loop = () => {
-      if (output === 'beep') {
-        const ctx = audioContext();
-        void ctx.resume();
-        scheduleTone(ctx, schedule, ctx.currentTime + 0.05, MORSE_TONE_HZ);
-        stopRef.current = () => void ctx.close();
+      if (audio) {
+        scheduleTone(audio, schedule, audio.currentTime + 0.05, MORSE_TONE_HZ);
       } else {
         let t = 0;
         for (const seg of schedule) {

@@ -198,10 +198,11 @@ function Screens() {
         return <Rewind from={view.from} to={view.to} mood={mood} frozenAt={view.frozen} onDone={finishRewind} />;
       case 'desk': {
         const swap = () => dispatch({ type: 'swap' });
+        const signOff = () => dispatch({ type: 'eject' });
         return view.tape === 'A' ? (
-          <HauntedDesktop screen={desktopScreen(screen)} mood={mood} onMood={setMood} onSwitchTape={swap} page={page} onPage={setPage} />
+          <HauntedDesktop screen={desktopScreen(screen)} mood={mood} onMood={setMood} onSwitchTape={swap} onSignOff={signOff} page={page} onPage={setPage} />
         ) : (
-          <PhantomDesktop screen={screen} mood={mood} onMood={setMood} onSwitchTape={swap} page={page} onPage={setPage} />
+          <PhantomDesktop screen={screen} mood={mood} onMood={setMood} onSwitchTape={swap} onSignOff={signOff} page={page} onPage={setPage} />
         );
       }
     }

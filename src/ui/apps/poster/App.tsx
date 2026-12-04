@@ -36,12 +36,14 @@ export function PosterApp({ ctx }: { ctx: AppCtx }) {
   const [chosen, setChosen] = useState<number | null>(null);
   const signed: SignedPage | undefined = pages.find((p) => p.page.header.page === chosen) ?? pages.find((p) => isEmergency(p.page.header.page)) ?? pages[0];
   const [qr, setQr] = useState<{ url: string; matrix: QrMatrix; path: string } | null>(null);
-  const [copied, setCopied] = useState(false);
+  // 'failed' when the browser blocks the clipboard (plain http, no focus, or no permission): the
+  // link then shows in a field to copy by hand, instead of the button silently doing nothing.
+  const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no');
 
   useEffect(() => {
     let alive = true;
     setQr(null);
-    setCopied(false);
+    setCopied('no');
     if (!signed) return;
     void (async () => {
       const url = await toQR(signed, appOrigin());
@@ -74,9 +76,9 @@ export function PosterApp({ ctx }: { ctx: AppCtx }) {
     if (!qr) return;
     try {
       await navigator.clipboard.writeText(qr.url);
-      setCopied(true);
+      setCopied('yes');
     } catch {
-      setCopied(false);
+      setCopied('failed');
     }
   }
 
@@ -132,12 +134,18 @@ export function PosterApp({ ctx }: { ctx: AppCtx }) {
               Print A4 poster
             </button>
             <button type="button" className="gs-btn" onClick={() => void copy()} disabled={!qr}>
-              {copied ? 'Link copied' : 'Copy link'}
+              {copied === 'yes' ? 'Link copied' : 'Copy link'}
             </button>
             <button type="button" className="gs-btn" onClick={() => ctx.openApp('scanner')}>
               Open the scanner
             </button>
           </div>
+          {copied === 'failed' && qr ? (
+            <div className="poster-link">
+              <label htmlFor="poster-link">This browser blocked copying. Select the link and copy it:</label>
+              <input id="poster-link" className="gs-field" readOnly value={qr.url} onFocus={(e) => e.currentTarget.select()} />
+            </div>
+          ) : null}
           <p className="gs-note">Print at 100% scale. The code is 6 cm wide; hold a phone about 15 cm away.</p>
         </section>
       </div>

@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { toScript } from '../../../core/carriers/onair.ts';
 import { assertSafeTones, TEST_CARD_TONE_HZ } from '../../../core/carriers/sound/tones.ts';
 import { isEmergency } from '../../../core/page/model.ts';
-import { audioContext } from '../../audio/sound.ts';
+import { audioContext, closeAudio } from '../../audio/sound.ts';
 import { canSpeak, speakLines, stopSpeaking } from '../../audio/speech.ts';
 import { genuinePages } from '../../data/useEdition.ts';
 import { prefersReducedMotion, useCalm } from '../../shell/VhsFrame.tsx';
@@ -46,13 +46,18 @@ function startTone(): () => void {
   osc.connect(gain);
   osc.start();
   void ctx.resume();
+  let stopped = false;
   return () => {
+    // Runs once: a second call (leaving the channel, then closing the set) would stop the
+    // oscillator twice and close the context twice.
+    if (stopped) return;
+    stopped = true;
     try {
       gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
       osc.stop(ctx.currentTime + 0.3);
-      window.setTimeout(() => void ctx.close(), 500);
+      window.setTimeout(() => closeAudio(ctx), 500);
     } catch {
-      // already closed
+      closeAudio(ctx);
     }
   };
 }

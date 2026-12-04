@@ -12,7 +12,7 @@ import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerE
 import { assertSafeTones, HUM_HZ } from '../../core/carriers/sound/tones.ts';
 import { TestCard } from '../apps/setup/App.tsx';
 import { closesOnKey } from '../apps/signallost/model.ts';
-import { audioContext } from '../audio/sound.ts';
+import { audioContext, closeAudio } from '../audio/sound.ts';
 import { preloadApp } from '../preload.ts';
 import { isCalm } from './motion.ts';
 import { prefersReducedMotion } from './VhsFrame.tsx';
@@ -77,13 +77,17 @@ function startHum(ms: number): () => void {
     osc.stop(end + 0.05);
   }
   void ctx.resume();
+  let stopped = false;
   return () => {
+    // Runs once: the sound button and the end of the intro can both stop the hum.
+    if (stopped) return;
+    stopped = true;
     try {
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
-      window.setTimeout(() => void ctx.close(), 500);
+      window.setTimeout(() => closeAudio(ctx), 500);
     } catch {
-      // already closed
+      closeAudio(ctx);
     }
   };
 }

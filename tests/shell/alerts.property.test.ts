@@ -64,6 +64,7 @@ const shellAction: fc.Arbitrary<ShellAction> = fc.oneof(
   fc.record({ type: fc.constant('start' as const), tape: fc.constantFrom('A' as const, 'B' as const) }),
   fc.constant({ type: 'swap' as const }),
   fc.constant({ type: 'rewound' as const }),
+  fc.constant({ type: 'eject' as const }),
   fc.record({ type: fc.constant('mood' as const), mood: fc.constantFrom('haunted' as const, 'plain' as const) }),
 );
 

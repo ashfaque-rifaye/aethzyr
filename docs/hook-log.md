@@ -132,3 +132,5 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-04T07:26:45.824Z | 4 reminder | prompt submitted | reminder added to context |
 | 2026-12-04T08:15:55.402Z | 1 related-tests | src/core/carriers/sound/tones.ts | pass · Tests 28 passed (28) |
 | 2026-12-04T08:25:23.445Z | 1 related-tests | src/core/carriers/sound/tones.ts | FAIL · Tests 1 failed \| 30 passed (31) |
+| 2026-12-04T08:52:50.894Z | 4 reminder | prompt submitted | reminder added to context |
+| 2026-12-04T09:37:24.604Z | 4 reminder | prompt submitted | reminder added to context |

@@ -62,15 +62,19 @@ export function SoundApp({ tab, onTab, autoLoopback = null, viewer, onViewer, on
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(0);
   const listener = useRef<Listener | null>(null);
+  const mounted = useRef(true);
   const level = useRef(0);
   const autoRan = useRef(false);
 
   useEffect(() => {
     let alive = true;
+    mounted.current = true;
     void loadEdition().then((loaded) => alive && setEdition(loaded));
     return () => {
       alive = false;
+      mounted.current = false;
       listener.current?.stop();
+      listener.current = null;
     };
   }, []);
 
@@ -147,12 +151,18 @@ export function SoundApp({ tab, onTab, autoLoopback = null, viewer, onViewer, on
     setError(null);
     setListening('starting');
     try {
-      listener.current = await listen(
+      const started = await listen(
         (bytes) => void hear(bytes, 'sound'),
         (value) => {
           level.current = value;
         },
       );
+      // The window closed while the browser asked for the microphone: release it at once.
+      if (!mounted.current) {
+        started.stop();
+        return;
+      }
+      listener.current = started;
       setListening('on');
       onListening?.(true);
     } catch (e) {
@@ -294,6 +304,9 @@ export function SoundApp({ tab, onTab, autoLoopback = null, viewer, onViewer, on
             </button>
             <button type="button" className="lcd-btn" onClick={() => void runLoopback('genuine')} disabled={!edition?.telegram || sending !== 'idle'}>
               One-phone test (loopback)
+            </button>
+            <button type="button" className="lcd-btn" onClick={() => void runLoopback('forged')} disabled={!edition?.forgedTelegram || sending !== 'idle'}>
+              One-phone test (forged copy)
             </button>
           </div>
           {error ? (

@@ -101,7 +101,8 @@ export async function withChrome({ port, debug, name, origin: liveOrigin, chrome
         evaluate(`(() => {
           const wanted = ${JSON.stringify(label)};
           const all = [...(${scope}).querySelectorAll('button, [role="button"], a, summary')];
-          const el = all.find((b) => (b.innerText || b.getAttribute('aria-label') || '').includes(wanted) && b.offsetParent !== null && !b.disabled);
+          const name = (b) => (b.innerText || '') + ' ' + (b.getAttribute('aria-label') || '');
+          const el = all.find((b) => name(b).includes(wanted) && b.offsetParent !== null && !b.disabled);
           if (!el) return false;
           el.click();
           return true;

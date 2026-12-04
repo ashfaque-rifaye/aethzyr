@@ -97,12 +97,16 @@ export interface DesktopProps {
   readonly onMood: (mood: Mood) => void;
   readonly extraApps?: readonly ExtraApp[];
   readonly onSwitchTape?: () => void;
+  /** Sign Off Air…: eject the tape back to the boot screen. */
+  readonly onSignOff?: () => void;
+  /** Run Drill…: reset the Haunted City to a fresh drill (the desktop then opens it). */
+  readonly onRunDrill?: () => void;
   /** The page open in the Receiver, kept by the shell so it survives a tape swap. */
   readonly page: number;
   readonly onPage: (page: number) => void;
 }
 
-export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape, page: receiverPage, onPage: setReceiverPage }: DesktopProps) {
+export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape, onSignOff, onRunDrill, page: receiverPage, onPage: setReceiverPage }: DesktopProps) {
   const hasCity = extraApps.some((app) => app.id === 'city');
   const [desk, dispatch] = useReducer(deskReducer, undefined, () => initialDesk(screen, hasCity));
   const [menu, setMenu] = useState<'closed' | 'start' | 'programs'>(screen === 'OS98Start' ? 'programs' : 'closed');
@@ -284,7 +288,8 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape, pa
               <TapeIcon />
               <span>Switch Tape</span>
             </button>
-            <button type="button" className="os98-icon" disabled title="Graveyard (soon)">
+            {/* Expired pages rest here: the Mailbag keeps them under Stale and never passes them on. */}
+            <button type="button" className="os98-icon" onClick={() => open('mailbag')} title="Graveyard: expired pages, in the Mailbag under Stale">
               <GraveyardIcon />
               <span>Graveyard</span>
             </button>
@@ -351,18 +356,35 @@ export function Desktop({ screen, mood, onMood, extraApps = [], onSwitchTape, pa
                 <MenuIcon kind="control" />
                 Control Panel
               </button>
-              <button type="button" className="os98-mi" disabled>
+              <button
+                type="button"
+                className="os98-mi"
+                disabled={!hasCity}
+                onClick={() => {
+                  onRunDrill?.();
+                  close('challenge');
+                  open('city');
+                }}
+              >
                 <MenuIcon kind="drill" />
-                Run Drill… <span className="os98-mi-soon">soon</span>
+                Run Drill…
               </button>
               <span className="os98-menu-sep" />
               <button type="button" className="os98-mi" onClick={onSwitchTape} disabled={!onSwitchTape}>
                 <MenuIcon kind="tape" />
                 Switch Tape…
               </button>
-              <button type="button" className="os98-mi" disabled>
+              <button
+                type="button"
+                className="os98-mi"
+                disabled={!onSignOff}
+                onClick={() => {
+                  setMenu('closed');
+                  onSignOff?.();
+                }}
+              >
                 <MenuIcon kind="power" />
-                Sign Off Air… <span className="os98-mi-soon">soon</span>
+                Sign Off Air…
               </button>
             </div>
           </nav>

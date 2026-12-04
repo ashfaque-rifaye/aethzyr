@@ -2,6 +2,7 @@
 // with codes spelled in the ICAO alphabet, an offline voice, and a microphone level check.
 import { useEffect, useRef, useState } from 'react';
 import { toScript } from '../../../core/carriers/onair.ts';
+import { audioContext, closeAudio } from '../../audio/sound.ts';
 import { canSpeak, speakLines, stopSpeaking } from '../../audio/speech.ts';
 import { genuinePages } from '../../data/useEdition.ts';
 import type { AppCtx } from '../types.ts';
@@ -10,14 +11,38 @@ import type { Venue } from './model.ts';
 
 function MicLevel() {
   const [level, setLevel] = useState<{ db: number; advice: string } | null>(null);
+  const [state, setState] = useState<'off' | 'starting' | 'on'>('off');
   const [error, setError] = useState('');
-  const stop = useRef<() => void>(() => undefined);
-  useEffect(() => () => stop.current(), []);
+  // Releases the microphone; it runs once and then resets, so Stop followed by closing the window
+  // no longer closes the audio context twice (an uncaught InvalidStateError in the QA pass).
+  const release = useRef<() => void>(() => undefined);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      release.current();
+    };
+  }, []);
+
+  function stop() {
+    release.current();
+    release.current = () => undefined;
+    setLevel(null);
+    setState('off');
+  }
 
   async function start() {
+    setState('starting');
+    setError('');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const ctx = new AudioContext();
+      if (!mounted.current) {
+        // The window closed while the browser asked for the microphone: give it straight back.
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      const ctx = audioContext();
       const analyser = ctx.createAnalyser();
       ctx.createMediaStreamSource(stream).connect(analyser);
       const data = new Float32Array(analyser.fftSize);
@@ -25,13 +50,14 @@ function MicLevel() {
         analyser.getFloatTimeDomainData(data);
         setLevel(levelOf(data));
       }, 250);
-      stop.current = () => {
+      release.current = () => {
         window.clearInterval(id);
         stream.getTracks().forEach((t) => t.stop());
-        void ctx.close();
-        setLevel(null);
+        closeAudio(ctx);
       };
+      setState('on');
     } catch {
+      setState('off');
       setError('No microphone available.');
     }
   }
@@ -45,8 +71,9 @@ function MicLevel() {
       <p className="gs-note" aria-live="polite">
         {level ? `${level.db} dB · ${level.advice}` : error || '-60 to +3 dB'}
       </p>
-      <button type="button" className="gs-btn" onClick={() => (level ? stop.current() : void start())}>
-        {level ? 'Stop level check' : 'Check my level'}
+      {/* Keyed on the state, not on a first reading, so a second press cannot open a second microphone. */}
+      <button type="button" className="gs-btn" disabled={state === 'starting'} onClick={() => (state === 'on' ? stop() : void start())}>
+        {state === 'on' ? 'Stop level check' : state === 'starting' ? 'Starting…' : 'Check my level'}
       </button>
     </section>
   );
