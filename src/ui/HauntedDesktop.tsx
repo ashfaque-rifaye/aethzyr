@@ -5,7 +5,7 @@ import type { SealStatus } from '../core/relay/mailbag.ts';
 import type { Received } from '../core/seal/sign.ts';
 import { debrief } from '../core/sim/debrief.ts';
 import { CHALLENGE_TICKS, DEFAULT_CONFIG, runScenario } from '../core/sim/sim.ts';
-import { demoWorld } from '../core/sim/world.ts';
+import { TOWN_CHALLENGE_ACTIONS, TOWN_FORGED, TOWN_OS98_ACTIONS, townWorld } from '../core/sim/osm-town.ts';
 import { CityApp } from './apps/city/App.tsx';
 import type { CityPreset } from './apps/city/App.tsx';
 import { ChallengeResults } from './apps/city/Challenge.tsx';
@@ -21,26 +21,11 @@ function seal(received: Received | null | undefined): SealStatus {
   return received.kind === 'genuine' ? 'genuine' : received.kind === 'unknown-issuer' ? 'unknown-issuer' : 'forged';
 }
 
-/** The tape cued at T+00:47: two posters out, and a forged P300 injected in Riverside. */
-export const OS98_PRESET: CityPreset = {
-  ticks: 188,
-  actions: [
-    { tick: 0, kind: 'poster', x: 580, y: 170 },
-    { tick: 0, kind: 'poster', x: 480, y: 340 },
-    { tick: 120, kind: 'forged', x: 560, y: 330 },
-  ],
-};
-
-/** The best of the 56 three-landmark placements for seed 2026 (90.8%, 90% at 1:17). */
-const CHALLENGE_ACTIONS = [
-  { tick: 0, kind: 'poster' as const, x: 580, y: 170 },
-  { tick: 0, kind: 'poster' as const, x: 380, y: 110 },
-  { tick: 0, kind: 'poster' as const, x: 280, y: 230 },
-  { tick: 120, kind: 'forged' as const, x: 560, y: 330 },
-];
+/** The tape cued at T+00:47: posters at the school gates and the market square, and a forged P300 in Riverside. */
+export const OS98_PRESET: CityPreset = { ticks: 188, actions: TOWN_OS98_ACTIONS };
 
 function challengeFixture(): ChallengeResult {
-  const world = demoWorld();
+  const world = townWorld();
   const page = {
     page: {
       header: { page: 300, title: 'Flood warning', area: 'RIVERSIDE', event: 'FLW' as const, issued: 1_793_455_320, expires: 1_793_498_520, issuer: 'CIVPROT', kid: '00000000', lang: 'en' as const, edition: 1, demo: true },
@@ -49,8 +34,8 @@ function challengeFixture(): ChallengeResult {
     sig: new Uint8Array(64),
   };
   const ctx = { world, config: DEFAULT_CONFIG, page, verdicts: { genuine: 'genuine' as const, forged: 'forged' as const } };
-  const final = runScenario(ctx, CHALLENGE_TICKS, CHALLENGE_ACTIONS);
-  const baseline = runScenario(ctx, CHALLENGE_TICKS, [{ tick: 120, kind: 'forged', x: 560, y: 330 }]);
+  const final = runScenario(ctx, CHALLENGE_TICKS, TOWN_CHALLENGE_ACTIONS);
+  const baseline = runScenario(ctx, CHALLENGE_TICKS, [TOWN_FORGED]);
   return resultOf(final, debrief(world, final, baseline));
 }
 

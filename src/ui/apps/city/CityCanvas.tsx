@@ -27,7 +27,8 @@ function draw(ctx: CanvasRenderingContext2D, world: World, state: SimState, fadi
   ctx.fillRect(0, 0, MAP_W, MAP_H);
 
   ctx.strokeStyle = '#0c2436';
-  ctx.lineWidth = 36;
+  ctx.lineWidth = world.riverWidth ?? 36;
+  ctx.lineJoin = 'round';
   ctx.stroke(new Path2D(world.riverPath));
 
   ctx.strokeStyle = '#18212c';

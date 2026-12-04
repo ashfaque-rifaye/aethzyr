@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { posterAdvice } from '../../../core/sim/debrief.ts';
 import { DEFAULT_CONFIG, runScenario } from '../../../core/sim/sim.ts';
-import { demoWorld } from '../../../core/sim/world.ts';
+import { townWorld } from '../../../core/sim/osm-town.ts';
 import { hhmm } from '../../clock.ts';
 import type { AppCtx } from '../types.ts';
 import { MY_CALLSIGN } from '../types.ts';
@@ -15,7 +15,7 @@ export function RelayApp({ ctx }: { ctx: AppCtx }) {
   const view = signed ? relayView(signed, ctx.now) : null;
   const tip = useMemo(() => {
     if (!signed) return '';
-    const world = demoWorld();
+    const world = townWorld();
     const state = runScenario({ world, config: { ...DEFAULT_CONFIG, population: 600 }, page: signed, verdicts: { genuine: 'genuine', forged: 'forged' } }, 160);
     return posterAdvice(world, state);
   }, [signed]);

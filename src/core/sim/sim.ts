@@ -5,7 +5,7 @@ import type { SignedPage } from '../page/model.ts';
 import { MAX_HOPS, relayRule } from '../relay/mailbag.ts';
 import type { Envelope, SealStatus } from '../relay/mailbag.ts';
 import { Rng } from './prng.ts';
-import { MAP_H, MAP_W, districtAt } from './world.ts';
+import { MAP_H, MAP_W, districtOf } from './world.ts';
 import type { District, World } from './world.ts';
 
 /** Fixed time step: 0.25 simulated seconds. */
@@ -134,6 +134,8 @@ export interface SimState {
   readonly transfers: readonly Transfer[];
   /** Reached count after each tick, for the comparison chart. */
   readonly history: { readonly ghost: readonly number[]; readonly cell: readonly number[] };
+  /** The world's district rule, so stats and forged sources name the right part of town. */
+  readonly district: (x: number, y: number) => District;
 }
 
 export interface SealVerdicts {
@@ -210,6 +212,7 @@ export function createSim(ctx: SimContext): SimState {
     time90: -1,
     transfers: [],
     history: { ghost: [], cell: [] },
+    district: (x, y) => districtOf(world, x, y),
   };
 }
 
@@ -423,7 +426,7 @@ export function placePoster(state: SimState, x: number, y: number): SimState {
 }
 
 export function injectForged(state: SimState, x: number, y: number, seconds = 20): SimState {
-  const source: ForgedSource = { x, y, from: districtAt(x, y), until: state.tick + Math.round(seconds / DT_SECONDS) };
+  const source: ForgedSource = { x, y, from: state.district(x, y), until: state.tick + Math.round(seconds / DT_SECONDS) };
   return { ...state, forgedSources: [...state.forgedSources, source] };
 }
 
@@ -458,7 +461,7 @@ export function stats(state: SimState): SimStats {
     RIVERSIDE: { reached: 0, total: 0 },
   };
   for (let i = 0; i < n; i++) {
-    const d = byDistrict[districtAt(a.x[i]!, a.y[i]!)];
+    const d = byDistrict[state.district(a.x[i]!, a.y[i]!)];
     d.total += 1;
     if (a.reachedAt[i]! >= 0) {
       reached += 1;

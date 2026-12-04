@@ -1,5 +1,6 @@
-// The demo town: a street graph split by a river, crossed by two bridges. Synthetic and fictional
-// (an OpenStreetMap extract can replace it later through the same World shape).
+// The World shape, and the synthetic grid town: a street graph split by a river, crossed by two
+// bridges. The Haunted City now runs on a real street layout from OpenStreetMap (osm-town.ts); this
+// grid stays as the hand-drawn pin board in Shelters and as the fixed world of the sim's property tests.
 export const MAP_W = 760;
 export const MAP_H = 400;
 
@@ -20,6 +21,8 @@ export interface Landmark {
   readonly y: number;
 }
 
+export type District = 'NORTH' | 'CENTRE' | 'EAST' | 'RIVERSIDE';
+
 export interface World {
   readonly name: string;
   readonly nodes: readonly Node[];
@@ -31,15 +34,25 @@ export interface World {
   readonly landmarks: readonly Landmark[];
   /** SVG path of the river, for drawing. */
   readonly riverPath: string;
+  /** The district at a map point. Worlds without one use the grid town's `districtAt`. */
+  readonly district?: (x: number, y: number) => District;
+  /** Credit to show wherever the map is drawn (OpenStreetMap data). */
+  readonly attribution?: string;
+  /** River width for drawing, in map units (default 36). */
+  readonly riverWidth?: number;
 }
 
-export type District = 'NORTH' | 'CENTRE' | 'EAST' | 'RIVERSIDE';
-
+/** Districts of the synthetic grid town. */
 export function districtAt(x: number, y: number): District {
   if (y > 300) return 'RIVERSIDE';
   if (x > 520 && y < 255) return 'EAST';
   if (y < 140) return 'NORTH';
   return 'CENTRE';
+}
+
+/** The district at a point of any world. */
+export function districtOf(world: World, x: number, y: number): District {
+  return (world.district ?? districtAt)(x, y);
 }
 
 const XS = [80, 180, 280, 380, 480, 580, 680];

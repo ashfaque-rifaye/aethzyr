@@ -112,3 +112,17 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-04T03:34:53.746Z | 1 related-tests | src/core/carriers/qr.ts | pass · Tests 17 passed (17) |
 | 2026-12-04T03:34:53.750Z | 1 related-tests | src/core/carriers/qr.ts | pass · Tests 17 passed (17) |
 | 2026-12-04T03:38:25.222Z | 1 related-tests | src/core/relay/inventory.ts | pass · Tests 3 passed (3) |
+| 2026-12-04T03:59:43.020Z | 1 related-tests | src/core/sim/osm-town.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-04T03:59:54.467Z | 1 related-tests | src/core/sim/world.ts | pass · Tests 16 passed (16) |
+| 2026-12-04T03:59:55.781Z | 1 related-tests | src/core/sim/world.ts | pass · Tests 16 passed (16) |
+| 2026-12-04T04:00:50.140Z | 1 related-tests | src/core/sim/sim.ts | pass · Tests 13 passed (13) |
+| 2026-12-04T04:00:51.343Z | 1 related-tests | src/core/sim/debrief.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-04T04:00:51.829Z | 1 related-tests | src/core/sim/sim.ts | pass · Tests 13 passed (13) |
+| 2026-12-04T04:00:52.203Z | 1 related-tests | src/core/sim/debrief.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-04T04:00:53.485Z | 1 related-tests | src/core/sim/sim.ts | FAIL · Tests 8 failed \| 5 passed (13) |
+| 2026-12-04T04:00:54.494Z | 1 related-tests | src/core/sim/sim.ts | FAIL · Tests 8 failed \| 5 passed (13) |
+| 2026-12-04T04:00:55.926Z | 1 related-tests | src/core/sim/sim.ts | pass · Tests 13 passed (13) |
+| 2026-12-04T04:05:55.470Z | 1 related-tests | src/core/sim/osm-town.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-04T04:05:58.402Z | 1 related-tests | src/core/sim/osm-town.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-04T04:11:15.183Z | 1 related-tests | src/core/sim/world.ts | pass · Tests 16 passed (16) |
+| 2026-12-04T04:11:19.934Z | 1 related-tests | src/core/sim/osm-town.ts | pass · No affected test files found, exiting with code 0 |

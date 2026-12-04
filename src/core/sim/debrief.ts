@@ -2,7 +2,7 @@
 // numbers. Nothing is invented, and no LLM runs in the client.
 import { DT_SECONDS, stats } from './sim.ts';
 import type { SimState } from './sim.ts';
-import { districtAt, nearestLandmark } from './world.ts';
+import { districtOf, nearestLandmark } from './world.ts';
 import type { World } from './world.ts';
 
 /** The densest cluster of residents still waiting, as a 40-unit cell centre, away from existing posters. */
@@ -32,7 +32,7 @@ export function posterAdvice(world: World, state: SimState): string {
   const cluster = adviseCluster(state);
   if (!cluster) return 'Everyone has the page. No poster needed.';
   const place = nearestLandmark(world, cluster.x, cluster.y);
-  return `Most people still waiting are in ${districtAt(cluster.x, cluster.y)}, near ${place.name}: ${cluster.waiting} of them.`;
+  return `Most people still waiting are in ${districtOf(world, cluster.x, cluster.y)}, near ${place.name}: ${cluster.waiting} of them.`;
 }
 
 function clock(ticks: number): string {

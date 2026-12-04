@@ -495,3 +495,27 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
 - Screens: `PDAMailbag` and `OS98Mailbag` (lists and swap panel), plus `OS98MailbagGive` and `PDAMailbagGive`, opened by a `#inv=` list from a device that holds only P310. It lists the 5 pages that device lacks, each at hop 1 of 6.
 - Ticked: 03 tasks 2 (IndexedDB store, with the merge properties from Phase C) and 7 (swap handshake).
 - Tests: `npx vitest run` → 32 files, 111 tests passed. `tsc` is clean for both configs.
+## 2026-12-04 · 04-haunted-city · The Haunted City on real OpenStreetMap streets
+- Data: `scripts/osm-extract.ts` fetches one small town from Overpass, Bakewell in Derbyshire, a market town on the River Wye. The bounding box is 53.2105, -1.6828 to 53.2155, -1.6655.
+  - The town's 92 road ways become 195 nodes and 209 edges: 6.8 km of street, with 1 map unit ≈ 1.52 m. The river comes from 5 river ways.
+  - It writes `src/core/sim/osm-town.data.ts` (5 KB, bundled), with no runtime API calls.
+  - The file carries the ODbL 1.0 notice and says that only the layout is real. The raw response is cached in `.cache/osm/`, so the extract can be rebuilt without the network.
+  - overpass-api.de answered HTTP 406, so the script falls back to the maps.mail.ru mirror.
+- World (`src/core/sim/osm-town.ts`):
+  - It builds the street graph and finds the bridges where streets cross the main channel. The first bridge becomes "the Old Mill Bridge".
+  - The demo's fictional place names are pinned to real junctions.
+  - Districts follow the river (`townDistrict`). `World` gained optional `district`, `attribution` and `riverWidth`. The sim state carries the world's district rule, so `stats()` and forged sources name the right part of town on either map.
+  - The grid town (`demoWorld`) stays as the Shelters pin board and as the fixed world of the eight sim property tests.
+- Credit and labels: the city map shows "Streets © OpenStreetMap contributors · real streets, fictional places and events", linked to the copyright page, at 12:1. The DEMO / FICTION · NOT A REAL ALERT and SIMULATION · FICTION labels stay.
+- Calibration (`scripts/dev/city-calibrate.ts`, seed 2026, 2,000 residents):
+  - Phones alone reach 80.9% in 90 s, close to the grid town's 81.0%. The model constants were left alone.
+  - Caught: on the first pins, none of the 35 three-landmark placements reached 90%; the best was 89.5%. That would have made the challenge unwinnable.
+  - A greedy search over all 48 junctions (`--search`) found a winning trio: the market square, an upper-town corner and the school gates (90.5%, 90% at 1:21). I moved the fictional landmark pins to those junctions and added "the school gates".
+  - Now 3 of the 56 three-landmark placements win. The shipped challenge (school gates, market square, bus depot, with the forger at the Low Road) reaches 90.4%, with 90% at 1:23 and 59 forged copies refused.
+- Tests:
+  - `tests/sim/osm-town.test.ts`: the network is connected and inside the map, the ODbL credit is present, all four districts exist, Riverside is on the river and the shelter is not, runs are deterministic and conserve residents, and the shipped posters win while phones alone do not.
+  - `tests/sim/debrief.test.ts` (04 task 11): poster advice and the debrief use only the run's own numbers and the world's own place names.
+- Caught: in the first city screenshot, the OSM credit sat on top of the "RIVERSIDE · 162/184 REACHED" line. Moved it to the free top-right corner.
+- Screens: `OS98` (city), `OS98Challenge` (90%, 90% at 1:23) and `OS98Relay` (the tip now names a Bakewell-map district and landmark). The design shows a stylised grid; the build shows the real street pattern, with the river 10 units (about 15 m) wide.
+- Ticked: 04 tasks 1 (OpenStreetMap town and loader) and 11 (advice and debrief, now tested).
+- Tests: `npx vitest run` → 34 files, 118 tests.

@@ -6,7 +6,8 @@ import type { SealStatus } from '../../../core/relay/mailbag.ts';
 import { debrief } from '../../../core/sim/debrief.ts';
 import { CHALLENGE_TICKS, createSim, DEFAULT_CONFIG, injectForged, placePoster, runScenario, stats, step } from '../../../core/sim/sim.ts';
 import type { SimConfig, SimContext, SimState } from '../../../core/sim/sim.ts';
-import { demoWorld, districtAt, MAP_H, MAP_W } from '../../../core/sim/world.ts';
+import { townWorld } from '../../../core/sim/osm-town.ts';
+import { districtOf, MAP_H, MAP_W } from '../../../core/sim/world.ts';
 import { CityCanvas } from './CityCanvas.tsx';
 import { challengeOver, elapsed, goalLine, postersLeft, reachedLine, resultOf, SIM_LABEL } from './model.ts';
 import type { ChallengeResult } from './model.ts';
@@ -39,7 +40,7 @@ export interface CityAppProps {
 type Speed = 1 | 10 | 60;
 
 export function CityApp({ page, verdicts, glow, preset, onForged, onFinished }: CityAppProps) {
-  const world = useMemo(() => demoWorld(), []);
+  const world = useMemo(() => townWorld(), []);
   const [config, setConfig] = useState<SimConfig>(DEFAULT_CONFIG);
   const ctx: SimContext = useMemo(
     () => ({ world, config, page: page ?? STUB_PAGE, verdicts: verdicts ?? { genuine: 'genuine', forged: 'forged' } }),
@@ -105,7 +106,7 @@ export function CityApp({ page, verdicts, glow, preset, onForged, onFinished }: 
       setState(injectForged(state, x, y));
       setMode('none');
       setArmed(false);
-      if (config.signed) onForged(districtAt(x, y));
+      if (config.signed) onForged(districtOf(world, x, y));
     }
   }
 
@@ -186,6 +187,14 @@ export function CityApp({ page, verdicts, glow, preset, onForged, onFinished }: 
         <CityCanvas world={world} state={state} glow={glow} placing={mode !== 'none'} label={label} onMapClick={mapClick} />
         <span className="city-label city-label--tl">{SIM_LABEL}</span>
         <span className="city-label city-label--br">DEMO / FICTION · NOT A REAL ALERT</span>
+        {world.attribution ? (
+          <span className="city-label city-label--bl">
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+              {world.attribution}
+            </a>{' '}
+            · real streets, fictional places and events
+          </span>
+        ) : null}
         <span className="city-district">
           RIVERSIDE · {s.byDistrict.RIVERSIDE.reached < s.byDistrict.RIVERSIDE.total * 0.5 ? 'STILL DARK' : `${s.byDistrict.RIVERSIDE.reached}/${s.byDistrict.RIVERSIDE.total} REACHED`}
         </span>

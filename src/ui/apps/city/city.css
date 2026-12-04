@@ -85,6 +85,24 @@
   background: #ffd84a;
 }
 
+/* OpenStreetMap credit (ODbL): #c9d2bd on the dark backing is 12:1; the link stays clickable. */
+.city-label--bl {
+  right: 8px;
+  top: 6px;
+  font-size: 14px;
+  pointer-events: auto;
+}
+.city-label--bl a {
+  color: #c9d2bd;
+}
+@media (any-pointer: coarse) {
+  .city-label--bl a {
+    display: inline-block;
+    min-height: 44px;
+    line-height: 44px;
+  }
+}
+
 .city-district {
   position: absolute;
   left: 18px;
