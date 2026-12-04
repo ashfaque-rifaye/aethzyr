@@ -53,7 +53,7 @@ const META: Record<AppId, AppMeta> = {
   dialup: { title: 'Dial-Up Connection', width: 410, x: 968, y: 368 },
   integrity: { title: 'Signal Integrity', width: 420, x: 520, y: 530, dialog: true, tone: 'danger' },
   control: { title: 'Control Panel', width: 360, x: 400, y: 200 },
-  challenge: { title: 'Haunted City · 90-Second Blackout Challenge', width: 1080, x: 150, y: 56 },
+  challenge: { title: 'Haunted City · Light Up the Town: 90-second drill', width: 1080, x: 150, y: 56 },
 };
 
 /** 'OS98', 'OS98Start', 'OS98Challenge', a registry app's design name, or 'desktop'. */

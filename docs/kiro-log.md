@@ -608,3 +608,17 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
 - `safety.md` changed at the owner's request. The trademark rule now has one exception: exactly those three lines, as plain text on the boot screen and nowhere else. The text lives in one place (`INSPIRED_BY` and `TRIBUTE_NOTE` in `src/ui/shell/Tapes.tsx`).
 - The page title is "Aethzyr · Ghost Signal", and so is the README heading and the page description.
 - Layout: the boot screen's content is centred with tighter gaps (the title is 108 px, was 128 px; the tapes are 176 px tall, were 190 px), so the extra lines fit. The fit check passes at 1366 × 768 and 1440 × 900.
+## 2026-12-04 · 04-haunted-city · "Light Up the Town: 90-second drill"
+- The "90-second Blackout Challenge" is now "Light Up the Town: 90-second drill": on the boot screen, the results window title and the results text. The wording lives in one module, `src/ui/apps/city/drill.ts`. Its numbers match the sim's rules (3 posters, 90% of residents, 90 s).
+- One plain sentence explains the drill on the boot screen, and over the map at the start of every drill until Run is pressed: "The town is dark. Place 3 QR posters so the signed flood warning reaches 90% of residents in 90 seconds. Forged pages will try to spread." The brief lets clicks through, so posters can be placed while it shows.
+- A 3-step how-to (Place posters, Press Run, Watch the reach) opens the first time a fresh drill opens on a device. "Got it" closes it and stores that on the device. The design deep link `OS98`, which starts mid-run, never shows it. `?screen=OS98Drill` opens a fresh drill.
+- The results screen explains the score: the share of the 2,000 residents holding the genuine, signed warning at 90 s; stars for 90% within 60, 75 or 90 s; and forged copies the seal check stopped are counted separately and never add to the score.
+- `scripts/dev/drill-check.mjs` checks the drill in headless Chrome:
+  - the how-to on the first visit only, and the brief;
+  - Place QR poster (3 map clicks use all 3 posters);
+  - Run moves the clock, and Pause holds it;
+  - Inject forged page, with a map click, opens Signal Integrity reporting the page rejected;
+  - Reset returns to T+00:00 with 3 posters;
+  - a full run at 60× opens the results with the explanation;
+  - no console errors.
+  All 23 steps pass, and the fit check passes for `OSBoot`, `OS98Drill` and `OS98Challenge` at 1366 × 768 and 1440 × 900.

@@ -1,6 +1,7 @@
-// 90-Second Blackout Challenge results (designs/retro-os/OS98Challenge.dc.html).
+// "Light Up the Town: 90-second drill" results (designs/retro-os/OS98Challenge.dc.html).
 import { useState } from 'react';
 import { TOWER_COUNT } from '../../../core/sim/sim.ts';
+import { DRILL_NAME } from './drill.ts';
 import { loadScores, rankScores, saveScore } from './model.ts';
 import type { ChallengeResult, Score } from './model.ts';
 
@@ -22,7 +23,7 @@ export function ChallengeResults({ result, onReplay }: { result: ChallengeResult
   const [scores, setScores] = useState<Score[]>(() => loadScores(storage()));
   const [saved, setSaved] = useState(false);
   if (!result) {
-    return <p style={{ padding: 16 }}>Run the 90-second challenge in Haunted City to see your results.</p>;
+    return <p style={{ padding: 16 }}>Run {DRILL_NAME} in Haunted City to see your results.</p>;
   }
   const pct = Math.round(result.stats.reachedPct);
   const radioPct = Math.round((result.stats.radioReached / result.stats.population) * 100);
@@ -82,6 +83,11 @@ export function ChallengeResults({ result, onReplay }: { result: ChallengeResult
             </strong>
           </span>
         </fieldset>
+        <div className="challenge-explain">
+          <strong>How the score works.</strong> {pct}% is the share of the {result.stats.population.toLocaleString('en-GB')} residents holding the genuine, signed
+          flood warning when the 90 seconds ran out. Stars come from how fast the town reached 90%: within 60 s ★★★, 75 s ★★, 90 s ★, otherwise none.
+          Forged copies the seal check stopped ({result.stats.forgedBlocked}) never count towards the score.
+        </div>
         <div className="challenge-debrief">
           <div className="challenge-debrief-head">OPERATOR'S DEBRIEF · offline, from this run's numbers</div>
           {result.debrief}

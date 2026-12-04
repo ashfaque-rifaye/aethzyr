@@ -3,6 +3,7 @@
 // rewind is a still card, with no moving bands.
 import { useEffect, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { DRILL_BRIEF, DRILL_NAME } from '../apps/city/drill.ts';
 import { CALM_SWAP_MS, isCalm } from './motion.ts';
 import type { Mood } from './VhsFrame.tsx';
 import { prefersReducedMotion, useTapeCounter } from './VhsFrame.tsx';
@@ -78,7 +79,10 @@ export function BootScreen({ onStart }: { onStart: (tape: TapeId) => void }) {
           <button type="button" className="boot-start" onClick={() => onStart(tape)} autoFocus>
             PRESS START
           </button>
-          <span className="boot-chip">90-SECOND BLACKOUT CHALLENGE</span>
+          <div className="boot-drill">
+            <span className="boot-chip">{DRILL_NAME}</span>
+            <p className="boot-drill-brief">{DRILL_BRIEF}</p>
+          </div>
           <span className="boot-channel">CH 03</span>
         </div>
       </div>

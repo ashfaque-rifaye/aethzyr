@@ -9,6 +9,7 @@ import { TOWN_CHALLENGE_ACTIONS, TOWN_FORGED, TOWN_OS98_ACTIONS, townWorld } fro
 import { CityApp } from './apps/city/App.tsx';
 import type { CityPreset } from './apps/city/App.tsx';
 import { ChallengeResults } from './apps/city/Challenge.tsx';
+import { DRILL_NAME } from './apps/city/drill.ts';
 import { resultOf } from './apps/city/model.ts';
 import type { ChallengeResult } from './apps/city/model.ts';
 import { useEdition } from './data/useEdition.ts';
@@ -85,7 +86,7 @@ export function HauntedDesktop({
     },
     {
       id: 'challenge',
-      title: 'Haunted City · 90-Second Blackout Challenge',
+      title: `Haunted City · ${DRILL_NAME}`,
       width: 1080,
       render: (ctx) => (
         <ChallengeResults

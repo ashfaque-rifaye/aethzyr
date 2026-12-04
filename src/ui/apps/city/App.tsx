@@ -1,5 +1,5 @@
 // Haunted City · Blackout Simulator: 2,000 seeded residents, the app's relay rule and seal check,
-// forged-page injection, QR posters and the 90-second challenge. Spec: .kiro/specs/04-haunted-city
+// forged-page injection, QR posters and the drill, "Light Up the Town". Spec: .kiro/specs/04-haunted-city
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SignedPage } from '../../../core/page/model.ts';
 import type { SealStatus } from '../../../core/relay/mailbag.ts';
@@ -9,6 +9,7 @@ import type { SimConfig, SimContext, SimState } from '../../../core/sim/sim.ts';
 import { townWorld } from '../../../core/sim/osm-town.ts';
 import { districtOf, MAP_H, MAP_W } from '../../../core/sim/world.ts';
 import { CityCanvas } from './CityCanvas.tsx';
+import { DRILL_BRIEF, DRILL_NAME, DRILL_STEPS, howtoSeen, markHowtoSeen } from './drill.ts';
 import { challengeOver, elapsed, goalLine, postersLeft, reachedLine, resultOf, SIM_LABEL } from './model.ts';
 import type { ChallengeResult } from './model.ts';
 import './city.css';
@@ -39,6 +40,14 @@ export interface CityAppProps {
 
 type Speed = 1 | 10 | 60;
 
+function localStore(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 export function CityApp({ page, verdicts, glow, preset, onForged, onFinished }: CityAppProps) {
   const world = useMemo(() => townWorld(), []);
   const [config, setConfig] = useState<SimConfig>(DEFAULT_CONFIG);
@@ -54,6 +63,16 @@ export function CityApp({ page, verdicts, glow, preset, onForged, onFinished }: 
   const live = useRef(state);
   live.current = state;
   const finished = useRef(false);
+  // The how-to shows the first time a fresh drill opens on this device (not on the design deep link).
+  const [howto, setHowto] = useState(() => !preset && !howtoSeen(localStore()));
+  const gotIt = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (howto) gotIt.current?.focus();
+  }, [howto]);
+  const closeHowto = () => {
+    markHowtoSeen(localStore());
+    setHowto(false);
+  };
 
   useEffect(() => {
     if (!running) return;
@@ -114,7 +133,7 @@ export function CityApp({ page, verdicts, glow, preset, onForged, onFinished }: 
   const label = `${SIM_LABEL}. ${reachedLine(s)}. Forged blocked ${s.forgedBlocked}. Towers up ${s.towersUp} of 14. ${elapsed(state.tick)}.`;
   // Announce milestones only: the counter changes several times a second, too often for a live region.
   const milestone = challengeOver(state)
-    ? `Challenge over: ${Math.round(s.reachedPct)}% reached.`
+    ? `Drill over: ${Math.round(s.reachedPct)}% reached.`
     : [90, 75, 50, 25].find((m) => s.reachedPct >= m)
       ? `${[90, 75, 50, 25].find((m) => s.reachedPct >= m)}% reached.`
       : '';
@@ -198,6 +217,28 @@ export function CityApp({ page, verdicts, glow, preset, onForged, onFinished }: 
         <span className="city-district">
           RIVERSIDE · {s.byDistrict.RIVERSIDE.reached < s.byDistrict.RIVERSIDE.total * 0.5 ? 'STILL DARK' : `${s.byDistrict.RIVERSIDE.reached}/${s.byDistrict.RIVERSIDE.total} REACHED`}
         </span>
+        {state.tick === 0 && !running && !howto ? (
+          // Clicks pass through to the map, so posters can be placed while the brief shows.
+          <p className="city-brief">
+            <strong>{DRILL_NAME}.</strong> {DRILL_BRIEF}
+          </p>
+        ) : null}
+        {howto ? (
+          <section className="city-howto" role="dialog" aria-labelledby="city-howto-title">
+            <h2 id="city-howto-title">{DRILL_NAME}</h2>
+            <p>{DRILL_BRIEF}</p>
+            <ol>
+              {DRILL_STEPS.map((step) => (
+                <li key={step.title}>
+                  <strong>{step.title}.</strong> {step.text}
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="raised os98-default" ref={gotIt} onClick={closeHowto}>
+              Got it
+            </button>
+          </section>
+        ) : null}
       </div>
       <div className="os98-status-row">
         <span className="sunken" style={{ flex: 2 }}>
