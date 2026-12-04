@@ -6,10 +6,10 @@ Everything here was built in Kiro between 3 and 4 December 2026, and deployed to
 | Measure | Value |
 |---|---|
 | Steering files | 4 in `.kiro/steering/` (a fifth, temporary one was deleted at the finish) |
-| Specs | 6 in `.kiro/specs/`, with 53 of 63 tasks done |
+| Specs | 6 in `.kiro/specs/`, with 58 of 63 tasks done |
 | Agent hooks | 7 in `.kiro/hooks/` |
-| Tests | 131 in 39 files, all passing |
-| Property-based tests (fast-check) | 57, generating 28,412 cases per full run; every draft property has one |
+| Tests | 143 in 42 files, all passing |
+| Property-based tests (fast-check) | 62, generating 28,912 cases per full run; every draft property has one |
 | Bugs caught by property tests | 7 (below), each logged with its counterexample before the fix |
 | Reference screens with a built match | 23 of 23, each with a screenshot pair |
 | Headless-Chrome checks | 10 scripts in `scripts/dev/`; the QA pass presses every button on all 35 deep links (1,895 presses, no console errors) and runs 48 flow checks |
@@ -181,6 +181,6 @@ Two Kiro workflows ran first: spec refinement with toolchain setup in parallel, 
 
 ## Still to do
 - Fold the build decisions in `docs/spec-refinement.md` and `docs/kiro-log.md` back into `.kiro/specs/*`, and rewrite the criteria in EARS form.
-- The 10 open spec tasks listed under "Not built yet" in `README.md`, plus Ghost Broadcast's optional channel 4 (live weather and earthquake data).
+- The 5 open spec tasks listed under "Not built yet" in `README.md`, plus Ghost Broadcast's optional channel 4 (live weather and earthquake data).
 - Add the Chrome DevTools MCP server, so hook 6 runs.
 - P301, the evening update, is ready for a person to approve and sign.

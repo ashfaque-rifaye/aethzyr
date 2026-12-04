@@ -2,6 +2,7 @@
 // the whole page in a #p= link, so any phone camera opens it in Ghost Signal and the data never
 // reaches a server. Demo pages print with the DEMO / FICTION label at the top of the sheet.
 import { useEffect, useMemo, useState } from 'react';
+import { recordPass } from '../relay/passes.ts';
 import { qrPayloadBytes, toQR } from '../../../core/carriers/qr.ts';
 import type { QrMatrix } from '../../../core/carriers/qrdraw.ts';
 import { isEmergency } from '../../../core/page/model.ts';
@@ -69,6 +70,7 @@ export function PosterApp({ ctx }: { ctx: AppCtx }) {
       window.removeEventListener('afterprint', done);
     };
     window.addEventListener('afterprint', done);
+    recordPass(h.page, 'poster');
     window.print();
   }
 

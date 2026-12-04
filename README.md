@@ -14,7 +14,7 @@ Everything in the hackathon build order is built and tested: the page format, th
 - Ghost Broadcast;
 - a full QA pass.
 
-There are 131 Vitest tests in 39 files, including 57 fast-check properties that generate 28,412 cases per run. The QA check presses every button on all 35 deep links (1,895 presses) with no console errors. 53 of the 63 spec tasks are done; the open ones are listed under "Not built yet". The build log is `docs/kiro-log.md`.
+There are 143 Vitest tests in 42 files, including 62 fast-check properties that generate 28,912 cases per run. The QA check presses every button on all 35 deep links (1,895 presses) with no console errors. 58 of the 63 spec tasks are done; the open ones are listed under "Not built yet". The build log is `docs/kiro-log.md`.
 
 ## Quick start
 ```bash
@@ -165,13 +165,8 @@ Before a demo, open the site once online on each phone, so the service worker ca
 
 ## Not built yet
 These spec tasks are still open in `.kiro/specs/*/tasks.md`:
-- **01 task 7:** `keyWords()` exists, and the demo key's four words appear in every seal line, on posters and in the seal inspector, but it has no unit test.
 - **01 task 9:** pages are real text in a 40-column grid with the 8 colours, but double-height rows are not supported.
-- **02 task 6:** the Mailbag swap's sound sender plays the original chime and then the carousel frames, but for two rounds, not until stopped as requirement 2.3 asks.
 - **02 task 10:** the Morse Beacon's torch output has feature detection and falls back to the screen flash, but has not been tried on a phone.
-- **03 task 8:** Pass It On shows the callsign chain and the expiry candle, but no reach count.
-- **04 task 8:** the city canvas has the glow, but no legend for reached, waiting and forged residents.
-- **04 task 9:** the city has a seal-check toggle, a relay slider and a speed menu, but no Nixie counters or oscilloscope chart.
 - **05 task 4:** translation drafts with a "needs review" state. The editor only warns that translations are missing.
 - **05 task 9:** the Operator answers in all three skins, but the switchboard and the Phantom card stack from the designs are not built.
 - **06 task 12:** every screen was compared with its design using headless Chrome, not the Chrome DevTools MCP, which is not configured.

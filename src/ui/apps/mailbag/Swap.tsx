@@ -23,7 +23,8 @@ import { toSend } from './model.ts';
 
 type Mode = 'idle' | 'ask' | 'give' | 'listen';
 /** Rounds of the sound carousel, so a listener can fill frames it missed the first time. */
-const ROUNDS = 2;
+/** The carousel repeats until Stop; this cap only stops a forgotten phone looping all night (about 15 min). */
+const MAX_ROUNDS = 60;
 
 function outcomeLine(o: Outcome): string {
   const r = o.received;
@@ -110,11 +111,11 @@ export function Swap({ ctx, mailbag }: { ctx: AppCtx; mailbag: Mailbag }) {
     payload.set(bundle, 1);
     const frames = toFrames(payload, Math.floor(Math.random() * 0xffff));
     try {
-      for (let round = 1; round <= ROUNDS && !controller.signal.aborted; round++) {
+      for (let round = 1; round <= MAX_ROUNDS && !controller.signal.aborted; round++) {
         setSending({ round, frame: 1, total: frames.length });
         await playFrames(frames, (i) => setSending({ round, frame: i + 1, total: frames.length }), controller.signal);
       }
-      setNote(controller.signal.aborted ? 'Stopped.' : `Sent ${send.length} page(s) in ${frames.length} frames, ${ROUNDS} times.`);
+      setNote(`${controller.signal.aborted ? 'Stopped' : 'Stopped after the safety limit'}: sent ${send.length} page(s) in ${frames.length} frames.`);
     } catch (error) {
       setNote(error instanceof Error ? error.message : 'Sound is not available here.');
     } finally {
@@ -307,7 +308,7 @@ export function Swap({ ctx, mailbag }: { ctx: AppCtx; mailbag: Mailbag }) {
               </div>
               {sending ? (
                 <p className="gs-note" role="status">
-                  Sending by sound · round {sending.round} of {ROUNDS} · frame {sending.frame} of {sending.total}
+                  Sending by sound · round {sending.round} (loops until you press Stop) · frame {sending.frame} of {sending.total}
                 </p>
               ) : null}
               {showing !== null && links[showing] ? (

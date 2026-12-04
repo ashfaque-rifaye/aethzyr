@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { checkTelegram, parseTelegram, TELEGRAM_MAX_BYTES } from '../../../core/carriers/telegram.ts';
 import type { Telegram, TelegramVerdict } from '../../../core/carriers/telegram.ts';
 import { loopback, listen, playFrame } from '../../audio/sound.ts';
+import { recordPass } from '../relay/passes.ts';
 import type { Listener, SendPhase } from '../../audio/sound.ts';
 import { tapeNow } from '../../clock.ts';
 import { loadEdition } from '../../data/edition.ts';
@@ -133,6 +134,7 @@ export function SoundApp({ tab, onTab, autoLoopback = null, viewer, onViewer, on
     setSending('chime');
     try {
       await playFrame(bytes, setSending);
+      if (kind === 'genuine') recordPass(300, 'sound');
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

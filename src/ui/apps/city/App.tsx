@@ -9,6 +9,7 @@ import type { SimConfig, SimContext, SimState } from '../../../core/sim/sim.ts';
 import { townWorld } from '../../../core/sim/osm-town.ts';
 import { districtOf, MAP_H, MAP_W } from '../../../core/sim/world.ts';
 import { CityCanvas } from './CityCanvas.tsx';
+import { Rack } from './Rack.tsx';
 import { DRILL_BRIEF, DRILL_NAME, DRILL_STEPS, howtoSeen, markHowtoSeen } from './drill.ts';
 import { challengeOver, elapsed, goalLine, postersLeft, reachedLine, resultOf, SIM_LABEL } from './model.ts';
 import type { ChallengeResult } from './model.ts';
@@ -257,6 +258,7 @@ export function CityApp({ page, verdicts, glow, preset, onForged, onFinished }: 
           {goalLine(state)}
         </span>
       </div>
+      <Rack state={state} stats={s} glow={glow} />
     </div>
   );
 }

@@ -2,23 +2,25 @@
 // travel, and how long it stays valid. No streaks, no leaderboards, no guilt.
 import { useMemo } from 'react';
 import { posterAdvice } from '../../../core/sim/debrief.ts';
-import { DEFAULT_CONFIG, runScenario } from '../../../core/sim/sim.ts';
+import { DEFAULT_CONFIG, runScenario, stats } from '../../../core/sim/sim.ts';
 import { townWorld } from '../../../core/sim/osm-town.ts';
 import { hhmm } from '../../clock.ts';
 import type { AppCtx } from '../types.ts';
 import { MY_CALLSIGN } from '../types.ts';
 import { candle, relayView } from './model.ts';
+import { estimateReach, passesFor } from './passes.ts';
 
 export function RelayApp({ ctx }: { ctx: AppCtx }) {
   const received = ctx.edition?.pages.get(300)?.received;
   const signed = received?.kind === 'genuine' ? received.signed : null;
   const view = signed ? relayView(signed, ctx.now) : null;
-  const tip = useMemo(() => {
-    if (!signed) return '';
+  const { tip, estimate } = useMemo(() => {
+    if (!signed) return { tip: '', estimate: 0 };
     const world = townWorld();
     const state = runScenario({ world, config: { ...DEFAULT_CONFIG, population: 600 }, page: signed, verdicts: { genuine: 'genuine', forged: 'forged' } }, 160);
-    return posterAdvice(world, state);
+    return { tip: posterAdvice(world, state), estimate: estimateReach(stats(state).reached, 600) };
   }, [signed]);
+  const passes = passesFor(300);
   if (!signed || !view) return <p className="gs">Waiting for a signed P300…</p>;
   const h = signed.page.header;
   const chain = [
@@ -37,6 +39,14 @@ export function RelayApp({ ctx }: { ctx: AppCtx }) {
           <p className="gs-mono">
             Hop {view.env.hops} of {view.env.maxHops} {view.canPassOn ? '· you can pass it on' : '· hop limit reached'}
           </p>
+        </section>
+        <section className="gs-panel" aria-label="Reach">
+          <div className="gs-label">Reach</div>
+          <div className="gs-big">{passes.sound + passes.poster}</div>
+          <p className="gs-note">
+            times this phone passed P300 on: {passes.sound} by sound, {passes.poster} by poster. Counted here only; nothing is reported.
+          </p>
+          <p className="gs-mono">Downstream: about {estimate.toLocaleString('en-GB')} residents in 40 s (Haunted City model · SIMULATION)</p>
         </section>
         <section className="gs-panel" aria-label="Relay chain">
           <div className="gs-label">Relay chain</div>

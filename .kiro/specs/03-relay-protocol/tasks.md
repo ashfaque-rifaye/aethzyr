@@ -7,4 +7,4 @@
 - [x] 5. Number-group display of sealed bodies
 - [x] 6. Radiogram model plus `check()`, with a CHECK-correct property test
 - [x] 7. Swap handshake: exchange page-ID lists and send only what's missing
-- [ ] 8. Relay feedback view: reach count, callsign chain, candle countdown
+- [x] 8. Relay feedback view: reach count, callsign chain, candle countdown
