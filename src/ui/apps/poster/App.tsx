@@ -7,16 +7,12 @@ import type { QrMatrix } from '../../../core/carriers/qrdraw.ts';
 import { isEmergency } from '../../../core/page/model.ts';
 import type { SignedPage } from '../../../core/page/model.ts';
 import { genuinePages } from '../../data/useEdition.ts';
+import { appOrigin } from '../origin.ts';
 import type { AppCtx } from '../types.ts';
 import { posterText } from './model.ts';
 import './poster.css';
 
 const TABS = 8;
-
-/** The app's own address: the QR link opens Ghost Signal itself. */
-export function appOrigin(): string {
-  return new URL(import.meta.env.BASE_URL, window.location.origin).href;
-}
 
 function QrCode({ matrix, path, label }: { matrix: QrMatrix; path: string; label: string }) {
   const side = matrix.size + 8;

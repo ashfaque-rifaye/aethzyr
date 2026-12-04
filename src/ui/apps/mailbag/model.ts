@@ -2,9 +2,12 @@
 // The grouping is the core rule in src/core/relay/mailbag.ts.
 import { encodeSignedPage } from '../../../core/page/codec.ts';
 import type { SignedPage } from '../../../core/page/model.ts';
-import { EMPTY_MAILBAG, envelope, groups, mergeAll } from '../../../core/relay/mailbag.ts';
+import { wanted } from '../../../core/relay/inventory.ts';
+import type { InventoryItem } from '../../../core/relay/inventory.ts';
+import { EMPTY_MAILBAG, envelope, forward, groups, mergeAll } from '../../../core/relay/mailbag.ts';
 import type { Envelope, Mailbag } from '../../../core/relay/mailbag.ts';
 import { hhmm } from '../../clock.ts';
+import type { Edition } from '../../data/edition.ts';
 
 export interface MailbagRow {
   readonly page: number;
@@ -31,6 +34,23 @@ export function mailbagOf(pages: readonly SignedPage[]): Mailbag {
     EMPTY_MAILBAG,
     pages.map((page) => envelope(page)),
   );
+}
+
+/** The device's Mailbag: every genuine page it holds, with the hops and relay chain it came with. */
+export function mailbagOfEdition(edition: Edition | null): Mailbag {
+  const envs = [...(edition?.pages.values() ?? [])].flatMap((entry): Envelope[] =>
+    entry.received.kind === 'genuine' ? [{ ...envelope(entry.received.signed), hops: entry.hops ?? 0, via: entry.via ?? [] }] : [],
+  );
+  return mergeAll(EMPTY_MAILBAG, envs);
+}
+
+/**
+ * What to pass to a device that sent `theirs`: the pages it is missing (or holds older copies of),
+ * each forwarded one hop with this device's callsign added. Stale pages and pages out of hops are
+ * never sent.
+ */
+export function toSend(mine: Mailbag, theirs: readonly InventoryItem[], now: number, me: string): Envelope[] {
+  return wanted(mine, theirs, now).flatMap((env) => forward(env, me, 'genuine', now) ?? []);
 }
 
 function row(env: Envelope, area: string, stale: boolean): MailbagRow {

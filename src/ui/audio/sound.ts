@@ -94,6 +94,57 @@ export async function playFrame(bytes: Uint8Array, onPhase?: (phase: SendPhase) 
   }
 }
 
+/** Seconds of quiet between frames, so the listener's decoder can reset. */
+const FRAME_GAP_SECONDS = 0.4;
+
+/**
+ * Play several frames in one go (a swap's carousel): the original chime once, then each frame with
+ * a short gap. `onFrame` reports the frame now playing. Resolves when done, or early if `signal` aborts.
+ */
+export async function playFrames(frames: readonly Uint8Array[], onFrame?: (index: number) => void, signal?: AbortSignal): Promise<void> {
+  if (frames.length === 0 || signal?.aborted) return;
+  const ctx = audioContext();
+  await ctx.resume();
+  const timers: number[] = [];
+  try {
+    const modem = await createModem(ctx.sampleRate);
+    const parts = frames.map((frame) => modem.encode(frame, 40));
+    modem.free();
+    const gap = Math.round(ctx.sampleRate * FRAME_GAP_SECONDS);
+    const buffer = ctx.createBuffer(1, parts.reduce((n, part) => n + part.length + gap, 0), ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    const starts: number[] = [];
+    let at = 0;
+    for (const part of parts) {
+      starts.push(at / ctx.sampleRate);
+      data.set(part, at);
+      at += part.length + gap;
+    }
+    const dataStart = scheduleChime(ctx, ctx.currentTime + 0.05) + 0.3;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    const ended = new Promise<void>((resolve) => {
+      source.onended = () => resolve();
+    });
+    const stop = () => {
+      try {
+        source.stop();
+      } catch {
+        // already stopped
+      }
+    };
+    signal?.addEventListener('abort', stop, { once: true });
+    starts.forEach((start, i) => timers.push(window.setTimeout(() => onFrame?.(i), Math.max(0, (dataStart + start - ctx.currentTime) * 1000))));
+    source.start(dataStart);
+    await ended;
+    signal?.removeEventListener('abort', stop);
+  } finally {
+    timers.forEach((id) => window.clearTimeout(id));
+    await ctx.close();
+  }
+}
+
 /** Run bytes through the modem in memory, as a second phone would hear them, for a one-device test. */
 export async function loopback(bytes: Uint8Array): Promise<Uint8Array | null> {
   const sender = await createModem(48000);

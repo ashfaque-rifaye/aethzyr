@@ -26,3 +26,10 @@ interface Envelope { sealed: SealedPage; hops: number; maxHops: number; via: str
 6. **Seal round trip:** `open(seal(text, key), key)` equals `text`. With any other key, `open` fails.
 7. **CHECK correct:** `check(text)` equals the number of whitespace-separated tokens.
 8. **Eviction order:** no fresh emergency page is evicted while any stale page remains.
+9. **Swap sends only what is missing:** for any two mailbags A and B, `wanted(A, inventoryOf(B))` holds no page that B already has at the same or a newer version (edition, then issue time), and nothing stale or out of hops. After B merges it, B holds every fresh, relayable page of A at the same or a newer version.
+10. **Swap codecs round-trip:** `decodeInventory(encodeInventory(list))` equals `list`, and `unpackBundle(packBundle(pages))` equals `pages`. Both decoders refuse any other bytes without throwing.
+
+## Swap handshake
+- Page list (inventory): `[0x49][version 1][count 1]` then `[kid 4][page 2][edition 2][issued 4]` per page, so 3 + 12 × N bytes. Up to 11 pages fit one 140-byte sound frame. By QR it travels as a `#inv=` link.
+- The giver sends `wanted(mine, theirs)` by QR (one `#p=` code per page) or by sound (a deflated bundle `[0x42][count 1]` then `[length 2][page]` per page, cut into carousel frames).
+- The receiver runs the seal check on every page before storing it. The bundle itself proves nothing.

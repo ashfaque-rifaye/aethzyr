@@ -7,6 +7,7 @@ import { MAX_PAGE_BYTES } from '../page/model.ts';
 import type { SignedPage } from '../page/model.ts';
 import { err, ok } from '../result.ts';
 import type { Result } from '../result.ts';
+import { MAX_HOPS } from '../relay/mailbag.ts';
 import type { TrustStore } from '../seal/keys.ts';
 import { receivePage } from '../seal/sign.ts';
 import type { Received } from '../seal/sign.ts';
@@ -25,9 +26,17 @@ export function qrVersionFor(bytes: number): number | null {
   return index < 0 ? null : index + 1;
 }
 
-export async function toQR(signed: SignedPage, origin: string): Promise<string> {
+/** A page link. A page passed on in a swap also carries its hop count (`&h=`), which sits outside the seal like the envelope's. */
+export async function toQR(signed: SignedPage, origin: string, hops = 0): Promise<string> {
   const packed = await deflateRaw(encodeSignedPage(signed));
-  return `${origin.replace(/\/+$/, '')}/#${QR_FRAGMENT_KEY}=${toBase64Url(packed)}`;
+  return `${origin.replace(/\/+$/, '')}/#${QR_FRAGMENT_KEY}=${toBase64Url(packed)}${hops > 0 ? `&h=${hops}` : ''}`;
+}
+
+/** The hop count in a page link: 0 for a first-hand poster, at most MAX_HOPS. */
+export function qrHops(text: string): number {
+  const hash = text.indexOf('#');
+  const hops = hash < 0 ? 0 : Number(new URLSearchParams(text.slice(hash + 1)).get('h') ?? 0);
+  return Number.isInteger(hops) && hops > 0 ? Math.min(hops, MAX_HOPS) : 0;
 }
 
 /** The serialised page inside a scanned QR text or URL. Never throws. */

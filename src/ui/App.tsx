@@ -28,8 +28,18 @@ function readParams() {
   const loop = params.get('loopback');
   const loopback: 'genuine' | 'forged' | null = loop === 'genuine' ? 'genuine' : loop === 'forged' ? 'forged' : null;
   // A poster's QR code opens /#p=<page>: go straight to the scanner, which reads and checks it.
-  const poster = hasPageLink(window.location.hash) ? (window.innerWidth < 760 ? 'PDAScanner' : 'OS98Scanner') : null;
-  return { screen: params.get('screen') ?? poster, loopback };
+  // Another receiver's page-list code opens /#inv=<list>: go to the Mailbag to swap.
+  const phone = window.innerWidth < 760;
+  const linked = hasPageLink(window.location.hash)
+    ? phone
+      ? 'PDAScanner'
+      : 'OS98Scanner'
+    : /(^#|&)inv=/.test(window.location.hash)
+      ? phone
+        ? 'PDAMailbag'
+        : 'OS98Mailbag'
+      : null;
+  return { screen: params.get('screen') ?? linked, loopback };
 }
 
 export function PilotSound({ screen, loopback }: { screen: string | null; loopback: 'genuine' | 'forged' | null }) {

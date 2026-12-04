@@ -1,0 +1,11 @@
+# Spec refinement
+
+What changed in each spec after it was copied from `kiro-seeds/` into `.kiro/specs/`. The fixes made while copying (Step A) are in `docs/kiro-log.md`.
+
+## 03-relay-protocol
+- **2026-12-04 · Properties 9 and 10 added (swap handshake).** Task 7 asked for a swap that "sends only what's missing", but no correctness property covered it. Property 9 states it: the giver offers nothing the other device already holds at the same or a newer version, and afterwards nothing fresh is missing. Property 10 covers the two new codecs (the page list and the sound bundle). The design now also gives both byte layouts.
+- **2026-12-04 · Mailbag groups defined.** Requirement 1.1 names the groups For you, Fresh and Stale but did not define them. "For you" now means fresh sealed family pages, like FidoNet netmail, as the PDAMailbag design shows. "Fresh" is every other fresh page, with this area first, and "Stale" is expired pages.
+
+## 05-editor-and-operator
+- **2026-12-04 · Step 2 runs offline.** The design calls an LLM to extract facts. The build uses a rule-based extractor instead, so the editor runs with no network and no API key. It sorts sentences into the Clear Channel fields and only deletes words. The validator (step 3) is unchanged and still checks every fact, so model output can be added later through the same gate: the `suggest:` lines in a bulletin show how.
+- **2026-12-04 · Approval made concrete.** Requirement 1.5 says signing needs a person's approval. A person runs `npm run editor -- --approve <CALLSIGN> <page>`, which stores the SHA-256 of the exact draft page and telegram. `sign-pages.ts` signs a draft only while that hash still matches and every blocking check passes.

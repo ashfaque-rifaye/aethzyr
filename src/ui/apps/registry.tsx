@@ -44,7 +44,7 @@ export const REGISTRY: readonly RegistryApp[] = [
   { id: 'onair', title: 'Read On Air', label: 'Read On Air', width: 760, x: 300, y: 56, designs: ['P8OnAir'], render: (ctx) => <OnAirApp ctx={ctx} /> },
   { id: 'shelters', title: 'Receiver · P310 Shelters', label: 'Shelters', width: 1040, x: 120, y: 56, designs: ['P8Shelters'], render: (ctx) => <SheltersApp ctx={ctx} /> },
   { id: 'newsflash', title: 'Seal Inspector · Newsflash', label: 'Newsflash', width: 960, x: 160, y: 56, designs: ['P8Newsflash'], render: (ctx) => <NewsflashApp ctx={ctx} /> },
-  { id: 'mailbag', title: 'Mailbag · store and forward', label: 'Mailbag', width: 560, x: 420, y: 56, designs: ['PDAMailbag'], render: (ctx) => <MailbagApp ctx={ctx} /> },
+  { id: 'mailbag', title: 'Mailbag · store and forward', label: 'Mailbag', width: 560, x: 420, y: 56, designs: ['PDAMailbag', 'OS98Mailbag'], render: (ctx) => <MailbagApp ctx={ctx} /> },
   { id: 'signallost', title: 'Signal Lost', label: 'Signal Lost', width: 640, x: 0, y: 0, designs: ['P8SignalLost'], takeover: true, render: (ctx) => <SignalLostApp ctx={ctx} /> },
   { id: 'setup', title: 'Ghost Signal Setup', label: 'Setup', width: 780, x: 316, y: 120, designs: ['OS98Setup'], render: (ctx) => <SetupApp ctx={ctx} /> },
   { id: 'poster', title: 'Poster Maker · a page as one QR code', label: 'Poster Maker', width: 860, x: 200, y: 48, designs: ['OS98Poster', 'PDAPoster'], render: (ctx) => <PosterApp ctx={ctx} /> },

@@ -3,10 +3,13 @@
 // shown, all on this device. Forged and unverified pages are never shown as genuine.
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { receiveQR } from '../../../core/carriers/qr.ts';
+import { qrBytes, qrHops, receiveQR } from '../../../core/carriers/qr.ts';
 import { isEmergency } from '../../../core/page/model.ts';
+import { readInventoryLink } from '../../../core/relay/inventory.ts';
 import type { Received } from '../../../core/seal/sign.ts';
+import { receivePages } from '../../data/edition.ts';
 import { useSettings } from '../../data/settings.ts';
+import { setTheirList } from '../../data/swap.ts';
 import { TeletextPage } from '../../teletext/TeletextPage.tsx';
 import { freshLine, sealLine } from '../receiver/model.ts';
 import type { AppCtx } from '../types.ts';
@@ -39,6 +42,7 @@ export function ScannerApp({ ctx }: { ctx: AppCtx }) {
   const [note, setNote] = useState('');
   const [link, setLink] = useState('');
   const [result, setResult] = useState<Received | null>(null);
+  const [kept, setKept] = useState<'added' | 'held' | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const timer = useRef(0);
@@ -56,13 +60,34 @@ export function ScannerApp({ ctx }: { ctx: AppCtx }) {
   async function read(text: string) {
     const edition = latest.current.edition;
     if (!edition) return;
+    // Another receiver's page list (a swap): hand it to the Mailbag, which works out what it lacks.
+    if (/(^|[#&])inv=/.test(text)) {
+      const list = readInventoryLink(text);
+      setResult(null);
+      setKept(null);
+      if (!list.ok) {
+        setNote(`Not a page list: ${list.error}.`);
+        return;
+      }
+      setTheirList({ items: list.value, from: 'qr' });
+      setNote(`Page list read: they hold ${list.value.length} pages. The Mailbag shows what they are missing.`);
+      latest.current.openApp('mailbag');
+      return;
+    }
     const received = await receiveQR(text, edition.store);
     setResult(received);
+    setKept(null);
     setNote(received.kind === 'invalid' ? `Not a Ghost Signal page: ${received.reason}.` : '');
-    // Emergency pages open in Clear Channel, as in the Receiver, when this device holds the same signed copy.
+    // Emergency pages open in Clear Channel straight away, as in the Receiver, when this device holds the same signed copy.
     if (received.kind === 'genuine' && isEmergency(received.signed.page.header.page)) {
       const held = edition.pages.get(received.signed.page.header.page)?.received;
       if (held?.kind === 'genuine' && sameBytes(held.signed.sig, received.signed.sig)) latest.current.openPage(received.signed.page.header.page);
+    }
+    // Then keep a genuine page on this device (IndexedDB). It is checked again against the device's keys.
+    const bytes = received.kind === 'genuine' ? await qrBytes(text) : null;
+    if (bytes?.ok) {
+      const [outcome] = await receivePages([{ bytes: bytes.value, carrier: 'qr', hops: qrHops(text) }]);
+      setKept(outcome?.added ? 'added' : outcome?.received.kind === 'genuine' ? 'held' : null);
     }
   }
 
@@ -184,6 +209,7 @@ export function ScannerApp({ ctx }: { ctx: AppCtx }) {
             <>
               <TeletextPage page={genuine.signed.page} size={ctx.variant === 'pilot' ? 13 : 15} />
               <p className="gs-note">{freshLine(genuine.signed.page.header, ctx.now, area)}</p>
+              {kept ? <p className="gs-note">{kept === 'added' ? 'Kept on this device: it is in the Mailbag and survives a reload with no network.' : 'This device already holds this page (or a newer copy).'}</p> : null}
               {ctx.edition?.pages.has(n) ? (
                 <div className="gs-row">
                   <button type="button" className="gs-btn" onClick={() => ctx.openPage(n)}>

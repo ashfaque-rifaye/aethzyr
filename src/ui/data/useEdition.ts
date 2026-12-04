@@ -1,31 +1,29 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { SignedPage } from '../../core/page/model.ts';
 import { tapeNow } from '../clock.ts';
-import { loadEdition } from './edition.ts';
+import { currentEdition, loadEdition, subscribeEdition } from './edition.ts';
 import type { Edition } from './edition.ts';
 
+/** The pages this device holds (null while loading). Re-renders when a page arrives or is forgotten. */
 export function useEdition(): Edition | null {
-  const [edition, setEdition] = useState<Edition | null>(null);
+  const edition = useSyncExternalStore(subscribeEdition, currentEdition, currentEdition);
   useEffect(() => {
-    let alive = true;
-    void loadEdition().then((loaded) => alive && setEdition(loaded));
-    return () => {
-      alive = false;
-    };
+    void loadEdition();
   }, []);
   return edition;
 }
 
 /** Tape time, ticking once a second (0 until the edition has loaded). */
 export function useTapeNow(edition: Edition | null): number {
+  const issued = edition?.issued ?? null;
   const [now, setNow] = useState(0);
   useEffect(() => {
-    if (!edition) return;
-    const tick = () => setNow(tapeNow(edition.issued));
+    if (issued === null) return;
+    const tick = () => setNow(tapeNow(issued));
     tick();
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
-  }, [edition]);
+  }, [issued]);
   return now;
 }
 

@@ -103,3 +103,12 @@ One row per command-hook firing, written by `scripts/hooks/hook.mjs`. Hooks 3 an
 | 2026-12-03T21:18:33.134Z | 1 related-tests | src/core/editor/extract.ts | pass · No affected test files found, exiting with code 0 |
 | 2026-12-03T21:18:33.366Z | 1 related-tests | src/core/editor/compose.ts | pass · No affected test files found, exiting with code 0 |
 | 2026-12-03T21:18:45.869Z | 1 related-tests | src/core/editor/compose.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:34:59.225Z | 1 related-tests | src/core/relay/inventory.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-03T21:35:26.582Z | 1 related-tests | src/core/relay/bundle.ts | pass · No affected test files found, exiting with code 0 |
+| 2026-12-04T03:31:51.355Z | 4 reminder | prompt submitted | reminder added to context |
+| 2026-12-04T03:34:18.751Z | 1 related-tests | src/core/relay/inventory.ts | FAIL · Tests 2 failed \| 1 passed (3) |
+| 2026-12-04T03:34:18.752Z | 1 related-tests | src/core/relay/bundle.ts | FAIL · Tests 2 failed \| 1 passed (3) |
+| 2026-12-04T03:34:21.418Z | 1 related-tests | src/core/relay/inventory.ts | FAIL · Tests 2 failed \| 1 passed (3) |
+| 2026-12-04T03:34:53.746Z | 1 related-tests | src/core/carriers/qr.ts | pass · Tests 17 passed (17) |
+| 2026-12-04T03:34:53.750Z | 1 related-tests | src/core/carriers/qr.ts | pass · Tests 17 passed (17) |
+| 2026-12-04T03:38:25.222Z | 1 related-tests | src/core/relay/inventory.ts | pass · Tests 3 passed (3) |

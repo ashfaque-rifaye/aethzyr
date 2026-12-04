@@ -458,3 +458,40 @@ I mapped the draft properties of specs 05 and 06 to tests for the first time: th
 - Ticked: 05 tasks 1, 2, 3, 5 and 6, and 06 task 10. All registry apps are in all three menus, and the Phantom ghost menu also gained Receiver and Telegram Office. Haunted City stays on GhostOS 98, the tape its designs belong to.
   - 05 task 4 (translations) is still open.
   - The Station's teletype shows the bulletin the editor read. Typing a new one in the browser would need the editor in the browser, which `structure.md` rules out.
+## 2026-12-04 · 03-relay-protocol · Pages kept in IndexedDB, and the Mailbag swap
+- Store (`src/ui/data/store.ts`): a hand-written IndexedDB wrapper with no library. Each record holds the signed page bytes, hops, relay chain, carrier and receive time.
+  - Records are checked again on every load, so a page edited inside the browser's storage is rejected like any other forgery.
+  - Without IndexedDB (some private windows) everything still works for the session, and opening gives up after 3 s.
+- Pages (`src/ui/data/edition.ts`): the edition is now a small store that apps subscribe to.
+  - On load it shows the network or offline-cache edition first, then merges the stored pages and stores the edition's own pages.
+  - `receivePages` checks, keeps and publishes pages that arrive by QR, sound or swap. Forged, unknown-key and unreadable pages are never kept, and an older copy never replaces a newer one. Past 300 pages, the core eviction rule picks what goes.
+  - `forgetPages` empties the device for trying a swap. The edition returns from the offline copy on reload; pages that came by QR, sound or swap do not.
+- Core:
+  - `src/core/relay/inventory.ts`, the page list: 3 + 12 bytes per page, so up to 11 pages fit one sound frame. Short lists are padded to ggwave's 16-byte floor, because an empty list is only 3 bytes. It travels as a `#inv=` link for QR.
+  - `wanted()` picks what to send: fresh pages with hops left that the other device lacks or holds older.
+  - `src/core/relay/bundle.ts`, the sound bundle: a deflated blob of pages. Each page keeps its hop count and relay chain, so the hop limit still holds after a swap.
+  - Page links can carry `&h=<hops>` (`qrHops`).
+- Mailbag swap (`?screen=PDAMailbag`, `OS98Mailbag`):
+  - **Swap now** shows my page list as a QR code, with **Play my list by sound**.
+  - **Give pages** reads their list (QR Scanner, sound, or a pasted link) and lists what they lack, each forwarded one hop with this callsign. It sends those pages as one `#p=` QR code per page, or as a sound carousel played twice.
+  - **Listen for pages** reassembles carousel frames, then unpacks, seal-checks and keeps each page.
+  - The QR Scanner now keeps genuine pages and hands a scanned page list to the Mailbag. A phone camera opening `/#inv=…` lands in the Mailbag.
+- Specs: added 03 Properties 9 (a swap sends only what is missing, and afterwards nothing fresh is missing) and 10 (the codecs round-trip and refuse other bytes) to `design.md`, with the byte layouts. Started `docs/spec-refinement.md`, which `structure.md` lists, with this and the item 2 and item 4 spec changes.
+- Tests:
+  - `03-relay-protocol, Property 9` (1,000 runs).
+  - `Property 10` (500 + 200 + 300 runs): page list and link round-trip, bundle round-trip with hops and relay chain, sound frames 16–140 bytes, and junk refused without throwing.
+  - End to end: B's missing pages go over shuffled, repeated carousel frames and arrive genuine, a forged page in the same bundle is refused, and afterwards nothing is missing.
+  - Mailbag app: `toSend` forwards one hop and never sends stale pages, and the panel works out what a pasted list lacks.
+- Browser check: `scripts/dev/mailbag-check.ts` runs in real headless Chrome; all 12 steps pass.
+  - Online, the 6 edition pages reach IndexedDB.
+  - P150, a page not in the edition and signed by the demo key for the check, arrives by `#p=` link at hop 2 and is kept.
+  - A forged P150 is rejected and stores nothing.
+  - With the server stopped, an offline reload still lists P150 (from IndexedDB) and the edition pages.
+  - `offline-check.mjs` still passes, and the first load is 114.6 KB of the 150 KB budget.
+- Caught:
+  - The QR Scanner kept the page before checking for Clear Channel, so an emergency page opened its takeover only after the IndexedDB write. The scanner test caught it, because `openPage(300)` was no longer called in time. Alerts now come first, then storage.
+  - The first Mailbag screenshots, in both skins, stuck on "Opening the Mailbag…". `load()` waited for IndexedDB before showing anything, and IndexedDB never answered under the screenshot's virtual-time budget. A real device with a stuck or blocked database would hang the same way. Now the edition shows first, stored pages merge in afterwards, and opening the database gives up after 3 s.
+  - My first bundle carried only page bytes. Every swapped page would have restarted at hop 0, so the hop limit would have meant nothing. Each page now carries its hops and relay chain, as the envelope does.
+- Screens: `PDAMailbag` and `OS98Mailbag` (lists and swap panel), plus `OS98MailbagGive` and `PDAMailbagGive`, opened by a `#inv=` list from a device that holds only P310. It lists the 5 pages that device lacks, each at hop 1 of 6.
+- Ticked: 03 tasks 2 (IndexedDB store, with the merge properties from Phase C) and 7 (swap handshake).
+- Tests: `npx vitest run` → 32 files, 111 tests passed. `tsc` is clean for both configs.
